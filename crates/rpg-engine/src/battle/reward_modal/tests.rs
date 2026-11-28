@@ -34,6 +34,14 @@ fn rewards_with(members: Vec<MemberReward>) -> BattleRewards {
     }
 }
 
+/// Bevy clamps a virtual-time step to 250 ms, so ask for exactly that.
+const FRAME: Duration = Duration::from_millis(250);
+
+/// Updates after the victory sting before the prelude ends, from the authored sample length.
+fn prelude_frames() -> usize {
+    (VICTORY_PRELUDE_SECONDS / FRAME.as_secs_f32()).ceil() as usize
+}
+
 fn reward_reveal_app(rewards: BattleRewards) -> App {
     let mut state = crate::battle::tests::state_with(Vec::new());
     state.phase = BattlePhase::Rewards;
@@ -41,7 +49,7 @@ fn reward_reveal_app(rewards: BattleRewards) -> App {
     let mut app = App::new();
     app.add_plugins(MinimalPlugins)
         .add_message::<PlaySfx>()
-        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs(1)))
+        .insert_resource(TimeUpdateStrategy::ManualDuration(FRAME))
         .insert_resource(state)
         .insert_resource(BattleAssetState::test_stub())
         .add_systems(Update, sync_reward_modal);
@@ -69,7 +77,7 @@ fn level_up_replaces_loot_only_after_continue_and_plays_its_own_cue() {
             .collect::<Vec<_>>(),
         [PlaySfx::boosted(cue::VICTORY, 220)]
     );
-    for _ in 0..10 {
+    for _ in 0..prelude_frames() - 1 {
         app.update();
     }
     assert_eq!(
@@ -170,7 +178,7 @@ fn rewards_without_a_level_up_wait_for_the_victory_sting() {
             .count(),
         0
     );
-    for _ in 0..11 {
+    for _ in 0..prelude_frames() {
         app.update();
     }
     assert!(!app.world().contains_resource::<BattleRewardPrelude>());
