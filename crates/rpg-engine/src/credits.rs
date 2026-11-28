@@ -12,7 +12,10 @@
 //! run rolls credits exactly once. Loading a completed save in a later process rolls them again;
 //! that is the only way back to them.
 
-use bevy::prelude::*;
+use bevy::{
+    audio::{Decodable, PlaybackMode, Source, Volume},
+    prelude::*,
+};
 
 use crate::{
     action_input::{ActionState, AppAction},
@@ -21,10 +24,13 @@ use crate::{
     game_state::GameState,
     gameplay_canvas::fixed_gameplay_camera,
     runtime_flags::RuntimeFlags,
+    scenario_audio::{BGM_INDEX_PATH, BgmIndex},
     scenario_inventory::ScenarioInventory,
+    scenario_path::ScenarioRelativePath,
     scenario_root::ScenarioRoot,
     sfx_cue::{MenuSfx, PlaySfx},
     ui_theme::UiTheme,
+    world_audio::LogicalBgmPlayer,
 };
 
 /// Set by the epilogue's terminal dialogue line. Declared in `manifest.yaml`.
@@ -131,10 +137,20 @@ Interiors and furniture by Astral Pixels
 Caves and dungeons by schwarnhild
 
 
-— Portraits and Music —
+— Portraits —
 
-Party portraits and original score
+Party portraits
 generated with OpenAI ChatGPT
+
+
+— Original Music —
+
+Direction: Joji Doi
+Composition and local synthesis: Codex
+Original instrumental score, MIT
+
+Additional music: author-directed AI generation
+Per-track provenance in media/audio/
 
 
 — Sound —
@@ -171,7 +187,7 @@ impl Plugin for CreditsPlugin {
             .add_systems(OnEnter(AppState::Credits), enter_credits)
             .add_systems(
                 Update,
-                (scroll_credits, handle_credits_input)
+                (start_credits_music, scroll_credits, handle_credits_input)
                     .chain()
                     .run_if(in_state(AppState::Credits)),
             )
@@ -185,6 +201,58 @@ struct CreditsShown;
 
 #[derive(Component)]
 struct CreditsUi;
+
+/// Optional scenario-owned ending cue. Resolving once prevents a finished one-shot restarting.
+#[derive(Resource)]
+struct CreditsMusic {
+    index: Handle<BgmIndex>,
+    audio: Option<Handle<AudioSource>>,
+    started: bool,
+    duration: Option<f32>,
+}
+
+fn start_credits_music(
+    mut commands: Commands,
+    asset_server: Res<AssetServer>,
+    root: Res<ScenarioRoot>,
+    indexes: Res<Assets<BgmIndex>>,
+    audio: Res<Assets<AudioSource>>,
+    mut music: ResMut<CreditsMusic>,
+) {
+    if music.started {
+        return;
+    }
+    if music.audio.is_none() {
+        let Some(index) = indexes.get(&music.index) else {
+            return;
+        };
+        // Older scenarios can omit credits.default and retain a silent roll.
+        let Some(path) = index.resolve_key(&root, "credits.default") else {
+            music.started = true;
+            return;
+        };
+        music.audio = Some(asset_server.load(path));
+    }
+    let handle = music.audio.as_ref().expect("resolved above").clone();
+    let Some(source) = audio.get(&handle) else {
+        return;
+    };
+    music.duration = source
+        .decoder()
+        .total_duration()
+        .map(|duration| duration.as_secs_f32());
+    commands.spawn((
+        AudioPlayer::new(handle),
+        PlaybackSettings {
+            mode: PlaybackMode::Despawn,
+            volume: Volume::Linear(0.3),
+            ..default()
+        },
+        CreditsUi,
+        LogicalBgmPlayer,
+    ));
+    music.started = true;
+}
 
 /// The scrolling column, offset every frame.
 #[derive(Component)]
@@ -224,6 +292,14 @@ fn enter_credits(
     game: Option<Res<GameState>>,
 ) {
     commands.spawn((fixed_gameplay_camera(), CreditsUi));
+    let index_path = ScenarioRelativePath::try_from(BGM_INDEX_PATH)
+        .expect("the built-in BGM index path is scenario-relative");
+    commands.insert_resource(CreditsMusic {
+        index: asset_server.load(root.resolve(&index_path)),
+        audio: None,
+        started: false,
+        duration: None,
+    });
     let Some(font_path) = inventory.font.as_ref() else {
         return;
     };
@@ -290,9 +366,26 @@ fn next_offset(offset: f32, end: f32, delta_seconds: f32) -> f32 {
     (offset - SCROLL_SPEED * delta_seconds).max(end)
 }
 
-fn scroll_credits(time: Res<Time>, mut columns: Query<(&mut Node, &mut CreditsScroll)>) {
+fn credits_scroll_speed(end: f32, music_duration: Option<f32>) -> f32 {
+    music_duration
+        .filter(|duration| duration.is_finite() && *duration > HOLD_SECONDS)
+        .map_or(SCROLL_SPEED, |duration| {
+            SCROLL_SPEED.min((START_OFFSET - end) / (duration - HOLD_SECONDS))
+        })
+}
+
+fn scroll_credits(
+    time: Res<Time>,
+    music: Res<CreditsMusic>,
+    mut columns: Query<(&mut Node, &mut CreditsScroll)>,
+) {
     for (mut node, mut scroll) in &mut columns {
-        scroll.offset = next_offset(scroll.offset, scroll.end, time.delta_secs());
+        let speed = credits_scroll_speed(scroll.end, music.duration);
+        scroll.offset = next_offset(
+            scroll.offset,
+            scroll.end,
+            time.delta_secs() * speed / SCROLL_SPEED,
+        );
         if scroll.offset <= scroll.end {
             scroll.held += time.delta_secs();
         }
@@ -336,14 +429,97 @@ fn cleanup_credits(mut commands: Commands, entities: Query<Entity, With<CreditsU
     for entity in &entities {
         commands.entity(entity).despawn();
     }
+    commands.remove_resource::<CreditsMusic>();
 }
 
 #[cfg(test)]
 mod tests {
+    use bevy::asset::AssetPlugin;
     use bevy::state::app::StatesPlugin;
 
     use super::*;
     use crate::save_data::tests::fixture_game;
+
+    fn music_app(index: BgmIndex, source: Option<AudioSource>) -> App {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<BgmIndex>()
+            .init_asset::<AudioSource>()
+            .insert_resource(ScenarioRoot::default())
+            .add_systems(Update, start_credits_music);
+        let index = app
+            .world_mut()
+            .resource_mut::<Assets<BgmIndex>>()
+            .add(index);
+        let audio = source.map(|source| {
+            app.world_mut()
+                .resource_mut::<Assets<AudioSource>>()
+                .add(source)
+        });
+        app.insert_resource(CreditsMusic {
+            index,
+            audio,
+            started: false,
+            duration: None,
+        });
+        app
+    }
+
+    #[test]
+    fn approved_credits_music_plays_once_and_is_cleaned_up_with_the_roll() {
+        let package = crate::test_support::scenario_package_dir();
+        let index: BgmIndex = crate::scenario_yaml::from_str(
+            &std::fs::read_to_string(package.join(BGM_INDEX_PATH)).unwrap(),
+        )
+        .unwrap();
+        let path = index.path_for_key("credits.default").unwrap();
+        let source = AudioSource {
+            bytes: std::fs::read(package.join("media/audio").join(path.as_str()))
+                .unwrap()
+                .into(),
+        };
+        let mut app = music_app(index, Some(source));
+        app.update();
+        let music = app.world().resource::<CreditsMusic>();
+        assert!(music.started);
+        let duration = music.duration.expect("MP3 decoder should expose duration");
+        assert!((duration - 120.0).abs() < 0.1, "{duration}");
+        let mut query = app
+            .world_mut()
+            .query_filtered::<(Entity, &PlaybackSettings), With<LogicalBgmPlayer>>();
+        let (entity, settings) = query.single(app.world()).unwrap();
+        assert!(matches!(settings.mode, PlaybackMode::Despawn));
+        assert_eq!(settings.volume, Volume::Linear(0.3));
+        // Once the one-shot ends, the update system must not start it over.
+        app.world_mut().entity_mut(entity).despawn();
+        app.update();
+        assert_eq!(query.iter(app.world()).count(), 0);
+        // Leaving early also removes the player and its scene state.
+        app.world_mut().resource_mut::<CreditsMusic>().started = false;
+        app.update();
+        app.add_systems(Update, cleanup_credits);
+        app.update();
+        assert_eq!(query.iter(app.world()).count(), 0);
+        assert!(!app.world().contains_resource::<CreditsMusic>());
+    }
+
+    #[test]
+    fn scenarios_without_a_credits_cue_keep_the_silent_roll() {
+        let mut app = music_app(crate::scenario_yaml::from_str("{}\n").unwrap(), None);
+        app.update();
+        assert!(app.world().resource::<CreditsMusic>().started);
+        let mut query = app.world_mut().query::<&AudioPlayer>();
+        assert_eq!(query.iter(app.world()).count(), 0);
+    }
+
+    #[test]
+    fn credits_leave_time_for_the_composed_ending_and_still_allow_a_silent_roll() {
+        let end = end_offset(BODY.lines().count());
+        let speed = credits_scroll_speed(end, Some(120.0));
+        let total_seconds = (START_OFFSET - end) / speed + HOLD_SECONDS;
+        assert!(total_seconds >= 119.99, "{total_seconds}");
+        assert_eq!(credits_scroll_speed(end, None), SCROLL_SPEED);
+    }
 
     /// The watcher alone, over a session that has or has not reached the epilogue's last line.
     fn watcher_app(state: AppState, complete: bool) -> App {

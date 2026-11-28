@@ -1,6 +1,6 @@
 id: town_03_ruinwatch_shop_mc
 name: Ruinwatch Magic Core Shop
-bgm: town.default
+bgm: town.ruinwatch
 
 npcs:
   - id: mc_shop_keeper

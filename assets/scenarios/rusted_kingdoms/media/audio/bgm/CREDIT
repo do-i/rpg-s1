@@ -1,0 +1,28 @@
+# Original music — locally synthesized replacements
+
+Direction and rights holder: Joji Doi.
+Composition, arrangement and procedural synthesis: Codex, at the author's direction.
+License: MIT, the same terms as the repository LICENSE.
+Owner approval and production promotion: 2026-11-28.
+
+Original instrumental compositions synthesized locally with Python/numpy,
+then mastered and encoded with ffmpeg. No external recordings, sampled
+instrument libraries or music-generation services were used. Instrument
+names describe synthesized timbres. No vocals.
+
+zone.volcanic: Cinder_Marshal_Embers_at_the_Gate.mp3
+town.millhaven: Millhaven_Wheels_That_Never_Rest.mp3
+town.frostholm: Frostholm_Three_Hundred_Winters.mp3
+town.harborgate: Harborgate_The_Quarantined_Tide.mp3
+town.ruinwatch: Ruinwatch_Bells_Among_Old_Stone.mp3
+town.ashenveil: Ashenveil_An_Unfinished_Remembrance.mp3
+zone.starting_forest: Starting_Forest_The_Wardens_Green_Road.mp3
+zone.marsh: Marshland_Five_Steps_Into_the_Reeds.mp3
+zone.open_plains: Open_Plains_Where_the_Road_Opens.mp3
+zone.ruins: Ancient_Ruins_The_Stone_Remembers.mp3
+credits.default: Credits_What_Remains_of_the_Flame.mp3
+
+The credits theme is a composed ending and must play once, not loop.
+Other music retained in this directory predates this replacement batch;
+its original author-directed AI music prompts are in ../README-audio.md.
+See docs/asset-license-inventory.md for per-file hashes and MIT records.

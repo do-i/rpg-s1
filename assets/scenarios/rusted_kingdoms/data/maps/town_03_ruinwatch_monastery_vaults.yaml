@@ -1,6 +1,6 @@
 id: town_03_ruinwatch_monastery_vaults
 name: Monastery Vaults
-bgm: town.default
+bgm: town.ruinwatch
 
 npcs:
   - id: jep

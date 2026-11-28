@@ -1,6 +1,6 @@
 id: town_04_frostholm_vault
 name: Frostholm Vault
-bgm: town.bamboo
+bgm: town.frostholm
 
 npcs:
   - id: vault_warden

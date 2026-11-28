@@ -1,6 +1,6 @@
 id: town_03_harborgate_shop_weapon
 name: Harborgate Weapon Shop
-bgm: town.default
+bgm: town.harborgate
 npcs:
   - id: weapon_shop_keeper
     name: Rennick

@@ -1,7 +1,7 @@
 id: town_03_ruinwatch
 name: Ruinwatch
 warp_order: 100
-bgm: town.default
+bgm: town.ruinwatch
 inn:
   cost: 250
   position: [8, 5]

@@ -1,7 +1,7 @@
 id: town_03_harborgate
 name: Harborgate
 warp_order: 60
-bgm: town.default
+bgm: town.harborgate
 
 inn:
   cost: 180

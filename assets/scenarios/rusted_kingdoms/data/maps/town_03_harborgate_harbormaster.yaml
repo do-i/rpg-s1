@@ -1,6 +1,6 @@
 id: town_03_harborgate_harbormaster
 name: Harborgate
-bgm: town.default
+bgm: town.harborgate
 
 npcs:
   - id: port_master

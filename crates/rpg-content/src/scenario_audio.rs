@@ -388,15 +388,14 @@ mod tests {
             scenario_yaml::from_str(&sfx_document).expect("shipped SFX index should load");
         let scenario_root = ScenarioRoot::default();
 
-        // Four categories: there is no `overworld:` group, because tracks no map, scene or
-        // catalog names are unreachable; those tracks are assigned to zone keys instead.
-        assert_eq!(bgm.categories.len(), 4);
+        // Credits has its own one-shot cue; towns have distinct regional themes.
+        assert_eq!(bgm.categories.len(), 5);
         assert_eq!(
             bgm.categories
                 .iter()
                 .map(|category| category.entries.len())
                 .sum::<usize>(),
-            13
+            18
         );
         assert_eq!(sfx.categories.len(), 3);
         assert_eq!(

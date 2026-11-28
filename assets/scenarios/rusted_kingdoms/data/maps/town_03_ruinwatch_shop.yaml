@@ -1,6 +1,6 @@
 id: town_03_ruinwatch_shop
 name: Ruinwatch Item Shop
-bgm: town.default
+bgm: town.ruinwatch
 
 npcs:
   - id: item_shop_keeper

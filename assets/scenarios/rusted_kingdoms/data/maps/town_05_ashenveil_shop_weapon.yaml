@@ -1,6 +1,6 @@
 id: town_05_ashenveil_shop_weapon
 name: Ashenveil Weapon Shop
-bgm: town.default
+bgm: town.ashenveil
 npcs:
 - id: weapon_shop_keeper
   name: Veyra

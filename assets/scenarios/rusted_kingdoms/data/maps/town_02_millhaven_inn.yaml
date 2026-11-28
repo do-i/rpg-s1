@@ -1,6 +1,6 @@
 id: town_02_millhaven_inn
 name: Millhaven
-bgm: town.bamboo
+bgm: town.millhaven
 inn:
   cost: 120
   position: [5, 9]

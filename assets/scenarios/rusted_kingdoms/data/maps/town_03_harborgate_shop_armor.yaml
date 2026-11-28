@@ -1,6 +1,6 @@
 id: town_03_harborgate_shop_armor
 name: Harborgate Armor Shop
-bgm: town.default
+bgm: town.harborgate
 npcs:
   - id: armor_shop_keeper
     name: Odessa

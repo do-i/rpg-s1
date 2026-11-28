@@ -1,6 +1,6 @@
 id: town_04_frostholm_inn
 name: Frostholm
-bgm: town.bamboo
+bgm: town.frostholm
 inn:
   cost: 450
   position: [5, 9]

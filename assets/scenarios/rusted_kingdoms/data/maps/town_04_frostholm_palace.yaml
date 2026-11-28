@@ -1,6 +1,6 @@
 id: town_04_frostholm_palace
 name: Frostholm Palace
-bgm: town.bamboo
+bgm: town.frostholm
 
 npcs:
   - id: frost_king

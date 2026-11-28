@@ -1,6 +1,6 @@
 id: town_02_millhaven_shop
 name: Millhaven Item Shop
-bgm: town.bamboo
+bgm: town.millhaven
 npcs:
   - id: item_shop_keeper
     name: Petra

@@ -1,6 +1,6 @@
 id: town_02_millhaven_shop_mc
 name: Millhaven Magic Core Shop
-bgm: town.bamboo
+bgm: town.millhaven
 npcs:
   - id: mc_shop_keeper
     name: Tibbs

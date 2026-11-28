@@ -1,6 +1,6 @@
 id: town_05_ashenveil_shop
 name: Ashenveil Item Shop
-bgm: town.default
+bgm: town.ashenveil
 npcs:
 - id: item_shop_keeper
   name: Vesna

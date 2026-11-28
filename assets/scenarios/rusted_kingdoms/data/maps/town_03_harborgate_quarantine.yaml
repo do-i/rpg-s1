@@ -1,6 +1,6 @@
 id: town_03_harborgate_quarantine
 name: Harborgate
-bgm: town.default
+bgm: town.harborgate
 
 npcs:
   - id: quarantine_priestess

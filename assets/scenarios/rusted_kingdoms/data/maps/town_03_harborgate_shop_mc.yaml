@@ -1,6 +1,6 @@
 id: town_03_harborgate_shop_mc
 name: Harborgate Magic Core Shop
-bgm: town.default
+bgm: town.harborgate
 npcs:
   - id: mc_shop_keeper
     name: Mirel

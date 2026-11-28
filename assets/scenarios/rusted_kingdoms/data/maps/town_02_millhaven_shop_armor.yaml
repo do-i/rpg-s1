@@ -1,6 +1,6 @@
 id: town_02_millhaven_shop_armor
 name: Millhaven Armor Shop
-bgm: town.bamboo
+bgm: town.millhaven
 npcs:
   - id: armor_shop_keeper
     name: Maud

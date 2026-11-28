@@ -1,6 +1,6 @@
 id: town_03_ruinwatch_inn
 name: Ruinwatch
-bgm: town.default
+bgm: town.ruinwatch
 inn:
   cost: 250
   position: [5, 9]

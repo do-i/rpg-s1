@@ -1,7 +1,7 @@
 id: town_02_millhaven
 name: Millhaven
 warp_order: 40
-bgm: town.bamboo
+bgm: town.millhaven
 inn:
   cost: 120
   position: [8, 5]

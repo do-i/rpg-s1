@@ -1,6 +1,6 @@
 id: town_03_harborgate_inn
 name: Harborgate
-bgm: town.default
+bgm: town.harborgate
 inn:
   cost: 180
   position: [5, 9]

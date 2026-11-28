@@ -1,7 +1,7 @@
 id: town_05_ashenveil
 name: Ashenveil
 warp_order: 140
-bgm: town.default
+bgm: town.ashenveil
 inn:
   cost: 800
   position: [8, 5]

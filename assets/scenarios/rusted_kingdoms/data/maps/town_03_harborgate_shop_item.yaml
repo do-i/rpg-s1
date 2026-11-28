@@ -1,6 +1,6 @@
 id: town_03_harborgate_shop_item
 name: Harborgate Item Shop
-bgm: town.default
+bgm: town.harborgate
 npcs:
   - id: item_shop_keeper
     name: Salvo

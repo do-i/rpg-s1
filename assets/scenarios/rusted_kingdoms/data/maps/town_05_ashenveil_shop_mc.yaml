@@ -1,6 +1,6 @@
 id: town_05_ashenveil_shop_mc
 name: Ashenveil Magic Core Shop
-bgm: town.default
+bgm: town.ashenveil
 npcs:
 - id: mc_shop_keeper
   name: Orrin

@@ -1,6 +1,6 @@
 id: town_02_millhaven_shop_weapon
 name: Millhaven Weapon Shop
-bgm: town.bamboo
+bgm: town.millhaven
 npcs:
   - id: weapon_shop_keeper
     name: Corvin

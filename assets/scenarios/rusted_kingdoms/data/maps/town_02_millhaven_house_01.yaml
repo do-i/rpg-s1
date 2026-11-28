@@ -1,6 +1,6 @@
 id: town_02_millhaven_house_01
 name: Millhaven Village House
-bgm: town.bamboo
+bgm: town.millhaven
 npcs:
   - id: millhaven_old_woman
     name: Old Woman

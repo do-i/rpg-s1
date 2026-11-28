@@ -1,6 +1,6 @@
 id: town_05_ashenveil_chief_house
 name: Ashenveil Chief's House
-bgm: town.default
+bgm: town.ashenveil
 npcs:
 - id: ashenveil_chief_house
   name: Chief Edric

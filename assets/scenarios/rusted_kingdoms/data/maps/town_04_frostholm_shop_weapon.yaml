@@ -1,6 +1,6 @@
 id: town_04_frostholm_shop_weapon
 name: Frostholm Weapon Shop
-bgm: town.bamboo
+bgm: town.frostholm
 npcs:
   - id: weapon_shop_keeper
     name: Sten

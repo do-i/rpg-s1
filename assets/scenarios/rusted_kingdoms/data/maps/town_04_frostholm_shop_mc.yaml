@@ -1,6 +1,6 @@
 id: town_04_frostholm_shop_mc
 name: Frostholm Magic Core Shop
-bgm: town.bamboo
+bgm: town.frostholm
 npcs:
   - id: mc_shop_keeper
     name: "Halvar"

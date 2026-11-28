@@ -1,6 +1,6 @@
 id: town_05_ashenveil_inn
 name: Ashenveil
-bgm: town.default
+bgm: town.ashenveil
 inn:
   cost: 800
   position: [5, 9]

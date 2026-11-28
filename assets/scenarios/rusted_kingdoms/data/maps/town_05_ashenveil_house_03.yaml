@@ -1,6 +1,6 @@
 id: town_05_ashenveil_house_03
 name: Ashenveil Village Home 03
-bgm: town.default
+bgm: town.ashenveil
 npcs:
 - id: ashenveil_house_03
   name: Elin

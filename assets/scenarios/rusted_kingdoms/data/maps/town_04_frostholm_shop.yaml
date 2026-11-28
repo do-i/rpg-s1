@@ -1,6 +1,6 @@
 id: town_04_frostholm_shop
 name: Frostholm Item Shop
-bgm: town.bamboo
+bgm: town.frostholm
 
 shop:
   items:

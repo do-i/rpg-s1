@@ -1,6 +1,6 @@
 id: town_05_ashenveil_shop_apothecary
 name: Ashenveil Apothecary
-bgm: town.default
+bgm: town.ashenveil
 npcs:
 - id: apothecary
   name: Marrow

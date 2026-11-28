@@ -1,6 +1,6 @@
 id: town_05_ashenveil_oracle_sanctum
 name: Oracle Sanctum
-bgm: town.default
+bgm: town.ashenveil
 
 npcs:
   - id: ashenveil_oracle

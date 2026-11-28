@@ -1,6 +1,6 @@
 id: town_04_frostholm_shop_armor
 name: Frostholm Armor Shop
-bgm: town.bamboo
+bgm: town.frostholm
 npcs:
   - id: armor_shop_keeper
     name: Ylva
