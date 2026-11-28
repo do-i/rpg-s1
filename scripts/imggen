@@ -13,7 +13,8 @@
 # Touch-ups: edit an accepted cutout in ID/ (or a failed one in cutouts/), then run step 2 pack.
 # A cutout saved after its report is "touched up": step 2 accepts it even if its cut had failed,
 # and never re-cuts it unless --force is given (a re-rolled jpg still marks it stale).
-#   scripts/imggen ENEMY_ID 3            promote sheets into v2/ + ledger rows (no commit)
+#   scripts/imggen ENEMY_ID 3 [--force]  promote sheets into v2/ + ledger rows (no commit)
+#                                        --force replaces existing art and refreshes ledger hashes
 #   scripts/imggen ID1 ID2 ... STEP [ARGS] run STEP for each id in turn (same ARGS for each);
 #                                        step 1 pauses ENEMY_GEN_DELAY between enemies; the first failure stops the batch
 # Settings come from ~/.imggen.env (or the environment):
@@ -406,7 +407,7 @@ step2() {
 step3() {
   [ -d "$dir/sheets" ] || { echo "no sheets to promote; run: scripts/imggen $id 2" >&2; return 1; }
   echo "== 3 promote $id"
-  python3 -I "$root/scripts/promote_enemy_sheets.py" "$id" "$dir/sheets" || return 1
+  python3 -I "$root/scripts/promote_enemy_sheets.py" "$id" "$dir/sheets" "$@" || return 1
   echo "promoted; review git diff and commit"
 }
 
