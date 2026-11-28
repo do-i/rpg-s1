@@ -157,8 +157,9 @@ pub(super) struct BattleUi;
 enum EnemySpritePart {
     Upper,
     Lower,
-    /// The whole pose, drawn black as the cast shadow.
-    Shadow,
+    /// The same two halves drawn black as the cast shadow, so it breathes with the body.
+    ShadowUpper,
+    ShadowLower,
 }
 
 #[derive(Component)]
@@ -174,7 +175,9 @@ impl BattleEnemyImage {
     pub(super) fn full_color(&self) -> Color {
         match self.part {
             EnemySpritePart::Upper | EnemySpritePart::Lower => Color::WHITE,
-            EnemySpritePart::Shadow => Color::srgba(0.0, 0.0, 0.0, ENEMY_SHADOW_OPACITY),
+            EnemySpritePart::ShadowUpper | EnemySpritePart::ShadowLower => {
+                Color::srgba(0.0, 0.0, 0.0, ENEMY_SHADOW_OPACITY)
+            }
         }
     }
 }
@@ -1347,7 +1350,8 @@ fn enemy_shadow_slant(sprite_size: f32) -> (crate::blob_shadow::NestedLinear, Ve
 
 /// Lays one enemy's cast shadow on the ground. The holder sits exactly where the enemy's card
 /// does (and carries its [`BattleEnemyCard`] marker, so it moves and hides with the card); inside,
-/// two nested nodes over the sprite tile shear the pose image about the feet. Neither UI transform
+/// two nested nodes over the sprite tile shear the pose about the feet. The pose is split like the
+/// body, so [`animate_enemy_breathing`] bobs both together. Neither UI transform
 /// shears on its own, so the slant is split into rotate-scale (outer) and rotate (inner).
 fn spawn_enemy_cast_shadow(
     battlefield: &mut ChildSpawnerCommands<'_>,
@@ -1356,6 +1360,8 @@ fn spawn_enemy_cast_shadow(
 ) {
     let sprite_size = layout.sprite_size;
     let (parts, shift) = enemy_shadow_slant(sprite_size);
+    let top_height = (sprite_size * BREATH_TOP_FRACTION).floor();
+    let split_fraction = top_height / sprite_size;
     battlefield
         .spawn((
             Node {
@@ -1401,24 +1407,54 @@ fn spawn_enemy_cast_shadow(
                             },
                             Pickable::IGNORE,
                         ))
-                        .with_child((
-                            Node {
-                                position_type: PositionType::Absolute,
-                                left: px(0),
-                                top: px(0),
-                                width: percent(100),
-                                height: percent(100),
-                                ..default()
-                            },
-                            UiTransform::from_rotation(Rot2::radians(parts.inner_rotation)),
-                            ImageNode::solid_color(Color::NONE),
-                            Pickable::IGNORE,
-                            BattleEnemyImage {
-                                index,
-                                part: EnemySpritePart::Shadow,
-                                split_fraction: 1.0,
-                            },
-                        ));
+                        .with_children(|outer| {
+                            outer
+                                .spawn((
+                                    Node {
+                                        position_type: PositionType::Absolute,
+                                        left: px(0),
+                                        top: px(0),
+                                        width: percent(100),
+                                        height: percent(100),
+                                        ..default()
+                                    },
+                                    UiTransform::from_rotation(Rot2::radians(parts.inner_rotation)),
+                                    Pickable::IGNORE,
+                                ))
+                                .with_children(|pose| {
+                                    let half = |part, top, height| {
+                                        (
+                                            Node {
+                                                position_type: PositionType::Absolute,
+                                                left: px(0),
+                                                top: px(top),
+                                                width: percent(100),
+                                                height: px(height),
+                                                ..default()
+                                            },
+                                            ImageNode::solid_color(Color::NONE),
+                                            Pickable::IGNORE,
+                                            BattleEnemyImage {
+                                                index,
+                                                part,
+                                                split_fraction,
+                                            },
+                                        )
+                                    };
+                                    pose.spawn((
+                                        half(EnemySpritePart::ShadowUpper, 0.0, top_height),
+                                        BattleEnemyUpperBody {
+                                            index,
+                                            base_height: top_height,
+                                        },
+                                    ));
+                                    pose.spawn(half(
+                                        EnemySpritePart::ShadowLower,
+                                        top_height,
+                                        sprite_size - top_height,
+                                    ));
+                                });
+                        });
                 });
         });
 }
@@ -1662,9 +1698,12 @@ fn drive_battle_assets(
             let source_height = atlas.metadata().tile_height() as f32;
             let split = source_height * marker.split_fraction;
             image.rect = Some(match marker.part {
-                EnemySpritePart::Upper => Rect::new(0.0, 0.0, source_width, split),
-                EnemySpritePart::Lower => Rect::new(0.0, split, source_width, source_height),
-                EnemySpritePart::Shadow => Rect::new(0.0, 0.0, source_width, source_height),
+                EnemySpritePart::Upper | EnemySpritePart::ShadowUpper => {
+                    Rect::new(0.0, 0.0, source_width, split)
+                }
+                EnemySpritePart::Lower | EnemySpritePart::ShadowLower => {
+                    Rect::new(0.0, split, source_width, source_height)
+                }
             });
             image.image_mode = NodeImageMode::Stretch;
             image.color = marker.full_color();
