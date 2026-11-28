@@ -37,20 +37,20 @@ pub struct EncounterZone {
     /// Positive seconds between reactivation ticks. Missing and null use later fallback layers.
     #[serde(default)]
     pub spawn_frequency: Option<PositiveFinite>,
-    /// Which depth rows enemies may stand on. Absent means all three.
+    /// Which depth rows enemies may stand on. Absent means back and mid only.
     #[serde(default)]
     pub enemy_rows: EnemyRows,
 }
 
 /// The depth rows a zone's battle background lets enemies stand on.
 ///
-/// `BackMid` keeps the front row empty, for backgrounds with foreground scenery (a rock) where a
-/// front-row enemy's feet would land on it.
+/// `BackMid`, the default, keeps the front row empty: battle backgrounds are dark or hold
+/// foreground scenery near the party, which hides a front-row enemy's feet and shadow.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum EnemyRows {
-    #[default]
     All,
+    #[default]
     BackMid,
 }
 
@@ -148,7 +148,7 @@ fn default_true() -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{EncounterBoss, EncounterFormation, EncounterZone};
+    use super::{EncounterBoss, EncounterFormation, EncounterZone, EnemyRows};
     use crate::scenario_yaml;
     use crate::test_support::scenario_package_dir;
     use std::fs;
@@ -212,6 +212,7 @@ mod tests {
         assert!(zone.barrier_enemies.is_empty());
         assert_eq!(zone.background, "");
         assert!(zone.spawn_frequency.is_none());
+        assert_eq!(zone.enemy_rows, EnemyRows::BackMid);
 
         let zone: EncounterZone = scenario_yaml::from_str(
             "density: 1.0\nboss:\n  id: invented_lich\n  on_complete: null\nbarrier_enemies:\n  - id: invented_ward\n    blocked_message: Stop.\n",
