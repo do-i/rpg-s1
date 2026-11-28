@@ -31,11 +31,10 @@ pub(crate) const DEFAULT_BEAT_SECONDS: f32 = 0.5;
 /// The longest beat the environment switch accepts.
 pub(crate) const MAX_BEAT_SECONDS: f32 = 1.5;
 
-/// The contact sting: a short, hard block hit that reads as "!".
-pub(super) const CONTACT_STING: &str = cue::DEFEND;
-/// The chase warning: a soft whoosh, deliberately quieter than the contact sting.
-pub(super) const CHASE_WARNING_SOUND: &str = cue::MISS;
-const CHASE_WARNING_GAIN_PERCENT: u16 = 45;
+/// The contact sting: a short iron hit that reads as "!".
+pub(super) const CONTACT_STING: &str = cue::CONTACT_STING;
+/// The chase warning, authored at the level it should play.
+pub(super) const CHASE_WARNING_SOUND: &str = cue::CHASE_WARNING;
 /// Several enemies starting a chase together, or one dancing on the edge of its range, give one
 /// warning per this many seconds.
 pub(super) const CHASE_WARNING_COOLDOWN_SECONDS: f32 = 2.0;
@@ -185,10 +184,7 @@ pub(super) fn drive_encounter_cues(
         return;
     }
     clock.last = Some(now);
-    sfx.write(PlaySfx::boosted(
-        CHASE_WARNING_SOUND,
-        CHASE_WARNING_GAIN_PERCENT,
-    ));
+    sfx.write(PlaySfx::new(CHASE_WARNING_SOUND));
     if marks.is_empty() {
         commands.spawn(cue_glyph(EncounterCueKind::Chase, font.font()));
     }
@@ -490,13 +486,7 @@ mod tests {
             app.world_mut().write_message(UnseenChaseStarted);
         }
         app.update();
-        assert_eq!(
-            sounds(&app),
-            [PlaySfx::boosted(
-                CHASE_WARNING_SOUND,
-                CHASE_WARNING_GAIN_PERCENT
-            )]
-        );
+        assert_eq!(sounds(&app), [PlaySfx::new(CHASE_WARNING_SOUND)]);
         assert_eq!(marks(&mut app)[0].0, EncounterCueKind::Chase);
         // A continuing chase writes nothing, and so warns nothing.
         app.update();

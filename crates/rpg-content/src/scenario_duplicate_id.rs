@@ -590,7 +590,7 @@ mod tests {
                 (CatalogNamespace::Recipes, 17),
                 (CatalogNamespace::Quests, 18),
                 (CatalogNamespace::Bgm, 13),
-                (CatalogNamespace::Sfx, 64),
+                (CatalogNamespace::Sfx, 67),
             ])
         );
         assert_eq!(

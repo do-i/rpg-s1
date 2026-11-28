@@ -6,13 +6,14 @@ point here.
 
 Assets fall into two categories, third-party first:
 
-1. **Third-party** (128 files): LPC character sprites and terrain,
-   SIL OFL fonts, and Leohpaz sound effects. Their own licenses apply and their
-   required notices ship beside them. All current entries approved; owner
-   approvals and subsequent evidence reviews are recorded below.
-2. **Home-grown** (878 files): made by the author, in Tiled or by hand,
-   or generated at the author's direction by AI agents (Codex, Claude Code) and
-   AI music tools. All are **MIT** and free to redistribute.
+1. **Third-party** (168 files): LPC character sprites and terrain,
+   and SIL OFL fonts. Their own licenses apply and their required notices
+   ship beside them. All current entries approved; owner approvals and
+   subsequent evidence reviews are recorded below.
+2. **Home-grown** (1357 files): made by the author, in Tiled or by hand,
+   synthesized in-house, or generated at the author's direction by AI agents
+   (Codex, Claude Code, Grok) and AI music tools. All are **MIT** and free to
+   redistribute.
 
 All current release assets have approved ledger entries. Run `python3 scripts/check_asset_rights.py --report-only` for the
 current report.
@@ -58,11 +59,12 @@ and prior audit findings are retained; the third-party licenses and notice
 requirements still apply. ALI-0024 is included with its recorded CRLF-to-LF
 normalization. A subsequent asset or rights change requires a fresh review.
 
-For Leohpaz SFX, the owner also explicitly accepts the remaining public-source-
-repository ambiguity for the 35 RPG Essentials Free sounds and approves the
-release with the creator credit retained and original pack ZIPs untracked.
-This owner decision and the 27 Minifantasy Dungeon mappings are detailed in
-`docs/asset-license-reviews.md`; no additional publisher permission is claimed.
+On 2026-10-29 the owner accepted the public-repository ambiguity for the
+Leohpaz pack files then in the release. On 2026-11-28 the owner approved
+in-house replacements for every sound effect, including ice and thunder, and
+directed those files onto the home-grown MIT rows. The unused pack files were
+removed. No Leohpaz recording remains in the tree. Details are in
+`docs/asset-license-reviews.md`. No additional publisher permission is claimed.
 
 ## How to add an entry
 
@@ -140,9 +142,9 @@ status. The required fields are intentionally repeated in each entry.
 | LPC character sprites (party, NPC, enemy, object PNGs) | CC BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0, per layer | per-layer credits, e.g. `credits/01_aric_credits.txt` | approved by owner; missing party notices restored and full generator credits added, 2026-10-29 |
 | LPC terrain atlas (`terrain-v7.png`) | CC BY-SA 3.0 | `media/tilesets/CREDITS-terrain.txt` | approved |
 | Philosopher font and retained font notices | SIL OFL 1.1 | `*-OFL.txt` beside each font | approved; current font and notice text reviewed 2026-10-29 |
-| Leohpaz sound effects (`media/audio/sfx/`) | Leohpaz store terms | `media/audio/sfx/CREDIT` | approved; official free-pack terms and 62 shipped sound mappings reviewed 2026-10-29 |
 
-Their TSX metadata is home-grown and listed in the home-grown table.
+Their TSX metadata is home-grown and listed in the home-grown table. Sound
+effects are home-grown too.
 
 ## Third-party: individually reviewed entries
 
@@ -295,131 +297,6 @@ Their TSX metadata is home-grown and listed in the home-grown table.
 | Reviewer/date | Joji Doi (repository owner), 2026-10-29; Codex official-notice text comparison, 2026-10-29. |
 | Related port task/wave | M3.14-M4.25 runtime closure; M14.05 |
 | Notes/blocker | Both shipped Philosopher notices preserve the official copyright and full OFL text. The LF copy differs from the CRLF source only in formatting; the previous notice-review warning is resolved by the text comparison. |
-
-### Asset entry: `ALI-0030` — `CREDIT`
-
-| Field | Value |
-| --- | --- |
-| Stable entry ID | `ALI-0030` |
-| Source path | Imported at project inception |
-| Destination path | `assets/scenarios/rusted_kingdoms/media/audio/sfx/CREDIT` |
-| Source SHA-256 | `69fa0da996ecd8f098f35b087f570a06e84d3723e5c5c5b80d1223544800dae0` |
-| Destination SHA-256 | `69fa0da996ecd8f098f35b087f570a06e84d3723e5c5c5b80d1223544800dae0` |
-| Asset kind | attribution notice |
-| Title/name | `CREDIT` |
-| Creator/rightsholder | not-applicable; this factual notice identifies the associated sound-effect creator. |
-| Source/evidence | Exact pinned source notice; import commit `33261e5133f7b0d6614ed1e6b799ee7c7a1a926c`; inspected 2026-08-10. |
-| License identifier/name | not-applicable; retained as provenance evidence. |
-| License text/notice location | This destination file is the local creator notice. |
-| Required attribution | Preserve while associated effects remain in the tree. |
-| Modification status/details | Unmodified local parity inclusion: source and destination are byte-for-byte identical. |
-| Redistribution permission | yes; preserve with the associated files |
-| Commercial-use permission | yes; the factual notice is not independently exploited artwork |
-| Derivative-work permission | not-applicable; preserve unmodified |
-| Review status | `approved` |
-| Reviewer/date | Codex evidence audit, 2026-08-10 |
-| Related port task/wave | M5.26 |
-| Notes/blocker | This notice preserves the voluntary creator credit. Official free-pack terms and the 62 shipped sound mappings were reviewed on 2026-10-29; see docs/asset-license-reviews.md. |
-
-### Asset entry: `ALI-0031` — `013_Confirm_03.mp3`
-
-| Field | Value |
-| --- | --- |
-| Stable entry ID | `ALI-0031` |
-| Source path | Imported at project inception |
-| Destination path | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/013_Confirm_03.mp3` |
-| Source SHA-256 | `81aabb9231ec1c3e2e2459f82bfc9878edfa7713890e6b4161e4ebba4d708c31` |
-| Destination SHA-256 | `81aabb9231ec1c3e2e2459f82bfc9878edfa7713890e6b4161e4ebba4d708c31` |
-| Asset kind | audio |
-| Title/name | `013_Confirm_03.mp3` |
-| Creator/rightsholder | Leohpaz, as identified by the official RPG Essentials Free pack page and the preserved creator credit. |
-| Source/evidence | Official [RPG Essentials SFX - Free!](https://leohpaz.itch.io/rpg-essentials-sfx-free), downloaded and reviewed 2026-10-29; corresponding WAV filename, decoded duration and waveform compared against this MP3; pack hash in `docs/asset-license-reviews.md`. |
-| License identifier/name | Leohpaz custom RPG Essentials Free project-use terms; no SPDX identifier. This file is covered by the free archive mapping, so a paid-pack purchase is not required. |
-| License text/notice location | [Official RPG Essentials Free licensing section](https://leohpaz.itch.io/rpg-essentials-sfx-free); review in `docs/asset-license-reviews.md`; voluntary creator notice at `assets/scenarios/rusted_kingdoms/media/audio/sfx/CREDIT`. |
-| Required attribution | Optional under the official pack terms; retain the existing voluntary Leohpaz credit. |
-| Modification status/details | Unmodified during the port from the pinned source repository. The imported MP3 is an encoding of the corresponding official WAV, supported by filename, duration and waveform comparison; the original encoding command is not recorded. |
-| Redistribution permission | yes, conditional on game-project use under the publisher terms; do not redistribute or sell the sound pack itself. |
-| Commercial-use permission | yes; the creator confirms commercial project use on the official free-pack page. |
-| Derivative-work permission | Not separately specified by the published terms; this review covers the existing MP3 game effect and does not infer broader sublicensing or standalone edited-asset redistribution rights. |
-| Review status | `approved` |
-| Reviewer/date | Joji Doi (repository owner), 2026-10-29; Codex official-source and audio review, 2026-10-29. |
-| Related port task/wave | M5.26 |
-| Notes/blocker | The earlier paid-acquisition warning is superseded by the official free-download mapping. Preserve the publisher terms and voluntary credit; source/destination byte equality is not claimed for WAV-to-MP3 encoding. |
-
-### Asset entry: `ALI-0032` — `029_Decline_09.mp3`
-
-| Field | Value |
-| --- | --- |
-| Stable entry ID | `ALI-0032` |
-| Source path | Imported at project inception |
-| Destination path | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/029_Decline_09.mp3` |
-| Source SHA-256 | `2aec75f16066739d5784eb6e5cdbff881899b89e76b18085797978c706a1b9dc` |
-| Destination SHA-256 | `2aec75f16066739d5784eb6e5cdbff881899b89e76b18085797978c706a1b9dc` |
-| Asset kind | audio |
-| Title/name | `029_Decline_09.mp3` |
-| Creator/rightsholder | Leohpaz, as identified by the official RPG Essentials Free pack page and the preserved creator credit. |
-| Source/evidence | Official [RPG Essentials SFX - Free!](https://leohpaz.itch.io/rpg-essentials-sfx-free), downloaded and reviewed 2026-10-29; corresponding WAV filename, decoded duration and waveform compared against this MP3; pack hash in `docs/asset-license-reviews.md`. |
-| License identifier/name | Leohpaz custom RPG Essentials Free project-use terms; no SPDX identifier. This file is covered by the free archive mapping, so a paid-pack purchase is not required. |
-| License text/notice location | [Official RPG Essentials Free licensing section](https://leohpaz.itch.io/rpg-essentials-sfx-free); review in `docs/asset-license-reviews.md`; voluntary creator notice at `assets/scenarios/rusted_kingdoms/media/audio/sfx/CREDIT`. |
-| Required attribution | Optional under the official pack terms; retain the existing voluntary Leohpaz credit. |
-| Modification status/details | Unmodified during the port from the pinned source repository. The imported MP3 is an encoding of the corresponding official WAV, supported by filename, duration and waveform comparison; the original encoding command is not recorded. |
-| Redistribution permission | yes, conditional on game-project use under the publisher terms; do not redistribute or sell the sound pack itself. |
-| Commercial-use permission | yes; the creator confirms commercial project use on the official free-pack page. |
-| Derivative-work permission | Not separately specified by the published terms; this review covers the existing MP3 game effect and does not infer broader sublicensing or standalone edited-asset redistribution rights. |
-| Review status | `approved` |
-| Reviewer/date | Joji Doi (repository owner), 2026-10-29; Codex official-source and audio review, 2026-10-29. |
-| Related port task/wave | M5.26 |
-| Notes/blocker | The earlier paid-acquisition warning is superseded by the official free-download mapping. Preserve the publisher terms and voluntary credit; source/destination byte equality is not claimed for WAV-to-MP3 encoding. |
-
-### Asset entry: `ALI-0033` — `033_Denied_03.mp3`
-
-| Field | Value |
-| --- | --- |
-| Stable entry ID | `ALI-0033` |
-| Source path | Imported at project inception |
-| Destination path | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/033_Denied_03.mp3` |
-| Source SHA-256 | `0e10087d9bacf942fdb66ee0cb3fec88401208e55e6f67a2e41c21724e21bf2d` |
-| Destination SHA-256 | `0e10087d9bacf942fdb66ee0cb3fec88401208e55e6f67a2e41c21724e21bf2d` |
-| Asset kind | audio |
-| Title/name | `033_Denied_03.mp3` |
-| Creator/rightsholder | Leohpaz, as identified by the official RPG Essentials Free pack page and the preserved creator credit. |
-| Source/evidence | Official [RPG Essentials SFX - Free!](https://leohpaz.itch.io/rpg-essentials-sfx-free), downloaded and reviewed 2026-10-29; corresponding WAV filename, decoded duration and waveform compared against this MP3; pack hash in `docs/asset-license-reviews.md`. |
-| License identifier/name | Leohpaz custom RPG Essentials Free project-use terms; no SPDX identifier. This file is covered by the free archive mapping, so a paid-pack purchase is not required. |
-| License text/notice location | [Official RPG Essentials Free licensing section](https://leohpaz.itch.io/rpg-essentials-sfx-free); review in `docs/asset-license-reviews.md`; voluntary creator notice at `assets/scenarios/rusted_kingdoms/media/audio/sfx/CREDIT`. |
-| Required attribution | Optional under the official pack terms; retain the existing voluntary Leohpaz credit. |
-| Modification status/details | Unmodified during the port from the pinned source repository. The imported MP3 is an encoding of the corresponding official WAV, supported by filename, duration and waveform comparison; the original encoding command is not recorded. |
-| Redistribution permission | yes, conditional on game-project use under the publisher terms; do not redistribute or sell the sound pack itself. |
-| Commercial-use permission | yes; the creator confirms commercial project use on the official free-pack page. |
-| Derivative-work permission | Not separately specified by the published terms; this review covers the existing MP3 game effect and does not infer broader sublicensing or standalone edited-asset redistribution rights. |
-| Review status | `approved` |
-| Reviewer/date | Joji Doi (repository owner), 2026-10-29; Codex official-source and audio review, 2026-10-29. |
-| Related port task/wave | M5.26 |
-| Notes/blocker | The earlier paid-acquisition warning is superseded by the official free-download mapping. Preserve the publisher terms and voluntary credit; source/destination byte equality is not claimed for WAV-to-MP3 encoding. |
-
-### Asset entry: `ALI-0034` — `051_use_item_01.mp3`
-
-| Field | Value |
-| --- | --- |
-| Stable entry ID | `ALI-0034` |
-| Source path | Imported at project inception |
-| Destination path | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/051_use_item_01.mp3` |
-| Source SHA-256 | `647c787d41bcdd38a31fb40b557f221f95015fe2cf68fc4ec679184dd3c500fd` |
-| Destination SHA-256 | `647c787d41bcdd38a31fb40b557f221f95015fe2cf68fc4ec679184dd3c500fd` |
-| Asset kind | audio |
-| Title/name | `051_use_item_01.mp3` |
-| Creator/rightsholder | Leohpaz, as identified by the official RPG Essentials Free pack page and the preserved creator credit. |
-| Source/evidence | Official [RPG Essentials SFX - Free!](https://leohpaz.itch.io/rpg-essentials-sfx-free), downloaded and reviewed 2026-10-29; corresponding WAV filename, decoded duration and waveform compared against this MP3; pack hash in `docs/asset-license-reviews.md`. |
-| License identifier/name | Leohpaz custom RPG Essentials Free project-use terms; no SPDX identifier. This file is covered by the free archive mapping, so a paid-pack purchase is not required. |
-| License text/notice location | [Official RPG Essentials Free licensing section](https://leohpaz.itch.io/rpg-essentials-sfx-free); review in `docs/asset-license-reviews.md`; voluntary creator notice at `assets/scenarios/rusted_kingdoms/media/audio/sfx/CREDIT`. |
-| Required attribution | Optional under the official pack terms; retain the existing voluntary Leohpaz credit. |
-| Modification status/details | Unmodified during the port from the pinned source repository. The imported MP3 is an encoding of the corresponding official WAV, supported by filename, duration and waveform comparison; the original encoding command is not recorded. |
-| Redistribution permission | yes, conditional on game-project use under the publisher terms; do not redistribute or sell the sound pack itself. |
-| Commercial-use permission | yes; the creator confirms commercial project use on the official free-pack page. |
-| Derivative-work permission | Not separately specified by the published terms; this review covers the existing MP3 game effect and does not infer broader sublicensing or standalone edited-asset redistribution rights. |
-| Review status | `approved` |
-| Reviewer/date | Joji Doi (repository owner), 2026-10-29; Codex official-source and audio review, 2026-10-29. |
-| Related port task/wave | M5.26 |
-| Notes/blocker | The earlier paid-acquisition warning is superseded by the official free-download mapping. Preserve the publisher terms and voluntary credit; source/destination byte equality is not claimed for WAV-to-MP3 encoding. |
 
 ### Asset entry: `ALI-0037` — `knight_01.png`
 
@@ -688,86 +565,6 @@ Shared fields for every row:
 | ALI-0833 | rusted_kingdoms/assets/sprites/party/04_jep_walk.png | `assets/scenarios/rusted_kingdoms/media/sprites/party/04_jep_walk.png` | `3ebaeb33124208a537fb19518243e68c2b2d49edd3b215baabc9ade462836da9` | image / 04_jep_walk.png |
 | ALI-0835 | rusted_kingdoms/assets/sprites/party/05_kael_walk.png | `assets/scenarios/rusted_kingdoms/media/sprites/party/05_kael_walk.png` | `45f8eea41154f1c4d0ccd99279f1339591e55bf88685e9557d40071cb8ce5f06` | image / 05_kael_walk.png |
 
-## Third-party: Leohpaz sound effects
-
-Shared fields for every row:
-
-- creator/rightsholder: Leohpaz (https://leohpaz.itch.io), per `media/audio/sfx/CREDIT`;
-- source/evidence: official free archives downloaded and audio compared on
-  2026-10-29; see `docs/asset-license-reviews.md` for pack mapping, hashes and scope;
-- license: custom publisher terms at [RPG Essentials Free](https://leohpaz.itch.io/rpg-essentials-sfx-free)
-  for `atk_magic`, `battle`, `buffs_heals`, `player_movement` and `ui_menu`;
-  [Minifantasy Dungeon](https://leohpaz.itch.io/minifantasy-dungeon-sfx-pack) for `dungeon`;
-- redistribution and commercial use: permitted as game effects under the
-  publisher's project-use terms; do not distribute or sell the asset packs themselves;
-- modification: imported MP3 encodings correspond by filename, duration and
-  waveform to the official WAVs; a broader derivative-work grant is not specified;
-- attribution: optional under both pack pages; retain the existing voluntary credit;
-- review: `approved`, Joji Doi (repository owner), 2026-10-29; official terms and
-  all 62 shipped sounds reviewed by Codex on 2026-10-29; and
-- acquisition: the mapped packs are free; proof of a paid purchase is not required.
-
-| ID | Source path | Destination path | SHA-256 | Kind/name |
-| --- | --- | --- | --- | --- |
-| ALI-0116 | rusted_kingdoms/assets/audio/sfx/battle/55_Encounter_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/55_Encounter_02.mp3` | `8d6f7e5b52ba81b82e08d10c97fa24e58fa445fef79e24ad88eaecdd619625bd` | audio / encounter SFX |
-| ALI-0234 | rusted_kingdoms/assets/audio/sfx/atk_magic/04_Fire_explosion_04_medium.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/04_Fire_explosion_04_medium.mp3` | `fbae582c030681a895e8333953c004cab2a8031177a6b49e0c1e15869dc35a80` | audio / 04_Fire_explosion_04_medium.mp3 |
-| ALI-0235 | rusted_kingdoms/assets/audio/sfx/atk_magic/13_Ice_explosion_01.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/13_Ice_explosion_01.mp3` | `bd102f4a8b800a08466e74d8b493babdd873238cc30be6ba892732cbbc52dde1` | audio / 13_Ice_explosion_01.mp3 |
-| ALI-0236 | rusted_kingdoms/assets/audio/sfx/atk_magic/18_Thunder_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/18_Thunder_02.mp3` | `0cf53e836c1b4f1e238cb6f40c919bc66bd559bdea7e8c1671c0403566bff893` | audio / 18_Thunder_02.mp3 |
-| ALI-0237 | rusted_kingdoms/assets/audio/sfx/atk_magic/22_Water_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/22_Water_02.mp3` | `c9e031634fb363552da34233060f2c6fe0bbb87a9c629d7847b95e6980f45c79` | audio / 22_Water_02.mp3 |
-| ALI-0238 | rusted_kingdoms/assets/audio/sfx/atk_magic/25_Wind_01.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/25_Wind_01.mp3` | `cae371da25ec8c4f04996d0411780c05146972a3854809ec450ae6a37aff3808` | audio / 25_Wind_01.mp3 |
-| ALI-0239 | rusted_kingdoms/assets/audio/sfx/atk_magic/30_Earth_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/30_Earth_02.mp3` | `af229936e9dd6f25d65a83cd2543aa24e3aa74d43f4316dba8878a870bb649d1` | audio / 30_Earth_02.mp3 |
-| ALI-0240 | rusted_kingdoms/assets/audio/sfx/atk_magic/46_Poison_01.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/46_Poison_01.mp3` | `3922eb85608c1fafacf078a6bf9b7f5c953f528a0b8ca46ef64e138e78f9d86d` | audio / 46_Poison_01.mp3 |
-| ALI-0241 | rusted_kingdoms/assets/audio/sfx/battle/03_Claw_03.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/03_Claw_03.mp3` | `6ec9fe9a64ecbb4db291c854eb849d78d8258a4be971649d357a28569b6d541b` | audio / 03_Claw_03.mp3 |
-| ALI-0242 | rusted_kingdoms/assets/audio/sfx/battle/08_Bite_04.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/08_Bite_04.mp3` | `90099c18b407baeced8a503a83bfb65f5148f684a0e1c23ece8972cde5ebbdad` | audio / 08_Bite_04.mp3 |
-| ALI-0243 | rusted_kingdoms/assets/audio/sfx/battle/15_Impact_flesh_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/15_Impact_flesh_02.mp3` | `7f35630b67ac517d1573dd5fa42abab114c93a9abb3843faf1b41faab1682d7c` | audio / 15_Impact_flesh_02.mp3 |
-| ALI-0244 | rusted_kingdoms/assets/audio/sfx/battle/22_Slash_04.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/22_Slash_04.mp3` | `fd7f1af1cc34219648c80d5e03831b79c3918b9f41833ecca349af465f62e405` | audio / 22_Slash_04.mp3 |
-| ALI-0245 | rusted_kingdoms/assets/audio/sfx/battle/35_Miss_Evade_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/35_Miss_Evade_02.mp3` | `eb8a4b4eedd96712471ea03bd8222905a768bcf4f02674bcddf3594331d179e8` | audio / 35_Miss_Evade_02.mp3 |
-| ALI-0246 | rusted_kingdoms/assets/audio/sfx/battle/39_Block_03.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/39_Block_03.mp3` | `629b454fbcd9d2424aad3ba332e5197ff3afc5263098502032fee295ba9f7570` | audio / 39_Block_03.mp3 |
-| ALI-0247 | rusted_kingdoms/assets/audio/sfx/battle/51_Flee_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/51_Flee_02.mp3` | `10cc2a2a5c03898f4a8b18f09fb070a1a872848035edbb6f27d0f0801f273e99` | audio / 51_Flee_02.mp3 |
-| ALI-0248 | rusted_kingdoms/assets/audio/sfx/battle/69_Enemy_death_01.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/69_Enemy_death_01.mp3` | `39cef4a713a0b678018a4550af76a82c5c80c14fed0de84803238ceee6399823` | audio / 69_Enemy_death_01.mp3 |
-| ALI-0249 | rusted_kingdoms/assets/audio/sfx/battle/77_flesh_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/77_flesh_02.mp3` | `73eb8a5c05dc4dfe14e0b140612e3889fb3f83f1e2ca2d142a1d5061e407f4a6` | audio / 77_flesh_02.mp3 |
-| ALI-0250 | rusted_kingdoms/assets/audio/sfx/buffs_heals/02_Heal_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/02_Heal_02.mp3` | `66c468b6b254efa438841dbfb0ecde1eb57fb6bbf4d94f8bdfdd593ae8c82ee4` | audio / 02_Heal_02.mp3 |
-| ALI-0251 | rusted_kingdoms/assets/audio/sfx/buffs_heals/16_Atk_buff_04.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/16_Atk_buff_04.mp3` | `4f38c04f4b7e088808ef945732667ee10a9a0207ef5b01feaf1416149e0e316e` | audio / 16_Atk_buff_04.mp3 |
-| ALI-0252 | rusted_kingdoms/assets/audio/sfx/buffs_heals/17_Def_buff_01.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/17_Def_buff_01.mp3` | `8d7523596ed3330c797ecc17b5034d444c4924b738d0ee9ece70ffc2be269bd6` | audio / 17_Def_buff_01.mp3 |
-| ALI-0253 | rusted_kingdoms/assets/audio/sfx/buffs_heals/21_Debuff_01.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/21_Debuff_01.mp3` | `03a870a1954a0c5c9fb31a53d236421cd46594a5429cabd98561438663aa7d82` | audio / 21_Debuff_01.mp3 |
-| ALI-0254 | rusted_kingdoms/assets/audio/sfx/buffs_heals/30_Revive_03.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/30_Revive_03.mp3` | `a0300428e213779890a906c2cde46bade51bdda494ec01ddbde676da14c6a7b2` | audio / 30_Revive_03.mp3 |
-| ALI-0255 | rusted_kingdoms/assets/audio/sfx/buffs_heals/44_Sleep_01.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/44_Sleep_01.mp3` | `45adeb6b80c0c87dacbac347af219b95fe5599741b39dae497a94e797d952b9b` | audio / 44_Sleep_01.mp3 |
-| ALI-0256 | rusted_kingdoms/assets/audio/sfx/buffs_heals/48_Speed_up_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/48_Speed_up_02.mp3` | `59fb6bf1492446af6e7499e10513ba194e4741002acdad36206be03b782f226c` | audio / 48_Speed_up_02.mp3 |
-| ALI-0257 | rusted_kingdoms/assets/audio/sfx/dungeon/01_chest_open_1.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/01_chest_open_1.mp3` | `ab13264b97f43582eccc0d484d9083071fe096c91eb03a35a395b56227914b36` | audio / 01_chest_open_1.mp3 |
-| ALI-0258 | rusted_kingdoms/assets/audio/sfx/dungeon/01_chest_open_2.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/01_chest_open_2.mp3` | `b011b51585a92de4f937085b31e970e1d2e0ac9ab53309636fe3acb6965e5a24` | audio / 01_chest_open_2.mp3 |
-| ALI-0259 | rusted_kingdoms/assets/audio/sfx/dungeon/01_chest_open_3.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/01_chest_open_3.mp3` | `ef34ff83a9d6dc85407c590eebeb89a8fd41feb71d87d6a4457d64ca53ee10ff` | audio / 01_chest_open_3.mp3 |
-| ALI-0260 | rusted_kingdoms/assets/audio/sfx/dungeon/01_chest_open_4.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/01_chest_open_4.mp3` | `781a686850a19c7a844fa14934564a543b7befcf57e8231aa0837b92017f51f1` | audio / 01_chest_open_4.mp3 |
-| ALI-0261 | rusted_kingdoms/assets/audio/sfx/dungeon/02_chest_close_1.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/02_chest_close_1.mp3` | `d59f1ecaff2d457fecbff25fd588eddbc108c0915a7061fa46b68d802d3e39a5` | audio / 02_chest_close_1.mp3 |
-| ALI-0262 | rusted_kingdoms/assets/audio/sfx/dungeon/02_chest_close_2.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/02_chest_close_2.mp3` | `1d7a349b33b3646a0744c39be68717c2e150c091c1c2a70a9da0a0b73d7b6e1c` | audio / 02_chest_close_2.mp3 |
-| ALI-0263 | rusted_kingdoms/assets/audio/sfx/dungeon/02_chest_close_3.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/02_chest_close_3.mp3` | `ed4320d48ec1a85605f2b1ff81f490821a69a2348d7b834813650766134789cf` | audio / 02_chest_close_3.mp3 |
-| ALI-0264 | rusted_kingdoms/assets/audio/sfx/dungeon/05_door_open_1.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/05_door_open_1.mp3` | `8a335e37100fcd24e28a05eb1572589e20191595128a188f4fe00279876dfce3` | audio / 05_door_open_1.mp3 |
-| ALI-0265 | rusted_kingdoms/assets/audio/sfx/dungeon/05_door_open_2.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/05_door_open_2.mp3` | `eea73ad3f8488a02fcbade1fde7e14b377ffa72e9772668e80b1bfd498e5d5c2` | audio / 05_door_open_2.mp3 |
-| ALI-0266 | rusted_kingdoms/assets/audio/sfx/dungeon/07_human_atk_sword_1.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/07_human_atk_sword_1.mp3` | `b643f9219f75ff04909b08fc95fe023518a0dc15fb2898a7508ebd2855023c02` | audio / 07_human_atk_sword_1.mp3 |
-| ALI-0267 | rusted_kingdoms/assets/audio/sfx/dungeon/07_human_atk_sword_2.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/07_human_atk_sword_2.mp3` | `a8fba2bd3d159b434667794fa5803cf2e41f7a8801a4182fbd6129a57bedff0e` | audio / 07_human_atk_sword_2.mp3 |
-| ALI-0268 | rusted_kingdoms/assets/audio/sfx/dungeon/07_human_atk_sword_3.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/07_human_atk_sword_3.mp3` | `73d303a02c33641bbf9f2ac95a5b883d233c0d0616079c53b318bd06ae5143b1` | audio / 07_human_atk_sword_3.mp3 |
-| ALI-0269 | rusted_kingdoms/assets/audio/sfx/dungeon/11_human_damage_1.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/11_human_damage_1.mp3` | `85edcfca332b07c3f80f48352487f56d8779a36a815836870b1d47d1f6689cfe` | audio / 11_human_damage_1.mp3 |
-| ALI-0270 | rusted_kingdoms/assets/audio/sfx/dungeon/11_human_damage_2.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/11_human_damage_2.mp3` | `783435aaae473a975b405a2139a5b5b3770beeca625d21df647cd9decf64057b` | audio / 11_human_damage_2.mp3 |
-| ALI-0271 | rusted_kingdoms/assets/audio/sfx/dungeon/11_human_damage_3.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/11_human_damage_3.mp3` | `acd8d8d3d6bbdbc431a4e7789efd4cab7a009392acc49c7881c9d0a0d3e99f9c` | audio / 11_human_damage_3.mp3 |
-| ALI-0272 | rusted_kingdoms/assets/audio/sfx/dungeon/17_orc_atk_sword_1.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/17_orc_atk_sword_1.mp3` | `fa582c00248d38920e056e03cff683d636500f56d4c967035dd8da344e0f39fa` | audio / 17_orc_atk_sword_1.mp3 |
-| ALI-0273 | rusted_kingdoms/assets/audio/sfx/dungeon/17_orc_atk_sword_2.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/17_orc_atk_sword_2.mp3` | `9da550beb72ce3dfc36aad65ede530f96fceb9699134bc9136113e71d9a70d28` | audio / 17_orc_atk_sword_2.mp3 |
-| ALI-0274 | rusted_kingdoms/assets/audio/sfx/dungeon/17_orc_atk_sword_3.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/17_orc_atk_sword_3.mp3` | `050015f67bdda5fa80d7bc9bddaabcb1b03a65978a2623031de1873dad543dc0` | audio / 17_orc_atk_sword_3.mp3 |
-| ALI-0275 | rusted_kingdoms/assets/audio/sfx/dungeon/21_orc_damage_1.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/21_orc_damage_1.mp3` | `d5ad0859db519f8082a6febfae034ddca157c0953023d2b2abf1e46ffbfad6d5` | audio / 21_orc_damage_1.mp3 |
-| ALI-0276 | rusted_kingdoms/assets/audio/sfx/dungeon/21_orc_damage_2.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/21_orc_damage_2.mp3` | `3d78620a8abbfa8c1793112974c7c50d6886c7d9353a15675daf0044aa6c6a38` | audio / 21_orc_damage_2.mp3 |
-| ALI-0277 | rusted_kingdoms/assets/audio/sfx/dungeon/21_orc_damage_3.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/21_orc_damage_3.mp3` | `cedd6ccf19717317e62f24ed613e62fd9a8f016846024c7c40f163e548b531da` | audio / 21_orc_damage_3.mp3 |
-| ALI-0278 | rusted_kingdoms/assets/audio/sfx/dungeon/26_sword_hit_1.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/26_sword_hit_1.mp3` | `796d8e12c52e425afc05bf92924ab6fc8cdaf87c63f0ceafa33a31c90d87aca6` | audio / 26_sword_hit_1.mp3 |
-| ALI-0279 | rusted_kingdoms/assets/audio/sfx/dungeon/26_sword_hit_2.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/26_sword_hit_2.mp3` | `a47961f90a829147d717679b69ef4546e3aecd32db0128f042ec53590b19297f` | audio / 26_sword_hit_2.mp3 |
-| ALI-0280 | rusted_kingdoms/assets/audio/sfx/dungeon/26_sword_hit_3.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/26_sword_hit_3.mp3` | `7a03a1322dd2372e566714c457c87ca65559e59b682267e52fefa128de9a7501` | audio / 26_sword_hit_3.mp3 |
-| ALI-0281 | rusted_kingdoms/assets/audio/sfx/dungeon/27_sword_miss_1.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/27_sword_miss_1.mp3` | `4ff1929707c0a74f4fb4921f9bad0580a01302064fafcb67298f5e9852c4069d` | audio / 27_sword_miss_1.mp3 |
-| ALI-0282 | rusted_kingdoms/assets/audio/sfx/dungeon/27_sword_miss_2.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/27_sword_miss_2.mp3` | `8a9eab6d678e10c2f68a693626007d0d515702bf2d065d3af80ad10786e60b3c` | audio / 27_sword_miss_2.mp3 |
-| ALI-0283 | rusted_kingdoms/assets/audio/sfx/dungeon/27_sword_miss_3.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/27_sword_miss_3.mp3` | `941b656fa523c69a97205e5af95b0c2f57c5b6acfc1cd9904781f9b6f73bbfe0` | audio / 27_sword_miss_3.mp3 |
-| ALI-0284 | rusted_kingdoms/assets/audio/sfx/player_movement/88_Teleport_02.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/player_movement/88_Teleport_02.mp3` | `c378c2e7e5c88eafc48f2160fb0eaeeb209170eb66d590ec2dfb6f11220001db` | audio / 88_Teleport_02.mp3 |
-| ALI-0285 | rusted_kingdoms/assets/audio/sfx/ui_menu/001_Hover_01.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/001_Hover_01.mp3` | `2458f348156391f55587d16f1185fa3e2452392730168a9d839bffd4242a3e13` | audio / 001_Hover_01.mp3 |
-| ALI-0286 | rusted_kingdoms/assets/audio/sfx/ui_menu/070_Equip_10.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/070_Equip_10.mp3` | `b19354000d238b29bb534cae07fdd9c6a22688470ed3d520aceceb28a6f601bf` | audio / 070_Equip_10.mp3 |
-| ALI-0287 | rusted_kingdoms/assets/audio/sfx/ui_menu/071_Unequip_01.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/071_Unequip_01.mp3` | `7a3a6d9cf0da74a8e0505ab1935aad69a515112a60b99540ba94cd9ba9372b01` | audio / 071_Unequip_01.mp3 |
-| ALI-0288 | rusted_kingdoms/assets/audio/sfx/ui_menu/079_Buy_sell_01.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/079_Buy_sell_01.mp3` | `c5d7d4a95da9b9210e8599b1ccbe765ee71721f689deeb6129a88328d2c61f4a` | audio / 079_Buy_sell_01.mp3 |
-| ALI-0289 | rusted_kingdoms/assets/audio/sfx/ui_menu/092_Pause_04.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/092_Pause_04.mp3` | `b44d11dbd4884a79e17f715f9fd2f11e6c7e270324907df9a69cc36489adcfb0` | audio / 092_Pause_04.mp3 |
-| ALI-0290 | rusted_kingdoms/assets/audio/sfx/ui_menu/098_Unpause_04.mp3 | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/098_Unpause_04.mp3` | `13ec3ea44ce366c3f60fd8eaf4442cf4a6ac54d03306e11e866bfa25f749f422` | audio / 098_Unpause_04.mp3 |
-
 ## Third-party: SIL OFL font notices
 
 Shared fields for every row:
@@ -791,8 +588,8 @@ Shared fields for every row:
 Everything not listed above. Shared fields for every row:
 
 - creator/rightsholder: Joji Doi, the repository owner, who made each file in
-  Tiled or by hand or generated it with AI agents (Codex, Claude Code, Grok) or AI
-  music tools at their direction;
+  Tiled or by hand, synthesized it in-house, or generated it with AI agents
+  (Codex, Claude Code, Grok) or AI music tools at their direction;
 - license: **MIT**, the same terms as the root `LICENSE`;
 - notice and required attribution: the root `LICENSE`, shipped with the payload;
 - redistribution, commercial use, and derivatives: **yes**;
@@ -801,11 +598,79 @@ Everything not listed above. Shared fields for every row:
 
 | ID | Origin | Destination path | SHA-256 | Kind/name |
 | --- | --- | --- | --- | --- |
+| ALI-0030 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/audio/sfx/CREDIT` | `a22d94c61e9de06894f99a8ccdee3f0ea9d630763eb59b0b0cb9f350943d6e2a` | text / sfx CREDIT |
+| ALI-0234 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/04_Fire_explosion_04_medium.mp3` | `77c3929a203357b24926a6406a050eca3e70b1ae4bbd3521db6fd76534862ece` | audio / spell_fire |
+| ALI-0235 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/13_Ice_explosion_01.mp3` | `6be8132dda8528f92b2040695b0278d4f85d100008d28378c3b5041d7460da2b` | audio / spell_ice |
+| ALI-0236 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/18_Thunder_02.mp3` | `981624ae2c7c808204c8bd28400404bef9903c42010a4433a79f0369e5d7482c` | audio / spell_thunder |
+| ALI-0237 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/22_Water_02.mp3` | `6119c99667e06bc5926c754ac83d6a8b347748c9260e01ffdc7cfc5342361fb3` | audio / spell_water |
+| ALI-0238 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/25_Wind_01.mp3` | `b93a60d34144f0959c2b0e44ab6058b03de3499d56a25025ec5989f3f88b3a26` | audio / spell_wind |
+| ALI-0239 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/30_Earth_02.mp3` | `d70cb332b605db9313170a0ffac779b218f41b2765bce9f5fc01836a596d6145` | audio / spell_earth |
+| ALI-0240 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/atk_magic/46_Poison_01.mp3` | `ec1bfe690f0f67910ca880278ce825cbd5187159bb9c5f3ba2b1ad79fd53c1e1` | audio / status_poison |
+| ALI-0241 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/03_Claw_03.mp3` | `c41d93ce0a386b1f54024895e2632402916f7d987b69ca1dd4920f43f118940e` | audio / atk_claw |
+| ALI-0242 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/08_Bite_04.mp3` | `aa62b6019201e7c8d75c6aca6ab014fe699af42d71ec59082c13cf6a40f5b81c` | audio / atk_claw_2 |
+| ALI-0243 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/15_Impact_flesh_02.mp3` | `71d36ec9ce82700a4d594168065d2a73478d006edbf7ede307c3089c8d483ff3` | audio / atk_impact |
+| ALI-0244 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/22_Slash_04.mp3` | `9626a46a7bea550be8662a7c46c23baa65c72d0eef6838b0e00e0e682eebbe66` | audio / atk_slash |
+| ALI-0245 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/35_Miss_Evade_02.mp3` | `1ca5a92ecad5ccb9ec2834820ee33dac444d383b79d500f8c83f210fdeca9360` | audio / miss |
+| ALI-0246 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/39_Block_03.mp3` | `122d23b44d2934fc6fb0f5b0ff3fa1de8628d452fac52462e5b9c315ae76ba62` | audio / defend |
+| ALI-0247 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/51_Flee_02.mp3` | `81293b2340a0ae3de13089b6137aeb3e3d603a9a1337429a42ab01a818910cd9` | audio / flee |
+| ALI-0116 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/55_Encounter_02.mp3` | `ac6c8ad73226beedf56d4a8cad96f68583930548d282793314ac1423d6ea56de` | audio / encounter |
+| ALI-0248 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/69_Enemy_death_01.mp3` | `f90785109d01a107c79a956299c48bee7f4bb7a9e47ec5cc1d642a8db6951d14` | audio / enemy_death |
+| ALI-0249 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/77_flesh_02.mp3` | `2ab84918dad7e13578980429d43d659b2f77c0ff9221ba941cf058f7e041416f` | audio / party_hit |
+| ALI-1999 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/chase_warning.mp3` | `a5014fec978be903d4df90248d11f7e090b442aed10487b8047d0886ad9bdc2b` | audio / chase_warning |
+| ALI-1998 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/contact_sting.mp3` | `460864972610934cb2bfb6c2ef1bd5896b449adfee66d8d1cd1b57a9a6d645a0` | audio / contact_sting |
+| ALI-1996 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/victory.mp3` | `d32755dcbe18cc7a069e62d60fb95b7917a663030584bc331fcfccdbbe07ac27` | audio / victory |
+| ALI-0250 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/02_Heal_02.mp3` | `0cf1cd8a8b494b3973a3a66554b98738ef19b99a2df69fe07206163cda4162af` | audio / heal |
+| ALI-0251 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/16_Atk_buff_04.mp3` | `a40cd23abd6a5dcf57a42f1da11eecb9e4e49557d7196672e425c8eea46a14f5` | audio / atk_buff |
+| ALI-0252 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/17_Def_buff_01.mp3` | `35be158ef4a726670741b2721b50054dd19dd9338351914fe737ebfea4f74628` | audio / def_buff |
+| ALI-0253 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/21_Debuff_01.mp3` | `6d81542067b3a839d770a328f370cb1a5c0b7b05be05453cb15c907e9385f6ab` | audio / debuff |
+| ALI-0254 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/30_Revive_03.mp3` | `f88b961d5610dbff2e315311563f581a7cf59867127b31e1e65b85d6655058a0` | audio / revive |
+| ALI-0255 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/44_Sleep_01.mp3` | `b7dea539b8c9ae6951377a3e3e4e348ca0e22e5e9a58e19aed6264e733789ecd` | audio / status_sleep |
+| ALI-0256 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/48_Speed_up_02.mp3` | `695eca3c5a0258e677047c2d3e9e652b6c3de770e830ca513231b11ed172a642` | audio / speed_buff |
+| ALI-1997 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/buffs_heals/level_up.mp3` | `fa92c58a7015cd538b0b0a2710351d1383fea8e82ce41e02176bc92262a1d683` | audio / level_up |
+| ALI-0257 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/01_chest_open_1.mp3` | `8d33f966b618687dccf40035e99e5ab6f42c9de68556d45cc075bc3a7bea67d3` | audio / chest_open |
+| ALI-0258 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/01_chest_open_2.mp3` | `7748f34aeb51f826a6d776315953a00c31ca9d4d8d5ef280d6d3962adc868fe5` | audio / chest_open_2 |
+| ALI-0259 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/01_chest_open_3.mp3` | `dc4f6be04289720829123f6ca5c00e751955d8c6541ce476f6cf8bf617f6af6d` | audio / chest_open_3 |
+| ALI-0260 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/01_chest_open_4.mp3` | `5991c44051c81b734076ba77c09e09100424dfa08cc7cc2f7c5bbe20ebcd7edd` | audio / chest_open_4 |
+| ALI-0261 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/02_chest_close_1.mp3` | `dcfbe921370c70310c0fc2fb7ec833df3cebe66aec37b4344c4f32c94ec58f71` | audio / chest_close |
+| ALI-0262 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/02_chest_close_2.mp3` | `17f6d0a3a37d35d6a0eefacaf532ccf192e45f9ccc8e0a5989acef494bf52f99` | audio / chest_close_2 |
+| ALI-0263 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/02_chest_close_3.mp3` | `f1a20d4f3efd6ed8708bff944f33d9ceb02eeeb7f91d2b1e7f05ed2e7349005c` | audio / chest_close_3 |
+| ALI-0264 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/05_door_open_1.mp3` | `dbcb74a30decee87701f4362a3acdb3e6259b0fe78cb6bdccff8438fbd77b79c` | audio / door |
+| ALI-0265 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/05_door_open_2.mp3` | `cb397721a57cf89e55d4bd57ba48cb4226139af91f3fde4cdab4c2ddabe3b93f` | audio / door_2 |
+| ALI-0266 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/07_human_atk_sword_1.mp3` | `3371db68926d2a258f4022464fa1831a52b746074feb710a72b3a2af913394d9` | audio / atk_sword |
+| ALI-0267 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/07_human_atk_sword_2.mp3` | `0b837f1d71452672093c3a50427163fbb9d27f161761315a8d24a96b7d4880e6` | audio / atk_sword_2 |
+| ALI-0268 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/07_human_atk_sword_3.mp3` | `4e0bf6a5b61a2e52daa6bd91886e5982d78373f66a15325bfc94b1e988355f1f` | audio / atk_sword_3 |
+| ALI-0269 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/11_human_damage_1.mp3` | `c2750a5a0e4c94963bfdad4c658e71f1925e92f6caae354ccf4f93a94a779f4e` | audio / party_hit_2 |
+| ALI-0270 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/11_human_damage_2.mp3` | `26ed6833733f66cfcb8d0e22f11094b22c808572b479c1c28aca720b5c456a06` | audio / party_hit_3 |
+| ALI-0271 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/11_human_damage_3.mp3` | `a1a3c6720f77a665531e299e5eb354229424c26862ce36a73f8e88acee30fcc0` | audio / party_hit_4 |
+| ALI-0272 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/17_orc_atk_sword_1.mp3` | `eb8abcdee5db565e17a52466f274612e30c8248713a2067c9f5d6b5044272d83` | audio / atk_sword_4 |
+| ALI-0273 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/17_orc_atk_sword_2.mp3` | `dfb3af127452661bf8836766779625354858e379776e027b59822bb6eb4485b9` | audio / atk_sword_5 |
+| ALI-0274 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/17_orc_atk_sword_3.mp3` | `83f152eb94f9b0fb3cdf73230862adcd9d4b73a156b82bf7f1a01d90968a2442` | audio / atk_sword_6 |
+| ALI-0275 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/21_orc_damage_1.mp3` | `a681a5011c9af85e080b1aa645ea09649a046b32c6191bb24854785f5ffb6825` | audio / enemy_hit |
+| ALI-0276 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/21_orc_damage_2.mp3` | `478720517deb011df4a8697ccb274def74c38c05cd18ce46ac5580dc7d2d008a` | audio / enemy_hit_2 |
+| ALI-0277 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/21_orc_damage_3.mp3` | `110139205465ae537b5c74200d99a9a0d6c81b019ba181aa84fc8938c46aae9d` | audio / enemy_hit_3 |
+| ALI-0278 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/26_sword_hit_1.mp3` | `cc9a6d9d524b4199cb9d5b0b3dc81be37b3768395a70e5b7638583e0798b3595` | audio / atk_impact_2 |
+| ALI-0279 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/26_sword_hit_2.mp3` | `476a0507683fe322f79fa2694e4d52221ef3183222692f45ac0737adddf47d5f` | audio / atk_impact_3 |
+| ALI-0280 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/26_sword_hit_3.mp3` | `e53302e8845c7fe70ae072ed1692b816d24816a20d4c7cf149061382004bfe2e` | audio / atk_impact_4 |
+| ALI-0281 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/27_sword_miss_1.mp3` | `4e1e0fec689f6e92ce99435eeacc40eaa1cdd24266533d2078d0149e7b0dab4b` | audio / miss_2 |
+| ALI-0282 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/27_sword_miss_2.mp3` | `abe8c6ac7e821b4dab3de4f2a446242c6fd3c3c57bfcda850672695c09170134` | audio / miss_3 |
+| ALI-0283 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/dungeon/27_sword_miss_3.mp3` | `18b6d4e64e5a006dbec8c0af18e1a23b1ce8f87c182ea2cd0a13a42f67a8dc87` | audio / miss_4 |
+| ALI-0284 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/player_movement/88_Teleport_02.mp3` | `02d51bf91a400199b031a74e5689793160412f29e8de2e955e1a94a825981eae` | audio / teleport |
+| ALI-0285 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/001_Hover_01.mp3` | `2a11cf4efc8736dfb6a738c32f6f3e11b4fa36f7b9e0303eec7b869ac43ad86d` | audio / hover |
+| ALI-0031 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/013_Confirm_03.mp3` | `e0746207dbdc7352de1c261aa5374c0351cf8610691637f01eea114b7b78a8ab` | audio / confirm |
+| ALI-0032 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/029_Decline_09.mp3` | `7178db8ab3d1c86fda10415fd225a3eeac6064cd95174a30fedc27cd5cab0410` | audio / cancel |
+| ALI-0033 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/033_Denied_03.mp3` | `da20b1286846f97fb7438b2081e988a1a10179682b386322eaa917ae4fad33b4` | audio / denied |
+| ALI-0034 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/051_use_item_01.mp3` | `3dd1c35e6e07e095018141c4d263a0ce7c29ce4f9961b9239d49da881a268d0e` | audio / use_item |
+| ALI-0286 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/070_Equip_10.mp3` | `9f8071914fc7ddb73d4c82dbaf1f573ffade066d482bdff0e05d198f812dbd65` | audio / equip |
+| ALI-0287 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/071_Unequip_01.mp3` | `31903cdf35c525066713f4f79f1747586dc0af8074ea379c1c18cae6562f5d92` | audio / unequip |
+| ALI-0288 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/079_Buy_sell_01.mp3` | `0784930b31a201068c814a8477e36d360ac667322806bbf59dd565e5afad69c9` | audio / buy_sell |
+| ALI-0289 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/092_Pause_04.mp3` | `fa5a1ab6a37ee69e4e2a26419cfee711ebd09892291595a3f172a4d3bf097319` | audio / pause |
+| ALI-0290 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/ui_menu/098_Unpause_04.mp3` | `d97089f7cc8b1e1ada11c610351701d3a3a853092247e61feec76773dc984558` | audio / unpause |
+| ALI-2000 | in-house synthesis, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/sfx/world/zone_edge.mp3` | `48b2c634ae22dc656fe0f0a385303d3f417a499385b7c1bb60b885e8954fe537` | audio / zone_edge |
 | ALI-0930 | author / AI agents | `assets/README.md` | `eac7db3607e90c3aec5bf994b05ba75c4a5d5e06f80cd9be915e29749aa0882c` | markdown / README.md |
 | ALI-0026 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/audio/bgm_index.yaml` | `13ef5861ab5ed1298d5eed7cb6490fea883e1c3cf11dcdd99d13bc7e846da572` | scenario audio-index YAML / Rusted Kingdoms BGM index |
-| ALI-0069 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/audio/sfx_index.yaml` | `4eec9fa7a1cbab42d6911d5d2e419fafeb381ec50dfb9e6789e97d783b8349d5` | scenario YAML / sfx_index.yaml |
+| ALI-0069 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/audio/sfx_index.yaml` | `7cb9f47f05ff46fdb324def1dab3595dc3894acb4a2cfc5abbac999e7d79a034` | scenario YAML / sfx_index.yaml |
 | ALI-0021 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/balance.yaml` | `dc713e22f739f7ae6a67a5ec1c8efd6b036650987b188482276f78ef7c88da92` | scenario YAML / Rusted Kingdoms balance data |
-| ALI-0112 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/battle_backgrounds.yaml` | `7c0ee44a26d7f3fac957e65403dc02fd0b2549c7fbc1ddce9b57e5f77612851d` | scenario YAML / battle-background catalog |
+| ALI-0112 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/battle_backgrounds.yaml` | `f9b64f0684b8526b14e0ccfc4f1a3ed8a3d517a7a7e97bd639ddb4c0712f4e18` | scenario YAML / battle-background catalog |
 | ALI-0084 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/cleric.yaml` | `e8c209add2f2645e800488fe4252e63451470db0060261d8cc93af86bce22a1b` | scenario YAML / cleric class |
 | ALI-0085 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/hero.yaml` | `11ba851d1d1db192f0bb935dedfe6faa73424548f6d8534a447350b422c1bafd` | scenario YAML / hero.yaml |
 | ALI-0086 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/rogue.yaml` | `b7a37deeef33cd54988434b46544df38a37fe54d9c9c25a98ed51d8fc9f5dd14` | scenario YAML / rogue class |
@@ -1058,7 +923,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-0910 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/recipe/all_recipe.yaml` | `25cfaece8ed87b2c88d9cae5e236358a5cf5e80c2490abd9a15faebb579abe80` | scenario YAML / all_recipe.yaml |
 | ALI-0993 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/transport.yaml` | `2d017647e29d46cea3dcf26da0118dbb79cff453daf9b05497fc821cfabc1f22` | scenario YAML / transport.yaml |
 | ALI-0019 | author / AI agents | `assets/scenarios/rusted_kingdoms/manifest.yaml` | `f51b4da74187938bc0a3b70674c7a3504d141c4961eb4e93bb97d9d4ae7e7360` | scenario YAML / Rusted Kingdoms scenario manifest |
-| ALI-0028 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/audio/README-audio.md` | `e6ac9366ee7c63097dd607c31c40866cfc98d90915864e6dd73557100fbd805f` | provenance record / Rusted Kingdoms BGM prompt and source notes |
+| ALI-0028 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/audio/README-audio.md` | `719032322ca1940e9ed2139309e621bdebb4405a563e36514b04e50b95cc1014` | provenance record / Rusted Kingdoms BGM prompt and source notes |
 | ALI-0226 | AI-generated music, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/bgm/Across_the_Sundered_Peaks_64.mp3` | `5910a7b194a72afc272835403ca75220db5ec28c7cdc49125f622548c6449909` | audio / Across_the_Sundered_Peaks_64.mp3 |
 | ALI-0911 | AI-generated music, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/bgm/Chronicles_of_the_Lost_Flame_Title.mp3` | `f2e777876ea1ebd7d6442e4e4311a8328be390bb36153d664df4088f846b1afc` | audio / Chronicles_of_the_Lost_Flame_Title.mp3 |
 | ALI-0115 | AI-generated music, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/bgm/Crimson_Storm_s_Echo.mp3` | `ecccf83691b31031aaa47dc6ad9ed505d1cf382d0a38caf81824ac14e73d2fd6` | audio / boss battle BGM |

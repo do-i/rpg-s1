@@ -404,7 +404,7 @@ mod tests {
                 .iter()
                 .map(|category| category.entries.len())
                 .sum::<usize>(),
-            64
+            67
         );
         assert_eq!(
             bgm.path_for_key("title.default").unwrap().as_str(),

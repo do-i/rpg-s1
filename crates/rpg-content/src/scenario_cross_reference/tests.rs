@@ -1076,7 +1076,7 @@ fn audits_the_complete_shipped_scenario_with_the_production_validator() {
     assert_eq!(report.counts.recipes, 17);
     assert_eq!(report.counts.quests, 18);
     assert_eq!(report.counts.bgm_keys, 13);
-    assert_eq!(report.counts.sfx_keys, 64);
+    assert_eq!(report.counts.sfx_keys, 67);
     assert!(
         report.checked_references > 700,
         "only {} references checked",

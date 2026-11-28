@@ -38,8 +38,8 @@ const LOOT_CARD_HEIGHT: f32 = 66.0;
 const LOOT_VIEW_HEIGHT: f32 = 380.0;
 const PARTY_COLUMN_WIDTH: f32 = 340.0;
 const MODAL_Z: i32 = 300;
-/// Matches the authored victory sample.
-const VICTORY_PRELUDE_SECONDS: f32 = 8.0 / 3.0;
+/// Matches the authored victory sample (1.80 s).
+const VICTORY_PRELUDE_SECONDS: f32 = 1.8;
 
 #[derive(Component)]
 pub(super) struct BattleRewardModal;

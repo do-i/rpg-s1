@@ -13,6 +13,8 @@ battle:
   party_hit_3:    sfx/dungeon/11_human_damage_2.mp3
   party_hit_4:    sfx/dungeon/11_human_damage_3.mp3
   defend:         sfx/battle/39_Block_03.mp3
+  # Field contact used to reuse the defend block. This sting is its own hit.
+  contact_sting:  sfx/battle/contact_sting.mp3
   flee:           sfx/battle/51_Flee_02.mp3
   enemy_death:    sfx/battle/69_Enemy_death_01.mp3
   heal:           sfx/buffs_heals/02_Heal_02.mp3
@@ -28,6 +30,8 @@ battle:
   spell_earth:    sfx/atk_magic/30_Earth_02.mp3
   # A whiff had no cue at all; the floating MISS label carried it alone.
   miss:           sfx/battle/35_Miss_Evade_02.mp3
+  # A chase used to play the miss whoosh. This is the quieter warning itself.
+  chase_warning:  sfx/battle/chase_warning.mp3
   miss_2:         sfx/dungeon/27_sword_miss_1.mp3
   miss_3:         sfx/dungeon/27_sword_miss_2.mp3
   miss_4:         sfx/dungeon/27_sword_miss_3.mp3
@@ -36,11 +40,10 @@ battle:
   status_sleep:   sfx/buffs_heals/44_Sleep_01.mp3
   status_poison:  sfx/atk_magic/46_Poison_01.mp3
   speed_buff:     sfx/buffs_heals/48_Speed_up_02.mp3
-  # A dedicated logical cue lets the reward reveal evolve independently while
-  # reusing the shipped 3.33-second rising flourish.
-  level_up:       sfx/buffs_heals/16_Atk_buff_04.mp3
-  # The 2.67-second earth impact is a strong, self-contained victory sting.
-  victory:        sfx/atk_magic/30_Earth_02.mp3
+  # A short rising flourish that finishes before level-up rewards are revealed.
+  level_up:       sfx/buffs_heals/level_up.mp3
+  # The lost-flame figure, rising, played before the reward screen.
+  victory:        sfx/battle/victory.mp3
   # An enemy's basic attack, chosen by its authored type.
   atk_claw:       sfx/battle/03_Claw_03.mp3
   atk_claw_2:     sfx/battle/08_Bite_04.mp3
@@ -66,6 +69,9 @@ world:
   chest_close_3:  sfx/dungeon/02_chest_close_3.mp3
   door:           sfx/dungeon/05_door_open_1.mp3
   door_2:         sfx/dungeon/05_door_open_2.mp3
+  # Outdoor borders have no authored kind on a portal, so every portal still
+  # plays `door`. This take is ready for a border once maps can name one.
+  zone_edge:      sfx/world/zone_edge.mp3
   teleport:       sfx/player_movement/88_Teleport_02.mp3
 ui:
   hover:          sfx/ui_menu/001_Hover_01.mp3

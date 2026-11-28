@@ -67,6 +67,8 @@ pub(crate) mod cue {
     pub(crate) const ATK_IMPACT: &str = "atk_impact";
     pub(crate) const PARTY_HIT: &str = "party_hit";
     pub(crate) const DEFEND: &str = "defend";
+    /// The field "!" sting. It used to reuse [`DEFEND`].
+    pub(crate) const CONTACT_STING: &str = "contact_sting";
     pub(crate) const FLEE: &str = "flee";
     pub(crate) const ENEMY_DEATH: &str = "enemy_death";
     pub(crate) const HEAL: &str = "heal";
@@ -87,6 +89,8 @@ pub(crate) mod cue {
 
     /// A whiff, sounded alongside the floating MISS label.
     pub(crate) const MISS: &str = "miss";
+    /// The softer warning when an unseen enemy starts chasing. It used to reuse [`MISS`].
+    pub(crate) const CHASE_WARNING: &str = "chase_warning";
 
     /// Afflictions distinctive enough not to share the generic [`DEBUFF`] cue with every other
     /// status.
@@ -112,6 +116,16 @@ pub(crate) mod cue {
     pub(crate) const CHEST_OPEN: &str = "chest_open";
     pub(crate) const CHEST_CLOSE: &str = "chest_close";
     pub(crate) const DOOR: &str = "door";
+    /// A step across open ground. Portals do not yet say whether they are a
+    /// border or a door, so transitions still play [`DOOR`].
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "indexed ahead of portals that can name a border; nothing plays it yet"
+        )
+    )]
+    pub(crate) const ZONE_EDGE: &str = "zone_edge";
     pub(crate) const TELEPORT: &str = "teleport";
 
     /// Equipment and shop beats.
@@ -389,6 +403,7 @@ mod tests {
             cue::ATK_IMPACT,
             cue::PARTY_HIT,
             cue::DEFEND,
+            cue::CONTACT_STING,
             cue::FLEE,
             cue::ENEMY_DEATH,
             cue::HEAL,
@@ -401,6 +416,7 @@ mod tests {
             cue::SPELL_WIND,
             cue::SPELL_EARTH,
             cue::MISS,
+            cue::CHASE_WARNING,
             cue::STATUS_SLEEP,
             cue::STATUS_POISON,
             cue::SPEED_BUFF,
@@ -411,6 +427,7 @@ mod tests {
             cue::CHEST_OPEN,
             cue::CHEST_CLOSE,
             cue::DOOR,
+            cue::ZONE_EDGE,
             cue::TELEPORT,
             cue::EQUIP,
             cue::UNEQUIP,

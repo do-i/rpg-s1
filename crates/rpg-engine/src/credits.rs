@@ -139,7 +139,8 @@ generated with OpenAI ChatGPT
 
 — Sound —
 
-Sound effects by Leohpaz
+Sound effects
+in-house, author-directed
 
 
 — Type —
@@ -493,7 +494,6 @@ mod tests {
             "Stephen Challener (Redshrike)",
             "Astral Pixels",
             "schwarnhild",
-            "Leohpaz",
             "SIL Open Font License",
             "CC-BY-SA 3.0",
         ] {

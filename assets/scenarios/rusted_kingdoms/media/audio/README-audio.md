@@ -1,3 +1,9 @@
+# Sound effects
+
+Every sound effect in this tree is in-house synthesis, made at the author's
+direction. They are MIT, the same terms as the repository `LICENSE`.
+`sfx/CREDIT` is the notice.
+
 # BGM
 
 ## Whiteveil_Streets

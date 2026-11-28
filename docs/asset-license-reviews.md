@@ -5,37 +5,18 @@ to ship. The inventory remains the source of truth for each file's status.
 
 | Assets | License | Attribution ships in |
 | --- | --- | --- |
-| [Sound effects](#sound-effects) | Leohpaz publisher terms | `media/audio/sfx/CREDIT` |
+| [Sound effects](#sound-effects) | MIT | repository `LICENSE` |
 | [LPC sprites](#lpc-sprites) | CC BY-SA 3.0, OGA-BY 3.0, and other per-layer licenses | `credits/` |
 | [Fonts](#fonts) | SIL OFL 1.1 | `credits/Philosopher-OFL.txt`, `media/fonts/Philosopher-OFL.txt` |
 | [Floor tileset](#floor-tileset) | MIT | `media/tilesets/CREDITS-floor.txt` |
 
 ## Sound effects
 
-The release ships 62 MP3s selected by `scripts/release_assets.py`, encoded from two free
-official packs.
-
-| Pack | Sounds | Game SFX folders | Archive SHA-256 |
-| --- | --- | --- | --- |
-| [RPG Essentials SFX - Free!](https://leohpaz.itch.io/rpg-essentials-sfx-free) | 35 | `atk_magic`, `battle`, `buffs_heals`, `player_movement`, `ui_menu` | `68cca9ea2abf49e100ac3081c7068eef88c02662fb44d2f77296b1966316d234` |
-| [Minifantasy - Dungeon Audio Pack](https://leohpaz.itch.io/minifantasy-dungeon-sfx-pack) | 27 | `dungeon` | `95165fcf13c4929e00510e74eff250989c381fd9cb803e0ad5601131c4beb92c` |
-
-**Terms.** Both packs allow personal and commercial project use, with optional credit, and
-prohibit redistributing or selling the pack itself. The creator's page comments also confirm
-commercial use of RPG Essentials and say open-source use of Minifantasy Dungeon should be fine.
-These are not MIT, CC0, or unrestricted terms, so do not distribute the sounds as a library
-or standalone pack.
-
-**Owner decision, 2026-10-29.** Neither pack page addresses loose files in a public source
-repository. Joji Doi accepts that ambiguity for the 35 RPG Essentials sounds and approves the
-release, for an open-source, noncommercial game with the Leohpaz credit kept and no original
-pack ZIP committed. This is the owner's interpretation, not extra permission from Leohpaz. If
-clarification makes replacement necessary, the owner plans to use AI-generated sounds.
-
-**Limits.** Filenames, durations, and waveform correlation (0.934574 to 1.000000) tie each MP3
-to its official WAV, but do not prove the download date or encoder command. Neither page grants
-a general derivative-work permission, so this does not cover redistributing edited sounds as
-assets.
+Every sound effect in the tree is in-house synthesis, made at the author's
+direction and encoded as MP3. The rows are home-grown and MIT. On 2026-11-28
+the owner approved the replacements, including ice (`ALI-0235`) and thunder
+(`ALI-0236`), and the unused pack files were deleted. No recording from the
+earlier Leohpaz packs remains in the repository.
 
 ## LPC sprites
 
