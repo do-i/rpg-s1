@@ -46,9 +46,10 @@
 - id: zone6-bg-1280x468
   ground_rect: { x: 0, y: 0, width: 1280, height: 468 }
 
-# Low-ceiling lodge: align visible enemy feet with the shallow floor at the wall base.
+# Low-ceiling lodge: include the foreground floor so front-row feet stay clear
+# of the wall base instead of being clamped 48px behind their intended row.
 - id: zone6-house-bg-1280x468
-  ground_rect: { x: 160, y: 340, width: 960, height: 80 }
+  ground_rect: { x: 160, y: 340, width: 960, height: 128 }
 
 # Sunken cave: the sandy floor patch is roughly centered and narrower than
 # the frame, with water filling the corners.
