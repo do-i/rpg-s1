@@ -28,16 +28,17 @@ npcs:
   - id: millhaven_elder
     name: "Elder Corwin"
     dialogue: millhaven_elder_hint
-    position: [8, 6]
+    position: [8, 19]
     sprite: media/sprites/npc/village_male_person_older_villager.tsx
     default_facing: down
     animation:
-      mode: step
-      speed: 0.6
+      mode: wander
+      speed: 0.8
+      range: 3
   - id: reiya
     name: "Reiya"
     dialogue: reiya_join
-    position: [12, 7]
+    position: [14, 22]
     sprite: media/sprites/party/03_reiya_walk.tsx
     default_facing: left
     present:
@@ -50,37 +51,43 @@ npcs:
   - id: millhaven_baker
     name: "Senna"
     dialogue: millhaven_baker
-    position: [14, 9]
+    position: [25, 19]
     sprite: media/sprites/npc/village_female_person_apron_keeper.tsx
     default_facing: down
     animation:
-      mode: step
-      speed: 0.6
+      mode: wander
+      speed: 1.0
+      range: 3
 
   - id: millhaven_granary
     name: "Weck"
     dialogue: millhaven_granary
-    position: [30, 9]
+    position: [31, 24]
     sprite: media/sprites/npc/village_male_person_field_hand.tsx
     default_facing: left
+    animation:
+      mode: wander
+      speed: 1.0
+      range: 3
 
   - id: millhaven_carter
     name: "Hobb"
     dialogue: millhaven_carter
-    position: [22, 12]
+    position: [20, 25]
     sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
     default_facing: down
     animation:
       mode: wander
       speed: 1.8
-      range: 4
+      range: 3
 
   - id: millhaven_gossip
     name: "Prue"
     dialogue: millhaven_gossip
-    position: [6, 16]
+    position: [7, 25]
     sprite: media/sprites/npc/village_female_person_headscarf_neighbor.tsx
     default_facing: right
     animation:
-      mode: step
-      speed: 0.7
+      mode: wander
+      speed: 1.0
+      range: 3

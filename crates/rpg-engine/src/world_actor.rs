@@ -815,6 +815,37 @@ mod tests {
     }
 
     #[test]
+    fn no_wandering_npc_spawns_inside_collision() {
+        let package = crate::test_support::scenario_package_dir();
+        let mut blocked = Vec::new();
+        for entry in std::fs::read_dir(package.join("data/maps")).unwrap() {
+            let path = entry.unwrap().path();
+            let map = path.file_stem().unwrap().to_str().unwrap().to_owned();
+            let Ok(xml) = std::fs::read_to_string(package.join(format!("media/maps/{map}.tmx")))
+            else {
+                continue;
+            };
+            let owner = ScenarioRelativePath::try_from("media/maps/swept.tmx").unwrap();
+            let document = crate::tmx_header::parse_tmx_map_document(&xml, &owner).unwrap();
+            let collision = CollisionOccupancy::from_tmx_document(&document).unwrap();
+            let metadata: MapMetadata =
+                scenario_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            for npc in &metadata.npcs {
+                let rect = character_collision_rect(character_top_left(npc.position));
+                if npc.animation.mode == NpcAnimationMode::Wander
+                    && collision.is_rect_blocked(rect.x, rect.y, rect.width, rect.height)
+                {
+                    blocked.push(format!("{map}: {}", npc.id));
+                }
+            }
+        }
+        assert!(
+            blocked.is_empty(),
+            "wandering NPCs that can never move: {blocked:?}"
+        );
+    }
+
+    #[test]
     fn invalid_metadata_path_fails_once_and_the_next_frame_is_a_no_op() {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, bevy::asset::AssetPlugin::default()))
@@ -906,7 +937,7 @@ mod tests {
         assert_eq!(metadata.npcs.len(), 6);
 
         // Fresh flags: Reiya's `present` clause only excludes the joined flag, so she is out
-        // wandering town at [12, 7] with no story gate, unlike the ledger's initial assumption.
+        // wandering town at [14, 22] with no story gate, unlike the ledger's initial assumption.
         let fresh = RuntimeFlags::default();
         let fresh_present = present_npcs(&metadata, &fresh);
         assert_eq!(fresh_present.len(), 6);
@@ -914,7 +945,7 @@ mod tests {
             .iter()
             .find(|npc| npc.id == "reiya")
             .expect("reiya is present under fresh flags");
-        assert_eq!(reiya.position, Position::new(12, 7));
+        assert_eq!(reiya.position, Position::new(14, 22));
 
         // Starting Act II does not itself gate Reiya's presence; she stays until recruited.
         let act2 = RuntimeFlags::from_bootstrap(["story_act2_started"]);
