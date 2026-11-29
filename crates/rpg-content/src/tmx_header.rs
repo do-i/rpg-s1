@@ -2240,7 +2240,8 @@ mod tests {
         // 322 and 16 until 2026-10-09, when the eight Astral Pixels tilesets were replaced by the
         // single project-authored `interior.tsx`; each map that listed several now lists one.
         // 207 since zone_01 gained a terrain-v7 ground layer on 2026-10-11.
-        assert_eq!(reference_count, 568);
+        // The Sunken Cave expansion adds two net references to existing project tilesets.
+        assert_eq!(reference_count, 570);
         assert_eq!(distinct_sources.len(), 24);
     }
 
@@ -2380,8 +2381,9 @@ mod tests {
 
         assert_eq!(files.len(), 89);
         assert_eq!(layer_count, 495);
-        assert_eq!(gid_count, 526762);
-        assert_eq!(flip_combination_counts, [522410, 4099, 2, 0, 0, 238, 7, 6]);
+        // Includes the expanded Zone 02 and the 88x77 Sunken Cave.
+        assert_eq!(gid_count, 572794);
+        assert_eq!(flip_combination_counts, [568442, 4099, 2, 0, 0, 238, 7, 6]);
     }
 
     #[test]
@@ -2452,12 +2454,12 @@ mod tests {
         assert_eq!(portal_groups, 88);
         assert_eq!(boss_groups, 11);
         assert_eq!(box_groups, 19);
-        assert_eq!(objects, 256);
+        assert_eq!(objects, 255);
         assert_eq!(zero_sized_objects, 4);
-        assert_eq!(runtime_portals, 175);
-        assert_eq!(properties, 593);
-        assert_eq!(property_strings, 243);
-        assert_eq!(property_integers, 350);
+        assert_eq!(runtime_portals, 174);
+        assert_eq!(properties, 590);
+        assert_eq!(property_strings, 242);
+        assert_eq!(property_integers, 348);
         assert_eq!(property_floats, 0);
         assert_eq!(property_booleans, 0);
     }

@@ -1,23 +1,23 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version='1.0' encoding='utf-8'?>
 <map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="50" height="34" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9008" nextobjectid="5">
- <tileset firstgid="1" source="../tilesets/terrain-v7.tsx"/>
- <tileset firstgid="2289" source="../tilesets/collision.tsx"/>
- <tileset firstgid="2290" source="../tilesets/floor.tsx"/>
- <tileset firstgid="2482" source="../tilesets/outdoor.tsx"/>
- <tileset firstgid="2626" source="../sprites/objects/item_box.tsx"/>
+ <tileset firstgid="1" source="../tilesets/terrain-v7.tsx" />
+ <tileset firstgid="2289" source="../tilesets/collision.tsx" />
+ <tileset firstgid="2290" source="../tilesets/floor.tsx" />
+ <tileset firstgid="2482" source="../tilesets/outdoor.tsx" />
+ <tileset firstgid="2626" source="../sprites/objects/item_box.tsx" />
  <objectgroup id="2" name="portals">
   <object id="1" name="entry_zone_08_corrupted_forest" x="-4" y="544" width="12" height="128">
    <properties>
-    <property name="target_map" value="zone_08_corrupted_forest"/>
-    <property name="target_position_x" type="int" value="1"/>
-    <property name="target_position_y" type="int" value="26"/>
+    <property name="target_map" value="zone_08_corrupted_forest" />
+    <property name="target_position_x" type="int" value="48" />
+    <property name="target_position_y" type="int" value="20" />
    </properties>
   </object>
   <object id="2" name="exit_zone_09_marshal_camp" x="1596" y="480" width="12" height="128">
    <properties>
-    <property name="target_map" value="zone_09_marshal_camp"/>
-    <property name="target_position_x" type="int" value="1"/>
-    <property name="target_position_y" type="int" value="11"/>
+    <property name="target_map" value="zone_09_marshal_camp" />
+    <property name="target_position_x" type="int" value="1" />
+    <property name="target_position_y" type="int" value="11" />
    </properties>
   </object>
  </objectgroup>
@@ -255,7 +255,7 @@
  <objectgroup id="9007" name="item_boxes">
   <object id="4" name="volcanic_chest_01" gid="2626" x="1376" y="896" width="32" height="32">
    <properties>
-    <property name="item_box_id" value="volcanic_chest_01"/>
+    <property name="item_box_id" value="volcanic_chest_01" />
    </properties>
   </object>
  </objectgroup>

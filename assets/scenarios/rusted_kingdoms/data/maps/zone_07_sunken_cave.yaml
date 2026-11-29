@@ -10,14 +10,14 @@ enemy_spawn:
 npcs:
   - id: cave_delver
     name: "Delver Nox"
-    position: [24, 33]
+    position: [21, 62]
     dialogue: cave_delver
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
     default_facing: up
 
   - id: sunken_cave_lampkeeper
     name: "Lampkeeper Ovid"
-    position: [28, 10]
+    position: [45, 70]
     dialogue: sunken_cave_lampkeeper
     sprite: media/sprites/npc/plate_knight_mace_knight.tsx
     default_facing: down

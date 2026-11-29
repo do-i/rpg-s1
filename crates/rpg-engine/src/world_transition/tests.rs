@@ -172,6 +172,143 @@ fn assert_reversible_link(
 }
 
 #[test]
+fn sunken_cave_region_portals_cross_opposite_edges_with_safe_inward_landings() {
+    use crate::scenario_spatial::collision_occupancy::CollisionOccupancy;
+
+    let maps = [
+        (
+            "zone_06_mountain_pass_03",
+            include_str!(scenario_file!("media/maps/zone_06_mountain_pass_03.tmx")),
+        ),
+        (
+            "town_05_ashenveil",
+            include_str!(scenario_file!("media/maps/town_05_ashenveil.tmx")),
+        ),
+        (
+            "zone_07_sunken_cave",
+            include_str!(scenario_file!("media/maps/zone_07_sunken_cave.tmx")),
+        ),
+        (
+            "zone_08_corrupted_forest",
+            include_str!(scenario_file!("media/maps/zone_08_corrupted_forest.tmx")),
+        ),
+        (
+            "zone_09_volcanic_region",
+            include_str!(scenario_file!("media/maps/zone_09_volcanic_region.tmx")),
+        ),
+        (
+            "zone_09_marshal_camp",
+            include_str!(scenario_file!("media/maps/zone_09_marshal_camp.tmx")),
+        ),
+    ];
+    // Vectors are outward travel in Tiled's y-down coordinate space.
+    for (a, b, direction) in [
+        (0, 1, Vec2::X),
+        (1, 2, Vec2::NEG_Y),
+        (2, 3, Vec2::NEG_Y),
+        (3, 4, Vec2::X),
+        (4, 5, Vec2::X),
+    ] {
+        for (source, destination, outward) in [(a, b, direction), (b, a, -direction)] {
+            let (source_id, source_xml) = maps[source];
+            let (destination_id, destination_xml) = maps[destination];
+            let parse = |id: &str, xml: &str| {
+                let owner = ScenarioRelativePath::try_from(format!("media/maps/{id}.tmx")).unwrap();
+                parse_tmx_map_document(xml, &owner).unwrap()
+            };
+            let source_doc = parse(source_id, source_xml);
+            let destination_doc = parse(destination_id, destination_xml);
+            let outgoing = runtime_portals(&source_doc).unwrap();
+            let returning = runtime_portals(&destination_doc).unwrap();
+            let links = outgoing
+                .iter()
+                .filter(|p| p.target_map().as_str() == destination_id)
+                .collect::<Vec<_>>();
+            let returns = returning
+                .iter()
+                .filter(|p| p.target_map().as_str() == source_id)
+                .collect::<Vec<_>>();
+            assert_eq!(
+                links.len(),
+                1,
+                "{source_id} needs one exit to {destination_id}"
+            );
+            assert_eq!(
+                returns.len(),
+                1,
+                "{destination_id} needs one return to {source_id}"
+            );
+            let portal = links[0];
+            let back = returns[0];
+            for (doc, bounds, side) in [
+                (&source_doc, portal.bounds(), outward),
+                (&destination_doc, back.bounds(), -outward),
+            ] {
+                let width = f64::from(doc.header().width() * doc.header().tile_width());
+                let height = f64::from(doc.header().height() * doc.header().tile_height());
+                let on_side = if side.x < 0.0 {
+                    bounds.x <= 8.0
+                } else if side.x > 0.0 {
+                    bounds.x + bounds.width >= width - 8.0
+                } else if side.y < 0.0 {
+                    bounds.y <= 8.0
+                } else {
+                    bounds.y + bounds.height >= height - 8.0
+                };
+                assert!(
+                    on_side,
+                    "{source_id} -> {destination_id}: mismatched edge {bounds:?}"
+                );
+            }
+            let occupancy = CollisionOccupancy::from_tmx_document(&destination_doc).unwrap();
+            let arrival = WorldPlayerMotion::from_tile(portal.target_position());
+            let assert_clear = |motion: &WorldPlayerMotion| {
+                let feet = motion.collision_rect();
+                assert!(
+                    !occupancy.is_rect_blocked(feet.x, feet.y, feet.width, feet.height),
+                    "{source_id} -> {destination_id}: blocked approach at {feet:?}"
+                );
+            };
+            assert_clear(&arrival);
+            assert!(
+                returning
+                    .iter()
+                    .all(|p| !p.bounds().is_triggered_by(arrival.collision_rect())),
+                "{source_id} -> {destination_id}: arrival overlaps a portal"
+            );
+
+            // Facing survives the transition. Continuing in the same direction must
+            // move farther into the destination, with a full clear tile ahead.
+            let mut inward = arrival;
+            for _ in 0..16 {
+                inward.set_top_left(inward.top_left() + outward * 2.0);
+                assert_clear(&inward);
+                assert!(
+                    returning
+                        .iter()
+                        .all(|p| !p.bounds().is_triggered_by(inward.collision_rect()))
+                );
+            }
+            // Reversing direction must walk back through the matching return portal.
+            let mut reverse = arrival;
+            let mut entered = false;
+            for _ in 0..96 {
+                assert_clear(&reverse);
+                if back.bounds().is_triggered_by(reverse.collision_rect()) {
+                    entered = true;
+                    break;
+                }
+                reverse.set_top_left(reverse.top_left() - outward * 2.0);
+            }
+            assert!(
+                entered,
+                "{destination_id}: return to {source_id} cannot be entered"
+            );
+        }
+    }
+}
+
+#[test]
 fn snowbound_monster_house_has_walkable_arrivals_and_five_reachable_spawns() {
     use crate::scenario_spatial::collision_occupancy::CollisionOccupancy;
     let field = include_str!(scenario_file!("media/maps/zone_06_mountain_pass_01.tmx"));
