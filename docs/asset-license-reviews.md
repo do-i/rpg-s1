@@ -6,6 +6,7 @@ to ship. The inventory remains the source of truth for each file's status.
 | Assets | License | Attribution ships in |
 | --- | --- | --- |
 | [Sound effects](#sound-effects) | MIT | repository `LICENSE` |
+| [Harborgate BGM v06](#harborgate-bgm-v06--2026-11-29) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
 | [Field BGM loop editions](#field-bgm-loop-editions--2026-11-28) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
 | [LPC sprites](#lpc-sprites) | CC BY-SA 3.0, OGA-BY 3.0, and other per-layer licenses | `credits/` |
 | [Fonts](#fonts) | SIL OFL 1.1 | `credits/Philosopher-OFL.txt`, `media/fonts/Philosopher-OFL.txt` |
@@ -18,6 +19,38 @@ direction and encoded as MP3. The rows are home-grown and MIT. On 2026-11-28
 the owner approved the replacements, including ice (`ALI-0235`) and thunder
 (`ALI-0236`), and the unused pack files were deleted. No recording from the
 earlier Leohpaz packs remains in the repository.
+
+## Harborgate BGM v06 — 2026-11-29
+
+Joji Doi approved the v06 preview's sound and loop and explicitly requested
+its promotion into the game for in-game listening review. Codex composed
+the revision and synthesized it locally with Python/numpy, then mastered
+and encoded it with ffmpeg. No external recordings, instrument samples or
+music-generation service were used. It remains an in-house MIT asset under
+the repository's `LICENSE`, with attribution in `media/audio/bgm/CREDIT`.
+
+`ALI-2004`: `assets/scenarios/rusted_kingdoms/media/audio/bgm/Harborgate_The_Quarantined_Tide.mp3`.
+The game file is byte-identical to the approved
+`temp/2026-11-29-001-harborgate-lute/mp3/03_Harborgate_The_Quarantined_Tide_v06.mp3`.
+The destination filename and `town.harborgate` cue are retained, covering
+Harborgate and its interiors without map or playback-code changes.
+
+The new arrangement is a 36-second loop, twelve 4/4 bars at 80 BPM in
+D mixolydian. It retains the familiar melody contours with warmer thirds,
+flute and strings, gentle frame drums, low wooden taps and six bell touches.
+No lute/piano or bright brushed shaker is generated. The v05 ringing knocks
+are replaced by quieter 210 Hz taps with a softened attack and no 733 Hz
+overtone. Bell accents fall at 0.12, 6.15, 12.15, 18.15, 24.15 and 30.15
+seconds. Flute and string note events match v05. Releases and room reflections
+wrap continuously, without a track-ending fade.
+
+The approved MP3 is 48 kHz stereo / 320 kbps, decoding to exactly 1,728,000
+frames; measured loudness is -10.26 LUFS and true peak is -1.20 dBTP.
+Technical validation checks decoding, clipping, repeat-boundary continuity
+and exact approved-file hashes. The owner will assess playback in the game.
+The current production SHA-256 is recorded in the inventory. The earlier
+v02 recording's hash was
+`ad3c5ba53cdaa55dd8a7117cbfa441b483c43a6dc29c7bd24dd88e8bbd4b5240`.
 
 ## Field BGM loop editions — 2026-11-28
 
