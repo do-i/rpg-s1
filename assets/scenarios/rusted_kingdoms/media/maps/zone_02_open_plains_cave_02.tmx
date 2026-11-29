@@ -9,7 +9,7 @@
   <object id="3" name="to_zone_02_open_plains" x="203.462" y="939.799" width="164.707" height="15.5018">
    <properties>
     <property name="target_map" value="zone_02_open_plains"/>
-    <property name="target_position_x" type="int" value="25"/>
+    <property name="target_position_x" type="int" value="55"/>
     <property name="target_position_y" type="int" value="3"/>
    </properties>
   </object>

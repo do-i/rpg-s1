@@ -10,7 +10,7 @@ enemy_spawn:
 npcs:
   - id: plains_scout
     name: "Scout Bren"
-    position: [20, 8]
+    position: [50, 8]
     dialogue: plains_scout
     sprite: media/sprites/npc/female_sword_fighter_rapier_duelist.tsx
     default_facing: left

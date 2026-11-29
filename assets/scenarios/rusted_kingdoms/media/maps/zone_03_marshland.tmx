@@ -11,7 +11,7 @@
    <properties>
     <property name="target_map" value="zone_02_open_plains"/>
     <property name="target_position_x" type="int" value="3"/>
-    <property name="target_position_y" type="int" value="18"/>
+    <property name="target_position_y" type="int" value="38"/>
    </properties>
   </object>
   <object id="12" name="zone_04_ancient_ruins_01_gate" x="0" y="1312" width="12" height="192">
