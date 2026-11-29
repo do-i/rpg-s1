@@ -395,7 +395,7 @@ mod tests {
                 .iter()
                 .map(|category| category.entries.len())
                 .sum::<usize>(),
-            18
+            19
         );
         assert_eq!(sfx.categories.len(), 3);
         assert_eq!(
@@ -412,6 +412,10 @@ mod tests {
         assert_eq!(
             bgm.path_for_key("battle.boss").unwrap().as_str(),
             "bgm/Crimson_Storm_s_Echo.mp3"
+        );
+        assert_eq!(
+            bgm.path_for_key("zone.sunken_cave").unwrap().as_str(),
+            "bgm/Sunken_Cave_Lamplight_Below_the_Water.mp3"
         );
         assert_eq!(
             sfx.path_for_key("confirm").unwrap().as_str(),

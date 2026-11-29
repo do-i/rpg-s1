@@ -7,6 +7,9 @@ to ship. The inventory remains the source of truth for each file's status.
 | --- | --- | --- |
 | [Sound effects](#sound-effects) | MIT | repository `LICENSE` |
 | [Harborgate BGM v06](#harborgate-bgm-v06--2026-11-29) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
+| [Frostholm v03 and Ruinwatch v04](#frostholm-v03-and-ruinwatch-v04--2026-11-29) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
+| [Ashenveil BGM v03](#ashenveil-bgm-v03--2026-11-29) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
+| [Sunken Cave BGM v06](#sunken-cave-bgm-v06--2026-11-29) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
 | [Field BGM loop editions](#field-bgm-loop-editions--2026-11-28) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
 | [LPC sprites](#lpc-sprites) | CC BY-SA 3.0, OGA-BY 3.0, and other per-layer licenses | `credits/` |
 | [Fonts](#fonts) | SIL OFL 1.1 | `credits/Philosopher-OFL.txt`, `media/fonts/Philosopher-OFL.txt` |
@@ -51,6 +54,89 @@ and exact approved-file hashes. The owner will assess playback in the game.
 The current production SHA-256 is recorded in the inventory. The earlier
 v02 recording's hash was
 `ad3c5ba53cdaa55dd8a7117cbfa441b483c43a6dc29c7bd24dd88e8bbd4b5240`.
+
+## Frostholm v03 and Ruinwatch v04 — 2026-11-29
+
+Joji Doi approved both listening previews and explicitly requested promotion.
+Codex composed, arranged and synthesized the revisions locally with Python/numpy,
+then mastered and encoded them with ffmpeg. No external recordings, samples or
+music-generation services were used. Both remain in-house MIT assets under the
+repository `LICENSE`, with attribution in `media/audio/bgm/CREDIT`.
+
+The exact approved preview bytes replace the existing production filenames:
+
+| Ledger ID | Production file under `media/audio/bgm/` | Approved preview |
+| --- | --- | --- |
+| ALI-2003 | `Frostholm_Three_Hundred_Winters.mp3` | `temp/2026-11-29-004-frostholm-winter-lift/mp3/02_Frostholm_Three_Hundred_Winters_v03.mp3` |
+| ALI-2005 | `Ruinwatch_Bells_Among_Old_Stone.mp3` | `temp/2026-11-29-003-ruinwatch-town-dance/mp3/04_Ruinwatch_Town_Dance_v04.mp3` |
+
+Frostholm v03 is a D-major winter dance, 32 bars of 6/8 at 108 dotted-quarter
+BPM, with high flute, snow-bell answers, bowed strings and frame drums. It
+decodes to 1,706,667 frames (35.5555625 s), measuring -9.81 LUFS / -1.51 dBTP.
+Ruinwatch v04 is a G-major folk dance, sixteen 4/4 bars at 112 BPM, with
+articulated flute, offbeat bowed chords, root/fifth bass and frame drums. It
+decodes to 1,645,714 frames (34.2857083 s), measuring -9.82 LUFS / -1.21 dBTP.
+Both are 48 kHz stereo / 320 kbps MP3 with circular releases and room reflections,
+continuous final-bar support and no ending fade. Preview listening is approved;
+in-game listening of the promoted revisions remains pending.
+
+The existing `town.frostholm` and `town.ruinwatch` cues continue to cover their
+towns and interiors. Current SHA-256 values are in the inventory, with stable
+ledger IDs moved into the home-grown MIT table. Earlier v02 hashes were
+`f10c4fd2c445a08492f205b73d712e3b2a56bdc46b6dece2c2eddd424f56bf6c`
+(Frostholm) and
+`62ce05b51c295fb12c31852b7ac08778b852125ae256517fb7dce12463e314f3`
+(Ruinwatch).
+
+## Ashenveil BGM v03 — 2026-11-29
+
+Joji Doi approved the preview and explicitly requested promotion. Codex composed,
+arranged and synthesized the revision locally with Python/numpy, then mastered
+and encoded it with ffmpeg. No external recordings, samples or music-generation
+services were used. It remains an in-house MIT asset under the repository
+`LICENSE`, with attribution in `media/audio/bgm/CREDIT`.
+
+`ALI-2006`: `assets/scenarios/rusted_kingdoms/media/audio/bgm/Ashenveil_An_Unfinished_Remembrance.mp3`.
+The installed file is byte-identical to the approved preview
+`temp/2026-11-29-005-ashenveil-town-lift/mp3/05_Ashenveil_An_Unfinished_Remembrance_v03.mp3`.
+The existing filename and `town.ashenveil` cue continue to serve the town and
+its interiors. The stable ledger ID is moved into the home-grown MIT table.
+
+The revision is a 36-second F-major town waltz: 24 bars of 3/4 at 120 quarter-note
+BPM, with a strong bowed-string melody, alternating flute replies, rhythmic
+chord answers, frame drums and soft remembrance bells. It replaces the 48 BPM
+mourning arrangement. The 48 kHz stereo / 320 kbps MP3 decodes to exactly
+1,728,000 frames and measures -9.82 LUFS / -1.19 dBTP. Releases and room
+reflections wrap across the repeat, with continuous final-bar support and no
+ending fade. Preview listening is approved; in-game listening remains pending.
+
+Current SHA-256 is recorded in the inventory. The earlier v02 recording hash was
+`ae492da35a21aba2c3a06b95bb717319bcb4fa2a490701e5bc6409ae017387a2`.
+
+## Sunken Cave BGM v06 — 2026-11-29
+
+Joji Doi approved the v06 preview and explicitly requested promotion. Codex
+composed, arranged and synthesized the original exploration theme locally
+with Python/numpy, then mastered and encoded it with ffmpeg. No external
+recordings, samples or music-generation services were used. It is an in-house
+MIT asset under the repository `LICENSE`, with attribution in `media/audio/bgm/CREDIT`.
+
+`ALI-2013`: `assets/scenarios/rusted_kingdoms/media/audio/bgm/Sunken_Cave_Lamplight_Below_the_Water.mp3`.
+The installed file is byte-identical to the approved
+`temp/2026-11-29-006-sunken-cave-lamplight/mp3/Sunken_Cave_Lamplight_Below_the_Water_v06.mp3`.
+Only Sunken Cave's map changes from `zone.dark` to the dedicated
+`zone.sunken_cave` cue. The shared dark recording remains installed for its
+other maps; this composition is not derived from that recording.
+
+The 40-second D-dorian loop has sixteen 4/4 bars at 96 BPM. Flute, flowing
+bowed notes, hollow melodic reflections and synthesized water establish the
+flooded cavern. A second expressive higher flute joins at 10 seconds and
+eases down from 28 to 29 seconds. There is no added cello or horn. The approved
+48 kHz stereo / 320 kbps MP3 decodes to exactly 1,920,000 frames, measuring
+-9.14 LUFS / -1.00 dBTP. Note releases and room reflections wrap across the
+repeat, without an ending fade. Technical checks verify the approved bytes,
+decoding, clipping, boundary waveform and cue wiring. Preview listening is
+approved; in-game listening remains pending. Current SHA-256 is in the inventory.
 
 ## Field BGM loop editions — 2026-11-28
 

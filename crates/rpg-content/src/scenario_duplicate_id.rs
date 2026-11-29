@@ -589,7 +589,7 @@ mod tests {
                 (CatalogNamespace::BattleBackgrounds, 16),
                 (CatalogNamespace::Recipes, 17),
                 (CatalogNamespace::Quests, 18),
-                (CatalogNamespace::Bgm, 18),
+                (CatalogNamespace::Bgm, 19),
                 (CatalogNamespace::Sfx, 67),
             ])
         );

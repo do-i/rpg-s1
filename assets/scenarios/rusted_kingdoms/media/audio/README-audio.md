@@ -8,35 +8,40 @@ direction. They are MIT, the same terms as the repository `LICENSE`.
 
 ## Locally composed replacement score (2026-11-28)
 
-Eleven instrumental tracks were composed and synthesized locally by Codex at
+The initial eleven instrumental tracks were composed and synthesized locally by Codex at
 Joji Doi's direction, reviewed in-game-style loops by the owner, and approved
 on 2026-11-28. No music service, external samples or recordings were used.
 Harborgate was subsequently revised to v06 and approved for in-game review
-on 2026-11-29; its current version is documented below.
+on 2026-11-29. Frostholm v03 and Ruinwatch v04 were subsequently approved
+and promoted on 2026-11-29, followed by Ashenveil v03. Their current versions
+are documented below. A dedicated Sunken Cave v06 cue was approved and
+promoted on 2026-11-29.
 These are in-house MIT assets; `bgm/CREDIT` lists the tracks and provenance.
 All files are 48 kHz stereo / 320 kbps MP3, mastered near the approved
 -9.8 LUFS reference. Gameplay tracks loop continuously; credits plays once
-and resolves to silence. The shared lost-flame motif is D-C-A-G-D, with
-transposed or incomplete statements appropriate to each scene.
+and resolves to silence. The initial score uses the lost-flame motif D-C-A-G-D, with transposed or
+incomplete statements appropriate to each scene. The later Frostholm and
+Ruinwatch revisions, and Ashenveil v03, introduce brighter town dance melodies.
 
 | Cue | Track | Approved version | Duration |
 | --- | --- | --- | --- |
 | `zone.volcanic` | `Cinder_Marshal_Embers_at_the_Gate.mp3` | v02 | 90 s |
 | `town.millhaven` | `Millhaven_Wheels_That_Never_Rest.mp3` | v02 | 80 s |
-| `town.frostholm` | `Frostholm_Three_Hundred_Winters.mp3` | v02 | 90 s |
+| `town.frostholm` | `Frostholm_Three_Hundred_Winters.mp3` | v03 (2026-11-29) | 35.56 s |
 | `town.harborgate` | `Harborgate_The_Quarantined_Tide.mp3` | v06 (2026-11-29) | 36 s |
-| `town.ruinwatch` | `Ruinwatch_Bells_Among_Old_Stone.mp3` | v02 | 80 s |
-| `town.ashenveil` | `Ashenveil_An_Unfinished_Remembrance.mp3` | v02 | 90 s |
+| `town.ruinwatch` | `Ruinwatch_Bells_Among_Old_Stone.mp3` | v04 (2026-11-29) | 34.29 s |
+| `town.ashenveil` | `Ashenveil_An_Unfinished_Remembrance.mp3` | v03 (2026-11-29) | 36 s |
 | `zone.starting_forest` | `Starting_Forest_The_Wardens_Green_Road.mp3` | v01 | 80 s |
 | `zone.marsh` | `Marshland_Five_Steps_Into_the_Reeds.mp3` | v01 | 80 s |
 | `zone.open_plains` | `Open_Plains_Where_the_Road_Opens.mp3` | v01 | 80 s |
+| `zone.sunken_cave` | `Sunken_Cave_Lamplight_Below_the_Water.mp3` | v06 (2026-11-29) | 40 s |
 | `zone.ruins` | `Ancient_Ruins_The_Stone_Remembers.mp3` | v01 | 90 s |
 | `credits.default` | `Credits_What_Remains_of_the_Flame.mp3` | v01 | 120 s |
 
 Town themes retain the reviewed palette of flute, strings, soft plucks and
-iron bell. Millhaven has a wheel rhythm; Frostholm is high and cold;
-Harborgate now has a warmer flute-led harbor pulse; Ruinwatch is sparse and reverent;
-Ashenveil leaves the motif incomplete. The field batch deliberately varies
+iron bell. Millhaven has a wheel rhythm; Frostholm has a bright, lilting winter dance;
+Harborgate has a warmer flute-led harbor pulse; Ruinwatch has a lively folk dance;
+Ashenveil has a warm remembrance waltz. The field batch deliberately varies
 lead voice, meter and harmony: lilting forest flute in G, marsh low reed in
 5/4, a broad ascending plains horn in C, and slow E-minor ruins counterpoint
 on bowed viol. Credits develops D minor into D major before its final coda.
@@ -58,6 +63,65 @@ reflections wrap around the repeat, with no ending fade. The 48 kHz stereo /
 320 kbps MP3 measures -10.26 LUFS and -1.20 dBTP. This remains an in-house
 procedural composition under MIT, with no external samples or music service.
 See `bgm/CREDIT` and `docs/asset-license-reviews.md` for the approval record.
+
+### Frostholm v03 and Ruinwatch v04 — approved and promoted, 2026-11-29
+
+Codex composed and synthesized these revisions at Joji Doi's direction. The
+owner approved both listening previews and requested promotion. The exact
+approved MP3 bytes replace the existing files and town cues, including interiors.
+
+- Frostholm v03: D major, 32 bars of 6/8 at 108 dotted-quarter BPM, 35.5555625 s.
+  A stronger high flute melody, sparse snow-bell answers and rhythmic bowed
+  strings retain the winter palette over a buoyant frame-drum pulse.
+  Measured -9.81 LUFS / -1.51 dBTP; 1,706,667 decoded stereo frames.
+- Ruinwatch v04: G major, sixteen 4/4 bars at 112 BPM, 34.2857083 s.
+  Articulated flute, offbeat bowed chords, root/fifth bass and frame drums
+  replace the earlier sparse arrangement. Measured -9.82 LUFS / -1.21 dBTP;
+  1,645,714 decoded stereo frames.
+
+Both are 48 kHz stereo / 320 kbps MP3, synthesized with Python/numpy and
+encoded with ffmpeg, with circular releases and room reflections and no
+ending fade. No external recordings, samples or music services were used.
+They remain in-house MIT assets. Preview listening is approved; playback
+of these promoted revisions in the game has not yet been reviewed.
+See `bgm/CREDIT` and `docs/asset-license-reviews.md` for provenance.
+
+### Ashenveil v03 — approved and promoted, 2026-11-29
+
+Codex composed, arranged and synthesized this revision at Joji Doi's direction.
+The owner approved the preview and requested promotion. The exact approved MP3
+is installed under `Ashenveil_An_Unfinished_Remembrance.mp3` and `town.ashenveil`.
+
+A 36-second F-major town waltz, 24 bars of 3/4 at 120 quarter-note BPM,
+replaces the 48 BPM mourning arrangement. A strong bowed-string melody,
+alternating flute replies, short rhythmic chord answers, frame drums and
+soft remembrance bells give the town a brighter lift. The 48 kHz stereo /
+320 kbps MP3 decodes to 1,728,000 frames, measuring -9.82 LUFS / -1.19 dBTP.
+Releases and room reflections wrap around the loop; there is no ending fade.
+Original local Python/numpy synthesis and ffmpeg encoding; no external
+recordings, samples or music services. This remains an in-house MIT asset.
+Preview listening is approved; in-game listening of the revision is pending.
+See `bgm/CREDIT` and `docs/asset-license-reviews.md` for provenance.
+
+### Sunken Cave v06 — approved and promoted, 2026-11-29
+
+Codex composed, arranged and synthesized this dedicated field theme at Joji
+Doi's direction. The owner approved v06 and requested promotion. The exact
+preview bytes are installed as `Sunken_Cave_Lamplight_Below_the_Water.mp3`.
+Sunken Cave now uses `zone.sunken_cave`; the other `zone.dark` maps retain
+their existing music.
+
+The 40-second D-dorian exploration loop has sixteen 4/4 bars at 96 BPM,
+with clear flute, a moving bowed current, hollow melodic reflections and
+subtle synthesized water. A second expressive higher flute enters at
+10 seconds and eases down from 28 to 29 seconds. The earlier cello and horn
+experiments are absent. The 48 kHz stereo / 320 kbps MP3 decodes to 1,920,000
+frames, measuring -9.14 LUFS / -1.00 dBTP. Releases and room reflections wrap
+around the repeat, with no ending fade. Original local Python/numpy synthesis
+and ffmpeg encoding; no external recordings, samples or music services.
+This remains an in-house MIT asset. Preview listening is approved; playback
+of the promoted revision in the game has not yet been reviewed.
+See `bgm/CREDIT` and `docs/asset-license-reviews.md` for provenance.
 
 ## Approved field loop editions generated by Codex Sol (2026-11-28)
 

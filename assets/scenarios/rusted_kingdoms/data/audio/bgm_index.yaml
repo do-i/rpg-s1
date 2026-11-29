@@ -25,6 +25,7 @@ zone:
   # Region-specific approved replacements, separate from town music.
   marsh:            bgm/Marshland_Five_Steps_Into_the_Reeds.mp3
   ruins:            bgm/Ancient_Ruins_The_Stone_Remembers.mp3
+  sunken_cave:      bgm/Sunken_Cave_Lamplight_Below_the_Water.mp3
   # Zones 7, 8, 9 and 10 all shared `zone.dark`, so the whole endgame ran on one
   # track. The volcanic region is the one with its own character, and it is where
   # the Cinder Marshal is met.

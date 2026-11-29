@@ -1,6 +1,6 @@
 name: Sunken Cave
 warp_order: 150
-bgm: zone.dark
+bgm: zone.sunken_cave
 
 enemy_spawn:
   init: 4
