@@ -19,8 +19,8 @@
   <object id="2" name="zone_09_volcanic_region" x="2552" y="1504" width="8" height="160">
    <properties>
     <property name="target_map" value="zone_09_volcanic_region" />
-    <property name="target_position_x" type="int" value="2" />
-    <property name="target_position_y" type="int" value="18" />
+    <property name="target_position_x" type="int" value="3" />
+    <property name="target_position_y" type="int" value="48" />
    </properties>
   </object>
  </objectgroup>

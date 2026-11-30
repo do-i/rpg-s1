@@ -11,13 +11,13 @@ npcs:
   - id: volcanic_refugee
     name: "Refugee Hal"
     dialogue: volcanic_refugee
-    position: [21, 8]
+    position: [12, 31]
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
     default_facing: down
 
   - id: stronghold_gate_guard
     name: "Warden Malc"
     dialogue: stronghold_gate_guard
-    position: [46, 17]
+    position: [73, 40]
     sprite: media/sprites/npc/plate_knight_open_helmet.tsx
     default_facing: left

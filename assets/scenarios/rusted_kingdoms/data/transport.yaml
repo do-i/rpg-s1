@@ -141,7 +141,7 @@ fly_anchors:
   - { id: frostholm, name: Frostholm, region: frostmarch, map: town_04_frostholm, position: [9, 25] }
   - { id: ashenveil, name: Ashenveil, region: ashen_road, map: town_05_ashenveil, position: [9, 25] }
   - { id: sunken_cave, name: Sunken Cave, region: deepwood, map: zone_07_sunken_cave, position: [43, 74] }
-  - { id: volcanic_region, name: Volcanic Region, region: cinderlands, map: zone_09_volcanic_region, position: [2, 18] }
+  - { id: volcanic_region, name: Volcanic Region, region: cinderlands, map: zone_09_volcanic_region, position: [3, 48] }
   - { id: final_stronghold, name: Final Stronghold, region: stronghold, map: zone_10_final_stronghold, position: [2, 14] }
 
 sail_berths:

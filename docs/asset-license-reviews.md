@@ -305,3 +305,50 @@ Review evidence and the archived POC are in
 `temp/2026-11-29-010-zone08-corrupted-forest/`; promotion records the approved
 SHA-256 in `promotion.json`. POC files were removed from the live map directory
 to avoid duplicate gameplay content.
+
+## Zone 09 Volcanic Region promotion — 2026-11-30
+
+The owner approved the 80×80 red-magma POC and explicitly requested promotion
+and a commit. ALI-0926 installs the latest owner-staged candidate, preserving four added
+collision cells beneath the broken wagon and hiding the editor collision
+overlay for production (SHA-256 `55d5ea8f27b9596182e8e006d9482d1cdc48b5969d6585c60ae1b57cb5552aee`).
+The original red-magma review hash and the owner-staged input hash are
+recorded separately in promotion.json; source backups preserve both versions.
+The composition and TMX authoring are author-directed work by Codex under MIT.
+Existing terrain-v7, outdoor, ancient-ruins, storage and chest artwork retain
+their existing attribution and licenses. The corrected deadwood includes the
+owner's southwest examples with repeated middle rows and solid root footprints.
+
+ALI-2016/ALI-2017 cover the new basalt PNG/TSX at
+`assets/scenarios/rusted_kingdoms/media/tilesets/basalt-props.*`.
+The production map references these tilesets under the media/tilesets directory.
+The 320×256 transparent sheet contains a spire, overhanging basalt shelf,
+short tooth and fused battlefield standard/wreckage. Generated at the owner's
+direction using the built-in OpenAI imagegen tool, followed by one targeted
+revision of the arch into a shelf. No external image was supplied; the edit
+used the initially generated sheet. The final source PNG is retained at
+`temp/2026-11-29-013-zone09-volcanic-redesign/basalt-source.png`, SHA-256
+`7c95e8324496bae5d1c1ffe8c4de4a57b59a27e861ff3c845e7a12fe7946c72e`. `build_map.py` in that directory records RGBA object extraction,
+downsampling and tile-aligned packing. The TSX was authored by Codex. These
+assets follow the repository's home-grown MIT policy, with root LICENSE notice.
+Owner visual approval and explicit promotion approval are recorded in this session.
+
+NPC metadata is adapted to Hal (12,31) and Malc (73,40). Corrupted Forest's
+eastern return and the volcanic fly anchor now arrive at (3,48); Marshal's
+Camp's western return arrives at (76,43). Outgoing destinations remain Zone 8
+(77,49) and Camp (1,11). Encounter balance, chest identity/reward, boss flag,
+camp dialogue gate and camp encounter-free configuration are unchanged. The
+conditional-portal feature remains a future task. The live duplicate POC is
+archived, with backups and exact hashes under
+`temp/2026-11-30-004-zone09-production/`; final review evidence is under
+`temp/2026-11-30-002-zone09-red-magma/`.
+
+Generation and targeted revision prompts:
+
+```text
+Use case: stylized-concept. Asset type: ONE small supplementary object sprite atlas for a top-down 32px-tile fantasy RPG volcanic wasteland. Transparent background, no floor plane, no text, no grid. Arrange exactly FOUR separate isolated complete objects in a 2x2 arrangement, each fully contained with wide transparent margins: top left a tall narrow cluster of jagged charcoal basalt spires, top right a wider broken basalt ridge with an overhanging lip and dark passable arch opening at its bottom center, bottom left a shorter triangular broken basalt tooth, bottom right a fused rusted battlefield wreck with a snapped dark red military standard, bent iron wheels and charcoal rubble. Top-down orthographic camera pitched 50 degrees, north facing objects, same camera for all. Match hand-painted detailed classic RPG sprites rendered down to 32px tiles: crisp textured shapes, muted dark gray/charcoal stone, warm gray highlights, tiny burnt orange cracks, dark rust red iron. No snow, no greenery, no lush moss, no cinematic perspective. Tall spire object will be 96px wide and 160px high at final game size; arch 160px wide 128px high; tooth 64px wide 96px high; wreck 96px wide 64px high. Strong readable silhouettes at that scale, restrained highlights, no glow or smoke, no ground shadow extending past object footprint. Light from upper left. This is a supplementary prop sheet, NOT a terrain tileset, no scenic background.
+
+
+Revision prompt (built-in image_gen edit):
+Use case: precise-object-edit. Edit this transparent RPG four-object prop atlas. Preserve EXACT canvas dimensions and placements and preserve the top-left spire, bottom-left tooth and bottom-right wreck without any changes. Change ONLY the top-right basalt arch. Replace its obvious visible architectural arch opening with a natural solid overhanging jagged basalt rock shelf. Keep its same outer bounding rectangle and rock style and color. It must appear like a fractured natural rock ridge with a wide flat dark stone lip leaning forward, hiding the passage behind it from this pitched top-down viewpoint. NO obvious round arch, doorway or visible tunnel opening. The left and right sides are grounded buttresses, the middle bottom edge hangs forward above a secret passable gap in the game. A player can pass behind that middle lip although the gap is concealed by the overhang viewed from above. Keep the whole object isolated on transparent background, complete outer silhouette, no floor, no text, consistent upper-left light and classic detailed 32px-tile RPG art.
+```

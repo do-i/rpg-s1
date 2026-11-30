@@ -9,8 +9,8 @@
   <object id="1" name="entry_zone_09_volcanic_region" x="-4" y="320" width="12" height="96">
    <properties>
     <property name="target_map" value="zone_09_volcanic_region"/>
-    <property name="target_position_x" type="int" value="47"/>
-    <property name="target_position_y" type="int" value="17"/>
+    <property name="target_position_x" type="int" value="76"/>
+    <property name="target_position_y" type="int" value="43"/>
    </properties>
   </object>
   <object id="2" name="exit_zone_10_final_stronghold" x="1084" y="352" width="12" height="32">

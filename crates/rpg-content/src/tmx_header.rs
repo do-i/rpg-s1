@@ -2240,9 +2240,9 @@ mod tests {
         // 322 and 16 until 2026-10-09, when the eight Astral Pixels tilesets were replaced by the
         // single project-authored `interior.tsx`; each map that listed several now lists one.
         // 207 since zone_01 gained a terrain-v7 ground layer on 2026-10-11.
-        // The Sunken Cave expansion adds two net references to existing project tilesets.
-        assert_eq!(reference_count, 570);
-        assert_eq!(distinct_sources.len(), 24);
+        // Includes the Sunken Cave and Zone 08/09 expansions and the basalt prop sheet.
+        assert_eq!(reference_count, 575);
+        assert_eq!(distinct_sources.len(), 25);
     }
 
     #[test]
@@ -2381,9 +2381,9 @@ mod tests {
 
         assert_eq!(files.len(), 89);
         assert_eq!(layer_count, 495);
-        // Includes the expanded Zone 02 and the 88x77 Sunken Cave.
-        assert_eq!(gid_count, 572794);
-        assert_eq!(flip_combination_counts, [568442, 4099, 2, 0, 0, 238, 7, 6]);
+        // Includes the expanded Zone 02, 88x77 Sunken Cave and both 80x80 Zones 08/09.
+        assert_eq!(gid_count, 638244);
+        assert_eq!(flip_combination_counts, [633892, 4099, 2, 0, 0, 238, 7, 6]);
     }
 
     #[test]
