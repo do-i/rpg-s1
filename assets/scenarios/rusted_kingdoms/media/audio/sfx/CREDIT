@@ -3,3 +3,8 @@
 Every sound effect in this tree was synthesized in-house at the author's
 direction and encoded as MP3. They are MIT, the same terms as the repository
 LICENSE.
+
+Victory cue (`battle/victory.mp3`, ALI-1996): original Woodland Flourish
+composed and synthesized locally by Codex under the author's direction with
+Python/NumPy and ffmpeg; no external recordings or samples. Candidate 02,
+v02 (+2 dB), owner-approved and promoted 2026-11-29. MIT.

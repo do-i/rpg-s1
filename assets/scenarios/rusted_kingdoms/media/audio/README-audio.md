@@ -4,6 +4,16 @@ Every sound effect in this tree is in-house synthesis, made at the author's
 direction. They are MIT, the same terms as the repository `LICENSE`.
 `sfx/CREDIT` is the notice.
 
+## Victory SFX — approved and promoted, 2026-11-29
+
+`battle.victory` uses the original Woodland Flourish, candidate 02 v02 (+2 dB):
+a G-major flute run, warm strings and a soft bell accent. Synthesized locally
+by Codex under author direction using Python/NumPy and ffmpeg, without external
+samples, under MIT. The exact owner-approved MP3 replaces `sfx/battle/victory.mp3`
+(ALI-1996). It decodes to 1.80 seconds, preserving the reward-screen delay;
+48 kHz stereo, 320 kbps, -14.01 LUFS, -5.81 dBTP. Review source and reproduction
+script: `temp/2026-11-29-011-victory-review/`. In-game listening remains pending.
+
 # BGM
 
 ## Locally composed replacement score (2026-11-28)

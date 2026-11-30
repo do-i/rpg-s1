@@ -6,6 +6,7 @@ to ship. The inventory remains the source of truth for each file's status.
 | Assets | License | Attribution ships in |
 | --- | --- | --- |
 | [Sound effects](#sound-effects) | MIT | repository `LICENSE` |
+| [Victory SFX Woodland Flourish v02](#victory-sfx-woodland-flourish-v02--2026-11-29) | MIT | repository `LICENSE`, `media/audio/sfx/CREDIT` |
 | [Harborgate BGM v06](#harborgate-bgm-v06--2026-11-29) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
 | [Frostholm v03 and Ruinwatch v04](#frostholm-v03-and-ruinwatch-v04--2026-11-29) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
 | [Ashenveil BGM v03](#ashenveil-bgm-v03--2026-11-29) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
@@ -262,3 +263,45 @@ Composition/framing: 1280:468 panoramic landscape, edge-to-edge opaque image. Gr
 Lighting/mood: considerably darker and more enclosed than a sunlit ravine, deep charcoal and muted cool brown stone shadows, very sparse faint reflected light on the floor, a short pool of readable visibility around the battle area, distant background quickly disappearing into darkness.
 Constraints: no ordinary vertical cave walls, no obvious low ceiling, no sky, no visible exterior, no characters or creatures, no objects, no ruins, no water, no crystals, no torches, no text, no UI, no border, no watermark. One opaque landscape image only.
 ```
+
+## Victory SFX Woodland Flourish v02 — 2026-11-29
+
+ALI-1996, `assets/scenarios/rusted_kingdoms/media/audio/sfx/battle/victory.mp3`.
+Original composition and local procedural synthesis by Codex under the
+repository owner's direction, using Python/NumPy and ffmpeg. No external
+recordings, samples or music services. MIT under repository `LICENSE`;
+`sfx/CREDIT` records attribution. The owner selected candidate 02, requested
+a modest volume increase, then explicitly approved the +2 dB revision and
+requested promotion.
+
+Promoted byte-for-byte from
+`temp/2026-11-29-011-victory-review/mp3/02_woodland_flourish_v02_plus2dB.mp3`.
+Reproduction: `support/render.py --only 02_woodland_flourish --gain-db 2 --suffix _v02_plus2dB`
+within that review folder. Warm G-major flute run, strings and a soft bell;
+48 kHz stereo, 320 kbps MP3, decoded 1.80 seconds, -14.01 LUFS, -5.81 dBTP.
+Existing victory cue path and reward timing are preserved. Listening-preview
+approval is complete; in-game listening remains pending.
+
+## Zone 8 Corrupted Forest map redesign — 2026-11-29
+
+The owner approved the 80×80 POC and explicitly requested promotion.
+`ALI-0340`, `media/maps/zone_08_corrupted_forest.tmx`, was replaced byte-for-byte
+with the approved `poc_zone_08_corrupted_forest.tmx`. The map uses existing
+terrain-v7 ground/edge families and existing outdoor, deadwood, marshland,
+shrine, ruin-border and chest tilesets. No new third-party or generated image
+assets were introduced; their existing attribution and licenses remain in force.
+The layout and TMX authoring are author-directed work by Codex under the
+repository MIT license.
+
+Dry grass is traversable around solid objects and poisoned water. The northwest
+cache has visible ruined walls and one canopy-covered entrance; a sealed-entry
+reachability check proves the entrance cannot be bypassed from open grass.
+Boss/chest object IDs, chest definitions, NPC identities/dialogue, encounters,
+progression flags, and music settings are preserved. NPC positions were adapted
+to the new layout. The cave's north return now arrives at (10, 77), and the
+volcanic map's west return at (77, 49). Both are inset from the return triggers.
+
+Review evidence and the archived POC are in
+`temp/2026-11-29-010-zone08-corrupted-forest/`; promotion records the approved
+SHA-256 in `promotion.json`. POC files were removed from the live map directory
+to avoid duplicate gameplay content.

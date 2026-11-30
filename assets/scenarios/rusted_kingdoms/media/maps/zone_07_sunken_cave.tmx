@@ -18,8 +18,8 @@
   <object id="12" name="zone_08_corrupted_forest" x="800" y="0" width="160" height="8">
    <properties>
     <property name="target_map" value="zone_08_corrupted_forest" />
-    <property name="target_position_x" type="int" value="6" />
-    <property name="target_position_y" type="int" value="33" />
+    <property name="target_position_x" type="int" value="10" />
+    <property name="target_position_y" type="int" value="77" />
    </properties>
   </object>
  </objectgroup>

@@ -9,8 +9,8 @@
   <object id="1" name="entry_zone_08_corrupted_forest" x="-4" y="544" width="12" height="128">
    <properties>
     <property name="target_map" value="zone_08_corrupted_forest" />
-    <property name="target_position_x" type="int" value="48" />
-    <property name="target_position_y" type="int" value="20" />
+    <property name="target_position_x" type="int" value="77" />
+    <property name="target_position_y" type="int" value="49" />
    </properties>
   </object>
   <object id="2" name="exit_zone_09_marshal_camp" x="1596" y="480" width="12" height="128">
