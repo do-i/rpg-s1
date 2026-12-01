@@ -108,6 +108,21 @@ impl<'a> Validator<'a> {
                     );
                 }
             }
+            if !file.value.portal_rules.is_empty()
+                && let Some(xml) = self.read_text(&tmx_path)
+            {
+                let logical = ScenarioRelativePath::try_from(tmx_path.as_str()).unwrap();
+                match crate::tmx_header::parse_tmx_map_document(&xml, &logical) {
+                    Ok(document) => {
+                        for error in file.value.portal_rule_errors(&document) {
+                            self.error("portal.rule_name", &file.path, "portal_rules", error);
+                        }
+                    }
+                    Err(error) => {
+                        self.error("portal.tmx", &file.path, "portal_rules", error.to_string())
+                    }
+                }
+            }
             for (section, shop) in [
                 ("shop", file.value.shop.as_ref()),
                 ("weapon_shop", file.value.weapon_shop.as_ref()),

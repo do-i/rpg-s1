@@ -1311,3 +1311,157 @@ fn disabled_watching_leaves_same_map_derived_state_unchanged() {
     assert!(!blocked(&app));
     assert_eq!(active_entities(app.world_mut()), entities);
 }
+
+/// Exercise the actual scheduled detector, metadata loader, modal lock, and transition loader.
+#[test]
+fn conditional_portal_blocks_side_effects_and_unlocks_without_leaving_the_trigger() {
+    use crate::{world_interaction::WorldInteractionState, world_player::WorldPlayerMotion};
+    for flag in ["boss_zone09_defeated", "chief_basement_permission"] {
+        let fixture = Fixture::new();
+        fixture.write(
+            "data/maps/source.yaml",
+            format!("name: Source\nportal_rules:\n  exit_gate:\n    requires: [{flag}]\n")
+                .as_bytes(),
+        );
+        let portal = r#"<objectgroup id="5" name="portals"><object id="1" name="exit_gate" x="32" y="0" width="32" height="32"><properties><property name="target_map" value="destination"/><property name="target_position_x" type="int" value="1"/><property name="target_position_y" type="int" value="0"/></properties></object></objectgroup>"#;
+        fixture.write(
+            "media/maps/source.tmx",
+            MAP.replace("</map>", &format!("{portal}</map>")).as_bytes(),
+        );
+        let mut app = fixture.app();
+        wait_for(&mut app, TransitionPhase::Idle);
+        // Start outside the exit, releasing the normal arrival suppression.
+        app.update();
+        let source = app.world().resource::<GameState>().clone();
+        let before_sfx = app.world().resource::<Messages<PlaySfx>>().len();
+        let world = app.world_mut();
+        *world
+            .query_filtered::<&mut WorldPlayerMotion, With<WorldPlayer>>()
+            .single_mut(world)
+            .unwrap() = WorldPlayerMotion::from_tile(Position::new(1, 0));
+        app.update();
+        assert_eq!(
+            app.world().resource::<WorldTransition>().phase,
+            TransitionPhase::Idle
+        );
+        assert!(
+            app.world()
+                .resource::<WorldTransition>()
+                .pending()
+                .is_none()
+        );
+        assert!(
+            app.world()
+                .resource::<TransitionDestinationLoad>()
+                .handle
+                .is_none()
+        );
+        assert_eq!(
+            app.world().resource::<Messages<PlaySfx>>().len(),
+            before_sfx
+        );
+        assert_eq!(app.world().resource::<GameState>(), &source);
+        assert!(
+            app.world()
+                .resource::<WorldInteractionState>()
+                .session()
+                .is_some()
+        );
+        // Even live flags cannot begin a transition under the currently open message.
+        app.world_mut()
+            .resource_mut::<GameState>()
+            .flags_mut()
+            .set(flag);
+        app.update();
+        assert_eq!(
+            app.world().resource::<WorldTransition>().phase,
+            TransitionPhase::Idle
+        );
+        app.world_mut()
+            .insert_resource(WorldInteractionState::default());
+        // Close the message while still denied: no per-frame replacement message.
+        app.world_mut()
+            .resource_mut::<GameState>()
+            .flags_mut()
+            .unset(flag);
+        for _ in 0..5 {
+            app.update();
+        }
+        assert!(
+            app.world()
+                .resource::<WorldInteractionState>()
+                .session()
+                .is_none()
+        );
+        // Loading saved flags uses this same live membership set.
+        *app.world_mut().resource_mut::<GameState>().flags_mut() =
+            crate::runtime_flags::RuntimeFlags::from_bootstrap([flag]);
+        app.update();
+        assert_eq!(
+            app.world().resource::<WorldTransition>().phase,
+            TransitionPhase::FadingOut
+        );
+        let pending = app.world().resource::<WorldTransition>().pending().unwrap();
+        assert_eq!(pending.target_map.as_str(), "destination");
+        assert_eq!(pending.target_position, Position::new(1, 0));
+        assert!(
+            app.world()
+                .resource::<TransitionDestinationLoad>()
+                .handle
+                .is_some()
+        );
+        assert_eq!(app.world().resource::<Messages<PlaySfx>>().len(), 1);
+        wait_for(&mut app, TransitionPhase::Idle);
+        assert_eq!(
+            app.world()
+                .resource::<GameState>()
+                .map()
+                .current()
+                .unwrap()
+                .as_str(),
+            "destination"
+        );
+    }
+}
+
+#[test]
+fn unruled_portals_stay_open_even_when_another_exit_to_the_same_map_is_locked() {
+    use crate::world_player::WorldPlayerMotion;
+    for metadata in [
+        None,
+        Some("name: Source\n"),
+        Some("name: Source\nportal_rules:\n  other_exit:\n    requires: [permission]\n"),
+    ] {
+        let fixture = Fixture::new();
+        if let Some(metadata) = metadata {
+            fixture.write("data/maps/source.yaml", metadata.as_bytes());
+        } else {
+            fs::remove_file(fixture.0.join("scenarios/fixture/data/maps/source.yaml")).unwrap();
+        }
+        let portals = r#"<objectgroup id="5" name="portals">
+<object id="1" name="open_exit" x="32" y="0" width="32" height="16"><properties><property name="target_map" value="destination"/><property name="target_position_x" type="int" value="1"/><property name="target_position_y" type="int" value="0"/></properties></object>
+<object id="2" name="other_exit" x="32" y="48" width="32" height="16"><properties><property name="target_map" value="destination"/><property name="target_position_x" type="int" value="0"/><property name="target_position_y" type="int" value="0"/></properties></object>
+</objectgroup>"#;
+        fixture.write(
+            "media/maps/source.tmx",
+            MAP.replace("</map>", &format!("{portals}</map>"))
+                .as_bytes(),
+        );
+        let mut app = fixture.app();
+        wait_for(&mut app, TransitionPhase::Idle);
+        app.update();
+        let world = app.world_mut();
+        *world
+            .query_filtered::<&mut WorldPlayerMotion, With<WorldPlayer>>()
+            .single_mut(world)
+            .unwrap() = WorldPlayerMotion::from_tile(Position::new(1, 0));
+        app.update();
+        let transition = app.world().resource::<WorldTransition>();
+        assert_eq!(transition.phase, TransitionPhase::FadingOut);
+        assert_eq!(
+            transition.pending().unwrap().target_position,
+            Position::new(1, 0)
+        );
+        assert_eq!(app.world().resource::<Messages<PlaySfx>>().len(), 1);
+    }
+}

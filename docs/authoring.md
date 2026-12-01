@@ -4,6 +4,7 @@ How to make content for a scenario package: maps, things placed on maps, sprites
 and battle effects. Paths are relative to `assets/scenarios/rusted_kingdoms/`.
 
 - [Map layers](#map-layers)
+- [Conditional portals](#conditional-portals)
 - [Collision](#collision)
 - [Placing art](#placing-art)
 - [Buildings and doorways](#buildings-and-doorways)
@@ -44,6 +45,54 @@ disable portal triggers or other gameplay objects.
 Editor-only map templates live in `media/map_templates`, outside the playable
 `media/maps` directory. They keep placeholder portal properties for authors to
 replace and are excluded from release payloads.
+
+## Conditional portals
+
+Keep portal rectangles and the three destination properties (`target_map`,
+`target_position_x`, `target_position_y`) in TMX. To restrict walking through one
+exit, give its object a unique name in the `portals` group and add an optional rule
+in the same-stem `data/maps/<map_id>.yaml`:
+
+```yaml
+portal_rules:
+  exit_zone_09_marshal_camp:
+    requires: [boss_zone09_defeated]
+```
+
+This example uses the flag the Blackhorn Chief already sets on victory. Rule keys
+match the exact, case-sensitive TMX **object name**, even when several exits share
+a destination. Scenario validation and map-sweep report unmatched or ambiguous
+names. A map without `portal_rules`, or a portal without a rule, stays open.
+
+Dialogue uses the same flags. For example, on the actual permission-granting branch
+of a chief's dialogue (after accepting, if the player can refuse):
+
+```yaml
+on_complete:
+  set_flag: chief_basement_permission
+```
+
+Then in that town's map metadata, using its basement portal's object name:
+
+```yaml
+portal_rules:
+  enter_basement:
+    requires: [chief_basement_permission]
+```
+
+All `requires` flags must be set. Optional `excludes: [bridge_broken]` blocks entry
+when any listed flag is set. Both lists default to empty; use lists, not scalar or
+null shorthand. There is no `condition:` wrapper or per-rule message field.
+
+A locked exit shows “This route is locked. You cannot pass yet.” once per approach,
+before any fade, door sound, or destination load. Leave the trigger to hear from it
+again. If the flags unlock it while you still touch it, it transitions after the
+message or other overlay closes. Conditions always read the current saved story
+flags; no save migration is needed.
+
+Rules restrict walking through that particular portal. They do not lock the
+destination globally or change Fly, Sail, Warp, or dialogue-driven arrivals. Keep
+separate physical NPC gates, such as the Cinder Marshal, where authored.
 
 ## Collision
 

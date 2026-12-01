@@ -1461,3 +1461,49 @@ fn failed_destination_keeps_source_location_and_visited_history_unchanged() {
     assert!(map.has_visited(&source));
     assert_eq!(map.position(), Position::new(10, 11));
 }
+
+#[test]
+fn a_denied_contact_retries_live_flags_but_only_notifies_once_per_approach() {
+    use crate::{runtime_flags::RuntimeFlags, scenario_condition::FlagConditions};
+    let portals = ardel_portals();
+    let on_house = collision_rect(100.0, 150.0);
+    let away = collision_rect(300.0, 300.0);
+    let rule = FlagConditions {
+        requires: vec!["boss_defeated".into(), "chief_permission".into()],
+        excludes: vec!["bridge_broken".into()],
+    };
+    let mut flags = RuntimeFlags::default();
+    let mut detector = PortalEntryDetector::default();
+    let mut attempt = |rect, flags: &RuntimeFlags| {
+        detector
+            .entered_with_access(&portals, rect, |_| flags.satisfies(&rule))
+            .map(|(portal, allowed)| (portal.object_id(), allowed))
+    };
+    assert_eq!(attempt(on_house, &flags), Some((7, false)));
+    for _ in 0..10 {
+        assert_eq!(attempt(on_house, &flags), None);
+    }
+    flags.set("boss_defeated");
+    assert_eq!(
+        attempt(on_house, &flags),
+        None,
+        "all requirements are needed"
+    );
+    flags.set("chief_permission");
+    flags.set("bridge_broken");
+    assert_eq!(attempt(on_house, &flags), None, "any exclusion blocks");
+    flags.unset("bridge_broken");
+    assert_eq!(
+        attempt(on_house, &flags),
+        Some((7, true)),
+        "unlock while overlapping"
+    );
+    flags.unset("chief_permission");
+    assert_eq!(
+        attempt(on_house, &flags),
+        None,
+        "no second locked message this approach"
+    );
+    assert_eq!(attempt(away, &flags), None);
+    assert_eq!(attempt(on_house, &flags), Some((7, false)));
+}

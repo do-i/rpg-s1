@@ -7,8 +7,8 @@
 //! loading and validation.
 //!
 //! No catalog is reparsed into generic YAML. TMX portal links and TSX image references are the
-//! only relevant edges not modeled here: their typed XML parsing belongs to the TMX/TSX
-//! adapter, so this layer checks same-stem TMX presence without an ad-hoc XML scanner.
+//! XML edges owned by the TMX/TSX adapters. This layer uses the typed TMX parser to
+//! validate optional portal rule names against their same-stem map.
 //! The quest schema contains flag-backed board rows rather than objective/reward records;
 //! those flag edges are therefore the complete current quest reference surface.
 

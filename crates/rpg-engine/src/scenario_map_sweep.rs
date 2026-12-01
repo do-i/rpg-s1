@@ -569,6 +569,10 @@ fn check_npcs_and_boxes(
         ));
     }
 
+    for error in metadata.portal_rule_errors(document) {
+        findings.push(SweepFinding::new(SweepCategory::Portal, error));
+    }
+
     let header = document.header();
     let (width, height) = (header.width() as i32, header.height() as i32);
     let in_bounds = |position: Position| {
@@ -977,7 +981,7 @@ refs:
   <layer id="2" name="collision" width="2" height="2"><data encoding="csv">0,0,
   0,0</data></layer>
   <objectgroup id="1" name="portals">
-    <object id="1" x="0" y="0" width="32" height="32">
+    <object id="1" name="locked_exit" x="0" y="0" width="32" height="32">
       <properties>
         <property name="target_map" value="nowhere"/>
         <property name="target_position_x" type="int" value="1"/>
@@ -997,12 +1001,29 @@ refs:
         fixture.write("media/maps/origin.tmx", xml);
         fixture.write("media/maps/destination.tmx", &minimal_map_xml("0,0,\n0,0"));
 
+        fixture.write(
+            "data/maps/origin.yaml",
+            "name: Origin\nportal_rules:\n  locked_exit:\n    requires: [boss_defeated]\n",
+        );
         let report = build_map_sweep(&fixture.0);
         let origin = entry(&report, "origin");
         assert_eq!(origin.portal_count, 2);
         let portal_findings = findings(origin, SweepCategory::Portal);
         assert_eq!(portal_findings.len(), 1);
         assert!(portal_findings[0].contains("`nowhere`"));
+        // An invalid rule name is also actionable in the sweep, even without scenario validation.
+        fixture.write(
+            "data/maps/origin.yaml",
+            "name: Origin\nportal_rules:\n  typo_exit:\n    requires: [boss_defeated]\n",
+        );
+        let report = build_map_sweep(&fixture.0);
+        let portal_findings = findings(entry(&report, "origin"), SweepCategory::Portal);
+        assert_eq!(portal_findings.len(), 2);
+        assert!(
+            portal_findings
+                .iter()
+                .any(|finding| finding.contains("portal_rules.typo_exit"))
+        );
     }
 
     /// A portal can name a real map and still strand the player, by landing them inside that

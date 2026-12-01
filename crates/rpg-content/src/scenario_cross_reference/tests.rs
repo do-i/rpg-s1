@@ -1165,3 +1165,51 @@ fn a_member_cannot_start_in_body_armor_of_the_other_gender() {
     fixture.write("data/party.yaml", &wearing("shawl"));
     assert!(gender_errors(&fixture).is_empty());
 }
+
+#[test]
+fn portal_rules_require_one_matching_property_bearing_object_name() {
+    let fixture = InventedScenario::new();
+    fixture.write(
+        "data/maps/village.yaml",
+        "name: Village\nbgm: zone.village\nportal_rules:\n  exit_gate:\n    requires: [boss_defeated]\n",
+    );
+    let portal = r#"<object id="1" name="exit_gate" x="0" y="0" width="16" height="16"><properties>
+<property name="target_map" value="village"/>
+<property name="target_position_x" type="int" value="1"/>
+<property name="target_position_y" type="int" value="1"/>
+</properties></object>"#;
+    for (objects, expected) in [
+        (portal.to_owned(), None),
+        (
+            portal.replace("exit_gate", "other_exit"),
+            Some("no property-bearing"),
+        ),
+        (
+            format!("{portal}{}", portal.replace("id=\"1\"", "id=\"2\"")),
+            Some("2 TMX portals"),
+        ),
+        (
+            r#"<object id="1" name="exit_gate" x="0" y="0"/>"#.to_owned(),
+            Some("no property-bearing"),
+        ),
+    ] {
+        fixture.write("media/maps/village.tmx", &format!(r#"<map orientation="orthogonal" width="4" height="4" tilewidth="32" tileheight="32"><objectgroup id="1" name="portals">{objects}</objectgroup></map>"#));
+        let report = validate_scenario_directory(&ScenarioRoot::default(), &fixture.0);
+        let diagnostics: Vec<_> = report
+            .diagnostics
+            .iter()
+            .filter(|d| d.code == "portal.rule_name")
+            .collect();
+        if let Some(expected) = expected {
+            assert_eq!(diagnostics.len(), 1, "{:?}", report.diagnostics);
+            assert!(
+                diagnostics[0].message.contains(expected),
+                "{:?}",
+                diagnostics
+            );
+            assert!(diagnostics[0].message.contains("exit_gate"));
+        } else {
+            assert!(report.is_valid(), "{:?}", report.diagnostics);
+        }
+    }
+}

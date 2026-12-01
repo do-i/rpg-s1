@@ -31,6 +31,7 @@ pub(crate) struct WorldTransitionPlugin;
 impl Plugin for WorldTransitionPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<WorldTransition>()
+            .init_resource::<crate::world_interaction::WorldInteractionState>()
             .init_resource::<TransitionDestinationLoad>()
             .init_resource::<TransitionRecovery>()
             .configure_sets(
@@ -54,7 +55,7 @@ impl Plugin for WorldTransitionPlugin {
                 Update,
                 (
                     handle_recovery_input,
-                    detect_portal_entry,
+                    detect_portal_entry.run_if(crate::world_pause::world_simulation_running),
                     prepare_destination_load,
                     advance_transition_fade,
                     drive_transition_loading,
@@ -92,7 +93,6 @@ impl RuntimePortal {
         self.object_id
     }
 
-    #[cfg(test)]
     pub(crate) fn name(&self) -> Option<&str> {
         self.name.as_deref()
     }
@@ -223,6 +223,8 @@ impl std::error::Error for RuntimePortalError {}
 #[derive(Debug, Default)]
 pub(crate) struct PortalEntryDetector {
     overlapping: BTreeSet<u32>,
+    /// Denied contacts retry against live flags without repeating their message.
+    blocked: BTreeSet<u32>,
 }
 
 impl PortalEntryDetector {
@@ -231,14 +233,38 @@ impl PortalEntryDetector {
         portals: &'a [RuntimePortal],
         player_rect: CharacterCollisionRect,
     ) -> Option<&'a RuntimePortal> {
+        self.entered_with_access(portals, player_rect, |_| true)
+            .map(|(portal, _)| portal)
+    }
+
+    fn entered_with_access<'a>(
+        &mut self,
+        portals: &'a [RuntimePortal],
+        player_rect: CharacterCollisionRect,
+        mut allowed: impl FnMut(&RuntimePortal) -> bool,
+    ) -> Option<(&'a RuntimePortal, bool)> {
         let now = portals
             .iter()
             .filter(|portal| portal.bounds.is_triggered_by(player_rect))
             .map(RuntimePortal::object_id)
             .collect::<BTreeSet<_>>();
-        let entered = portals.iter().find(|portal| {
-            now.contains(&portal.object_id) && !self.overlapping.contains(&portal.object_id)
+        self.blocked.retain(|id| now.contains(id));
+        let entered = portals.iter().find_map(|portal| {
+            if !now.contains(&portal.object_id) {
+                return None;
+            }
+            let access = allowed(portal);
+            if !self.overlapping.contains(&portal.object_id)
+                || (self.blocked.contains(&portal.object_id) && access)
+            {
+                Some((portal, access))
+            } else {
+                None
+            }
         });
+        if let Some((portal, false)) = entered {
+            self.blocked.insert(portal.object_id);
+        }
         self.overlapping = now;
         entered
     }
@@ -450,7 +476,15 @@ fn update_fade_overlay(
     }
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Bevy injects current map assets, live session state, and transition effects independently"
+)]
 fn detect_portal_entry(
+    asset_server: Res<AssetServer>,
+    metadata_assets: Res<Assets<crate::scenario_map::MapMetadata>>,
+    actors: Res<crate::world_actor::WorldActorState>,
+    mut interaction: ResMut<crate::world_interaction::WorldInteractionState>,
     maps: Res<Assets<TmxGroundAsset>>,
     render: Res<StaticMapRenderState>,
     game: Option<Res<GameState>>,
@@ -464,12 +498,23 @@ fn detect_portal_entry(
     let Some(game) = game else {
         return;
     };
+    let Some(map_id) = game.map().current() else {
+        return;
+    };
+    let Some(metadata) = actors.current_metadata(map_id.as_str(), &asset_server, &metadata_assets)
+    else {
+        return;
+    };
     let Some(map) = render.map(&maps) else {
         return;
     };
     let Ok(portals) = runtime_portals(map.document()) else {
         return;
     };
+    // Invalid rules fail closed even during hot reload; scenario validation supplies diagnostics.
+    if !metadata.portal_rule_errors(map.document()).is_empty() {
+        return;
+    }
     // Prefer the player's live smoothly-moved pixel collision rect, checked every frame against
     // the player's actual position. The tile-derived fallback (same formula as
     // `WorldPlayerMotion::from_tile`) only applies in the narrow window before the World player
@@ -481,12 +526,20 @@ fn detect_portal_entry(
     if transition.suppress_destination_overlap(&portals, player_rect) {
         return;
     }
-    let entered = transition.detector.entered(&portals, player_rect).cloned();
-    if let Some(portal) = entered
-        && transition.request(&portal, game.map().facing())
-    {
-        // Walking through a doorway was silent; the fade carried it alone.
-        sfx.write(PlaySfx::new(cue::DOOR));
+    let entered = transition
+        .detector
+        .entered_with_access(&portals, player_rect, |portal| {
+            portal
+                .name()
+                .and_then(|name| metadata.portal_rules.get(name))
+                .is_none_or(|rule| game.flags().satisfies(rule))
+        });
+    match entered {
+        Some((_, false)) => interaction.show_portal_locked(),
+        Some((portal, true)) if transition.request(portal, game.map().facing()) => {
+            sfx.write(PlaySfx::new(cue::DOOR));
+        }
+        _ => {}
     }
 }
 

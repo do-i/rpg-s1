@@ -114,6 +114,16 @@ impl WorldInteractionState {
             || self.closed_this_frame
     }
 
+    pub(crate) fn show_portal_locked(&mut self) {
+        debug_assert!(!self.input_locked());
+        self.portrait = None;
+        self.session = Some(DialogueSession::message(
+            "portal_locked",
+            None,
+            vec!["This route is locked. You cannot pass yet.".to_owned()],
+        ));
+    }
+
     pub(crate) fn session(&self) -> Option<&DialogueSession> {
         self.session.as_ref()
     }

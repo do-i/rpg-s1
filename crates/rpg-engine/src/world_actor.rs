@@ -118,6 +118,22 @@ impl WorldActorState {
         self.map_gated_publication(map_id)
     }
 
+    /// Read the current map's published metadata; a genuinely absent YAML is empty.
+    pub(crate) fn current_metadata<'a>(
+        &self,
+        map_id: &str,
+        server: &AssetServer,
+        assets: &'a Assets<MapMetadata>,
+    ) -> Option<&'a MapMetadata> {
+        if self.map_id.as_deref() != Some(map_id) {
+            return None;
+        }
+        match optional_map_metadata(server, assets, self.metadata.as_ref()?) {
+            OptionalMapMetadata::Ready(metadata) => Some(metadata),
+            _ => None,
+        }
+    }
+
     pub(crate) fn asset_ids(&self) -> Vec<bevy::asset::UntypedAssetId> {
         self.metadata
             .iter()

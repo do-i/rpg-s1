@@ -9,7 +9,7 @@
 //! back to the NPC id, facing defaults to down, presence conditions are empty, animation defaults
 //! to still at speed 1.0 with wander range 2, and interaction range defaults to 1.5 tiles.
 
-use std::num::NonZeroU32;
+use std::{collections::BTreeMap, num::NonZeroU32};
 
 use bevy::{
     asset::{Asset, AssetLoadError, AssetServer, Assets, Handle, LoadState, io::AssetReaderError},
@@ -55,6 +55,9 @@ pub struct MapMetadata {
     pub dismiss_companions: bool,
     #[serde(default)]
     pub npcs: Vec<NpcMetadata>,
+    /// Optional walking restrictions keyed by the TMX portal object name.
+    #[serde(default)]
+    pub portal_rules: BTreeMap<String, FlagConditions>,
     /// Legacy placements for packages without `refs.item_boxes`; migrated packages use TMX.
     #[serde(default)]
     pub item_boxes: Vec<ItemBoxMetadata>,
@@ -66,6 +69,23 @@ impl MapMetadata {
     /// Returns the authored id, or the same-stem filename identity when `id` is absent.
     pub fn effective_id<'a>(&'a self, filename_stem: &'a str) -> &'a str {
         self.id.as_deref().unwrap_or(filename_stem)
+    }
+
+    /// Checks that every rule identifies exactly one active portal in this map's TMX.
+    /// Geometry and destinations remain exclusively in TMX, including for locked portals.
+    pub fn portal_rule_errors(&self, document: &crate::tmx_header::TmxMapDocument) -> Vec<String> {
+        self.portal_rules.keys().filter_map(|name| {
+            let count = document.object_groups().iter()
+                .filter(|group| group.name() == "portals")
+                .flat_map(|group| group.objects())
+                .filter(|object| !object.properties().is_empty() && object.name() == Some(name.as_str()))
+                .count();
+            match count {
+                1 => None,
+                0 => Some(format!("portal_rules.{name}: no property-bearing TMX portal named `{name}`; use its exact object name")),
+                count => Some(format!("portal_rules.{name}: {count} TMX portals share the name `{name}`; give the ruled portal a unique object name")),
+            }
+        }).collect()
     }
 
     /// Metadata for a `data/maps/<id>.yaml` that legitimately does not exist (a TMX-only map).
@@ -86,6 +106,7 @@ impl MapMetadata {
             armor_shop: None,
             dismiss_companions: false,
             npcs: Vec::new(),
+            portal_rules: BTreeMap::new(),
             item_boxes: Vec::new(),
             enemy_spawn: None,
         }
@@ -387,6 +408,35 @@ mod tests {
     };
     use crate::scenario_spatial::{CardinalDirection, Position};
     use crate::scenario_yaml;
+
+    #[test]
+    fn portal_rules_are_optional_and_reuse_strict_flag_conditions() {
+        let empty: MapMetadata = scenario_yaml::from_str("name: Field").unwrap();
+        assert!(empty.portal_rules.is_empty());
+        assert!(MapMetadata::empty().portal_rules.is_empty());
+        let map: MapMetadata = scenario_yaml::from_str("name: Field\nportal_rules:\n  east_exit:\n    requires: [boss_defeated, chief_permission]\n    excludes: [bridge_broken]\n").unwrap();
+        let rule = &map.portal_rules["east_exit"];
+        assert!(rule.is_satisfied_by(|flag| flag != "bridge_broken"));
+        assert!(!rule.is_satisfied_by(|flag| flag == "boss_defeated"));
+        assert!(!rule.is_satisfied_by(|_| true));
+        for rules in [
+            "null",
+            "[]",
+            "{east_exit: null}",
+            "{east_exit: {requires: boss}}",
+            "{east_exit: {requires: null}}",
+            "{east_exit: {condition: {requires: [boss]}}}",
+            "{east_exit: {message: locked}}",
+        ] {
+            assert!(
+                scenario_yaml::from_str::<MapMetadata>(&format!(
+                    "name: Field\nportal_rules: {rules}\n"
+                ))
+                .is_err(),
+                "accepted {rules}"
+            );
+        }
+    }
 
     #[test]
     fn loads_every_ardel_map_metadata_field_and_shop_variant() {
