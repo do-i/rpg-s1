@@ -10,7 +10,7 @@ enemy_spawn:
 npcs:
   - id: stronghold_deserter
     name: "Deserter Roque"
-    position: [17, 2]
+    position: [39, 19]
     dialogue: stronghold_deserter
     sprite: media/sprites/npc/male_sword_fighter_axe_fighter.tsx
     default_facing: down

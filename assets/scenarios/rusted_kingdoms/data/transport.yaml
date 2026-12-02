@@ -142,7 +142,7 @@ fly_anchors:
   - { id: ashenveil, name: Ashenveil, region: ashen_road, map: town_05_ashenveil, position: [9, 25] }
   - { id: sunken_cave, name: Sunken Cave, region: deepwood, map: zone_07_sunken_cave, position: [43, 74] }
   - { id: volcanic_region, name: Volcanic Region, region: cinderlands, map: zone_09_volcanic_region, position: [3, 48] }
-  - { id: final_stronghold, name: Final Stronghold, region: stronghold, map: zone_10_final_stronghold, position: [2, 14] }
+  - { id: final_stronghold, name: Final Stronghold, region: stronghold, map: zone_10_final_stronghold, position: [2, 60] }
 
 sail_berths:
   - { id: ardel_landing, name: Ardel Landing, region: heartlands, map: town_01_ardel, position: [20, 18] }

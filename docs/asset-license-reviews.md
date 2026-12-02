@@ -352,3 +352,22 @@ Use case: stylized-concept. Asset type: ONE small supplementary object sprite at
 Revision prompt (built-in image_gen edit):
 Use case: precise-object-edit. Edit this transparent RPG four-object prop atlas. Preserve EXACT canvas dimensions and placements and preserve the top-left spire, bottom-left tooth and bottom-right wreck without any changes. Change ONLY the top-right basalt arch. Replace its obvious visible architectural arch opening with a natural solid overhanging jagged basalt rock shelf. Keep its same outer bounding rectangle and rock style and color. It must appear like a fractured natural rock ridge with a wide flat dark stone lip leaning forward, hiding the passage behind it from this pitched top-down viewpoint. NO obvious round arch, doorway or visible tunnel opening. The left and right sides are grounded buttresses, the middle bottom edge hangs forward above a secret passable gap in the game. A player can pass behind that middle lip although the gap is concealed by the overhang viewed from above. Keep the whole object isolated on transparent background, complete outer silhouette, no floor, no text, consistent upper-left light and classic detailed 32px-tile RPG art.
 ```
+
+## Final Stronghold terrain and Gothic masonry promotion (2026-12-01)
+
+The owner approved the 88×77 two-layer terrain, then the generated gatehouse,
+forecourt props, readable atlas, and foreground placement. ALI-0927 promotes
+that composition. The only visible changes during gameplay integration are
+the three existing chest sprites. ALI-2018 and ALI-2019 cover the atlas and
+TSX. ALI-2020 and ALI-2021 cover the seam-backing PNG and TSX. The existing
+terrain-v7 tileset retains its attribution. The atlas uses original
+author-directed OpenAI imagegen outputs. The gatehouse and props were
+generated separately, cropped, scaled proportionally, and packed onto a
+32×32 tile grid. These assets follow the repository's home-grown MIT policy.
+
+The original generated PNGs are retained in
+`temp/2026-12-01-004-zone10-generated-masonry/`. The pre-promotion maps and
+the installed map render are retained in `temp/2026-12-01-005-zone10-promotion/`.
+The production map loads these tilesets from
+`media/tilesets/`. The three standalone POC TMXs were removed
+from the game maps directory at the owner's request.

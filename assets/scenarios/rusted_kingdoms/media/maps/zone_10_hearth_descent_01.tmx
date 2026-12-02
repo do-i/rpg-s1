@@ -9,8 +9,8 @@
   <object id="1" name="back_zone_10_final_stronghold" x="160" y="349" width="31" height="3">
    <properties>
     <property name="target_map" value="zone_10_final_stronghold"/>
-    <property name="target_position_x" type="int" value="4"/>
-    <property name="target_position_y" type="int" value="22"/>
+    <property name="target_position_x" type="int" value="44"/>
+    <property name="target_position_y" type="int" value="68"/>
    </properties>
   </object>
   <object id="2" name="to_zone_10_hearth_descent_02" x="384" y="349" width="31" height="3">

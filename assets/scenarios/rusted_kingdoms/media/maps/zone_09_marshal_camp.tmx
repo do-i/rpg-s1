@@ -17,7 +17,7 @@
    <properties>
     <property name="target_map" value="zone_10_final_stronghold"/>
     <property name="target_position_x" type="int" value="2"/>
-    <property name="target_position_y" type="int" value="14"/>
+    <property name="target_position_y" type="int" value="60"/>
    </properties>
   </object>
  </objectgroup>
