@@ -9,8 +9,8 @@
   <object id="1" name="entry_zone_09_marshal_camp" x="-4" y="1856" width="12" height="160">
    <properties>
     <property name="target_map" value="zone_09_marshal_camp" />
-    <property name="target_position_x" type="int" value="32" />
-    <property name="target_position_y" type="int" value="11" />
+    <property name="target_position_x" type="int" value="37" />
+    <property name="target_position_y" type="int" value="2" />
    </properties>
   </object>
   <object id="2" name="exit_town_01_ardel" x="1344" y="-4" width="160" height="12">

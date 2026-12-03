@@ -15,10 +15,10 @@ npcs:
   - id: cinder_marshal_gate
     name: "The Cinder Marshal"
     type: gate
-    position: [29, 11]
+    position: [37, 10]
     dialogue: cinder_marshal_duel
     sprite: media/sprites/npc/knight_01.tsx
-    default_facing: left
+    default_facing: down
     present:
       excludes: [marshal_stand_resolved]
 
@@ -26,7 +26,7 @@ npcs:
   # his own fire if he did not.
   - id: cinder_marshal_aftermath
     name: "The Cinder Marshal"
-    position: [31, 14]
+    position: [39, 3]
     dialogue: cinder_marshal_aftermath
     sprite: media/sprites/npc/knight_01.tsx
     default_facing: down
@@ -37,7 +37,7 @@ npcs:
   # going on, and his last words are here rather than in the battle scene.
   - id: cinder_marshal_grave
     name: "A New Marker"
-    position: [31, 9]
+    position: [28, 22]
     dialogue: cinder_marshal_grave
     sprite: media/sprites/npc/knight_01.tsx
     default_facing: down

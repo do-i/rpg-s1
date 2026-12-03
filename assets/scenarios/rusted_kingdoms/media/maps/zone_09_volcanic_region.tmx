@@ -19,7 +19,7 @@
    <properties>
     <property name="target_map" value="zone_09_marshal_camp"/>
     <property name="target_position_x" type="int" value="1"/>
-    <property name="target_position_y" type="int" value="11"/>
+    <property name="target_position_y" type="int" value="20"/>
    </properties>
   </object>
  </objectgroup>
