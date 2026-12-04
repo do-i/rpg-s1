@@ -13,6 +13,7 @@ pub(super) fn parse_empty_object_group(
         name,
         objects: Vec::new(),
         tile_layer_index: 0,
+        group_path: Vec::new(),
     })
 }
 
@@ -88,6 +89,7 @@ pub(super) fn parse_object_group(
                     name,
                     objects,
                     tile_layer_index: 0,
+                    group_path: Vec::new(),
                 });
             }
             Event::End(_) => {

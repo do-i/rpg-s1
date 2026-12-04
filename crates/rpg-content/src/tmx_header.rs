@@ -14,10 +14,12 @@ use quick_xml::{Reader, XmlVersion, events::Event};
 use crate::scenario_path::ScenarioRelativePath;
 use crate::tsx_metadata::TsxTilesetMetadata;
 
+mod layer_role;
 mod object_group;
 mod scan;
 mod tile_layer;
 
+pub use layer_role::TmxLayerRole;
 use object_group::{parse_empty_object_group, parse_object_group};
 #[cfg(test)]
 pub use scan::scan_tmx_external_tilesets_for_test;
@@ -189,6 +191,7 @@ pub struct TmxTileLayer {
     visible: bool,
     sort_base_y_overrides: BTreeMap<(u32, u32), u32>,
     gids: Vec<TmxTileGid>,
+    group_path: Vec<String>,
 }
 
 /// One ordered direct TMX object group from the supported game-data allowlist.
@@ -198,6 +201,7 @@ pub struct TmxObjectGroup {
     name: String,
     objects: Vec<TmxRectangleObject>,
     tile_layer_index: usize,
+    group_path: Vec<String>,
 }
 
 impl TmxObjectGroup {
@@ -502,6 +506,7 @@ pub struct TmxMapDocument {
     external_tilesets: Vec<TmxExternalTileset>,
     tile_layers: Vec<TmxTileLayer>,
     object_groups: Vec<TmxObjectGroup>,
+    grouped: bool,
 }
 
 impl TmxMapDocument {
@@ -1753,8 +1758,8 @@ mod tests {
     fn rejects_nested_object_structures_and_unknown_groups() {
         for (children, expected) in [
             (
-                r#"<group><objectgroup id="1" name="portals"/></group>"#,
-                "`objectgroup` must be a direct child of `map`",
+                r#"<wrapper><objectgroup id="1" name="portals"/></wrapper>"#,
+                "`objectgroup` must be a direct child of `map` or of a layer `group`",
             ),
             (
                 r#"<objectgroup id="1" name="portals"><objectgroup id="2" name="boss_enemy"/></objectgroup>"#,
@@ -1771,6 +1776,182 @@ mod tests {
         ] {
             let error =
                 parse_tmx_map_document(&invented_document(children), &invented_path()).unwrap_err();
+            assert_eq!(error.detail, expected, "{children}");
+        }
+    }
+
+    fn grouped_layer(id: u32, name: &str, visible: bool) -> String {
+        let visible = if visible { "" } else { r#" visible="0""# };
+        let csv = vec![["0"; 9].join(","); 7].join(",\n");
+        format!(
+            r#"<layer id="{id}" name="{name}" width="9" height="7"{visible}><data encoding="csv">{csv}</data></layer>"#
+        )
+    }
+
+    fn grouped_children() -> String {
+        format!(
+            concat!(
+                r#"<group id="20" name="Game Logic">{collision}"#,
+                r#"<group id="21" name="Triggers"><objectgroup id="30" name="portals"/></group>"#,
+                r#"<group id="22" name="Spawn Points">{spawn}<objectgroup id="32" name="boss_enemy"/></group>"#,
+                r#"</group>"#,
+                r#"<group id="23" name="Ground">{base}{variation}{features}{details}</group>"#,
+                r#"<group id="24" name="Environment" locked="1">{shadows}{structures}{objects}<objectgroup id="31" name="item_boxes"/></group>"#,
+                r#"<group id="25" name="Foreground" visible="0">{overhead}</group>"#,
+            ),
+            collision = grouped_layer(1, "Collision", false),
+            spawn = grouped_layer(2, "spawn_tile", false),
+            base = grouped_layer(3, "Base", true),
+            variation = grouped_layer(4, "Variation", true),
+            features = grouped_layer(5, "Features", true),
+            details = grouped_layer(6, "Details", true),
+            shadows = grouped_layer(7, "Shadows", true),
+            structures = grouped_layer(8, "Structures", true),
+            objects = grouped_layer(9, "Objects", true),
+            overhead = grouped_layer(10, "Overhead", true),
+        )
+    }
+
+    #[test]
+    fn parses_grouped_layout_roles_paths_and_inherited_visibility() {
+        let document =
+            parse_tmx_map_document(&invented_document(&grouped_children()), &invented_path())
+                .unwrap();
+        assert!(document.is_grouped());
+        let roles: Vec<_> = document
+            .tile_layers()
+            .iter()
+            .map(|layer| layer.role().unwrap())
+            .collect();
+        assert_eq!(roles, TmxLayerRole::ALL);
+        let overhead = document
+            .tile_layer_with_role(TmxLayerRole::Overhead)
+            .unwrap();
+        assert_eq!(overhead.group_path(), ["Foreground"]);
+        assert!(!overhead.visible(), "a hidden group hides its layers");
+        assert!(
+            document
+                .tile_layer_with_role(TmxLayerRole::Objects)
+                .unwrap()
+                .visible()
+        );
+        let spawn = document
+            .tile_layer_with_role(TmxLayerRole::SpawnTile)
+            .unwrap();
+        assert_eq!(spawn.group_path(), ["Game Logic", "Spawn Points"]);
+        let groups: Vec<_> = document
+            .object_groups()
+            .iter()
+            .map(|group| {
+                (
+                    group.name(),
+                    group.group_path().join("/"),
+                    group.tile_layer_index(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            groups,
+            [
+                ("portals", "Game Logic/Triggers".to_owned(), 1),
+                ("boss_enemy", "Game Logic/Spawn Points".to_owned(), 2),
+                ("item_boxes", "Environment".to_owned(), 9),
+            ]
+        );
+    }
+
+    #[test]
+    fn legacy_flat_names_keep_their_roles() {
+        let children = [
+            "collision",
+            "spawn_tile",
+            "ground",
+            "terrain",
+            "architecture",
+            "decoration",
+            "foreground",
+        ]
+        .iter()
+        .enumerate()
+        .map(|(index, name)| grouped_layer(index as u32 + 1, name, true))
+        .collect::<String>();
+        let document =
+            parse_tmx_map_document(&invented_document(&children), &invented_path()).unwrap();
+        assert!(!document.is_grouped());
+        let roles: Vec<_> = document
+            .tile_layers()
+            .iter()
+            .map(|layer| layer.role().unwrap())
+            .collect();
+        assert_eq!(
+            roles,
+            [
+                TmxLayerRole::Collision,
+                TmxLayerRole::SpawnTile,
+                TmxLayerRole::Base,
+                TmxLayerRole::Features,
+                TmxLayerRole::Structures,
+                TmxLayerRole::Objects,
+                TmxLayerRole::Overhead,
+            ]
+        );
+        // Grouped leaf names mean nothing at the map root.
+        let document = parse_tmx_map_document(
+            &invented_document(&grouped_layer(1, "Base", true)),
+            &invented_path(),
+        )
+        .unwrap();
+        assert_eq!(document.tile_layers()[0].role(), None);
+    }
+
+    #[test]
+    fn rejects_invalid_grouped_layouts() {
+        let base = grouped_layer(1, "Base", true);
+        let overhead = grouped_layer(2, "Overhead", true);
+        for (children, expected) in [
+            (
+                format!(
+                    r#"{}<group id="9" name="Ground">{base}</group>"#,
+                    grouped_layer(3, "ground", true)
+                ),
+                "grouped map has tile layer `ground` at `map root`; expected a layout layer",
+            ),
+            (
+                format!(r#"<group id="9" name="Environment">{base}</group>"#),
+                "grouped map has tile layer `Base` at `Environment`; expected a layout layer",
+            ),
+            (
+                format!(
+                    r#"<group id="8" name="Foreground">{overhead}</group><group id="9" name="Ground">{base}</group>"#
+                ),
+                "grouped map has tile layer `Base` after `Overhead`; expected layout order",
+            ),
+            (
+                format!(
+                    r#"<group id="9" name="Ground">{base}</group><objectgroup id="5" name="portals"/>"#
+                ),
+                "grouped map has object layer `portals` at `map root`; expected `Game Logic/Triggers`",
+            ),
+            (
+                r#"<group id="9" name="Scenery"/>"#.to_owned(),
+                "unsupported layer group `Scenery`",
+            ),
+            (
+                r#"<group id="9" name="Ground"><group id="10" name="Triggers"/></group>"#
+                    .to_owned(),
+                "unsupported layer group `Ground/Triggers`",
+            ),
+            (
+                r#"<group id="9" name="Ground" offsetx="4"/>"#.to_owned(),
+                "unsupported layer `group` attribute `offsetx`",
+            ),
+            (
+                r#"<group id="9" name="Ground" opacity="0.5"/>"#.to_owned(),
+                "unsupported layer `group` attribute `opacity`",
+            ),
+        ] {
+            let error = parse_tmx_map_document(&invented_document(&children), &invented_path())
+                .unwrap_err();
             assert_eq!(error.detail, expected, "{children}");
         }
     }
@@ -2066,7 +2247,7 @@ mod tests {
     fn rejects_nested_nonempty_duplicate_and_nonincreasing_tilesets() {
         for (children, expected) in [
             (
-                r#"<group><tileset firstgid="1" source="../../tilesets/a.tsx"/></group>"#,
+                r#"<group id="1" name="Ground"><tileset firstgid="1" source="../../tilesets/a.tsx"/></group>"#,
                 "must be a direct child",
             ),
             (
@@ -2286,8 +2467,14 @@ mod tests {
                 "item_boxes",
                 "foreground",
             ];
+            // Grouped maps get their exact layout and order from the parser itself.
             let mut previous_rank = None;
-            for index in 0..=document.tile_layers().len() {
+            let legacy_indices = if document.is_grouped() {
+                0..0
+            } else {
+                0..document.tile_layers().len() + 1
+            };
+            for index in legacy_indices {
                 let names = document
                     .object_groups()
                     .iter()
@@ -2306,24 +2493,24 @@ mod tests {
             // Maps such as Marshal Camp put their structure tiles on terrain.
             assert!(
                 document
-                    .tile_layers()
-                    .iter()
-                    .any(|layer| matches!(layer.name(), "architecture" | "terrain")),
+                    .tile_layer_with_role(TmxLayerRole::Structures)
+                    .or_else(|| document.tile_layer_with_role(TmxLayerRole::Features))
+                    .is_some(),
                 "{logical}: missing an architecture or terrain layer"
             );
-            for role in ["ground", "decoration", "foreground", "collision"] {
+            for role in [
+                TmxLayerRole::Base,
+                TmxLayerRole::Objects,
+                TmxLayerRole::Overhead,
+                TmxLayerRole::Collision,
+            ] {
                 assert!(
-                    document
-                        .tile_layers()
-                        .iter()
-                        .any(|layer| layer.name() == role),
-                    "{logical}: missing {role}"
+                    document.tile_layer_with_role(role).is_some(),
+                    "{logical}: missing {role:?}"
                 );
             }
             let collision = document
-                .tile_layers()
-                .iter()
-                .find(|layer| layer.name() == "collision")
+                .tile_layer_with_role(TmxLayerRole::Collision)
                 .unwrap();
             for chest in crate::scenario_item_box::item_box_placements(&document).unwrap() {
                 assert!(
@@ -2335,29 +2522,17 @@ mod tests {
                     chest.instance_id
                 );
             }
-            let mut names = HashSet::new();
+            let mut roles = HashSet::new();
             for layer in document.tile_layers() {
+                let role = layer
+                    .role()
+                    .unwrap_or_else(|| panic!("{logical}: unapproved layer {}", layer.name()));
                 assert!(
-                    matches!(
-                        layer.name(),
-                        "ground"
-                            | "terrain"
-                            | "architecture"
-                            | "decoration"
-                            | "foreground"
-                            | "collision"
-                            | "spawn_tile"
-                            | "item_boxes"
-                    ),
-                    "{logical}: unapproved layer {}",
-                    layer.name()
-                );
-                assert!(
-                    names.insert(layer.name()),
+                    roles.insert(role),
                     "{logical}: duplicate layer {}",
                     layer.name()
                 );
-                if matches!(layer.name(), "collision" | "spawn_tile" | "item_boxes") {
+                if role.is_game_logic() {
                     assert!(
                         !layer.visible(),
                         "{logical}: {} is semantic data",
@@ -2385,7 +2560,10 @@ mod tests {
         assert_eq!(layer_count, 507);
         // Includes the expanded Zone 02, 88x77 Sunken Cave and both 80x80 Zones 08/09.
         assert_eq!(gid_count, 741750);
-        assert_eq!(flip_combination_counts, [734043, 5100, 1008, 1001, 331, 245, 14, 8]);
+        assert_eq!(
+            flip_combination_counts,
+            [734043, 5100, 1008, 1001, 331, 245, 14, 8]
+        );
     }
 
     #[test]

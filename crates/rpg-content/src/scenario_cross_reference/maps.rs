@@ -417,9 +417,7 @@ impl<'a> Validator<'a> {
             return;
         }
         if document
-            .tile_layers()
-            .iter()
-            .find(|layer| layer.name() == "collision")
+            .tile_layer_with_role(crate::tmx_header::TmxLayerRole::Collision)
             .and_then(|layer| layer.gid_at(position.x as u32, position.y as u32))
             .is_some_and(|gid| !gid.is_empty())
         {

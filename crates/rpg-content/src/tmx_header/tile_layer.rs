@@ -112,6 +112,7 @@ pub(super) fn parse_tile_layer(
                     visible,
                     sort_base_y_overrides,
                     gids,
+                    group_path: Vec::new(),
                 });
             }
             Event::End(_) => depth -= 1,

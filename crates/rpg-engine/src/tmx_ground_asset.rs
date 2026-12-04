@@ -29,8 +29,8 @@ use crate::{
     scenario_root::ScenarioRoot,
     tile_coordinates::tmx_tile_center,
     tmx_header::{
-        TmxGidResolutionError, TmxMapDocument, TmxMapDocumentError, TmxTilesetRanges,
-        parse_tmx_map_document,
+        TmxGidResolutionError, TmxLayerRole, TmxMapDocument, TmxMapDocumentError, TmxTileLayer,
+        TmxTilesetRanges, parse_tmx_map_document,
     },
     tsx_atlas_asset::{TsxAtlasAsset, TsxAtlasTileError},
     world_publication::WorldLayerState,
@@ -38,10 +38,8 @@ use crate::{
 
 #[cfg(test)]
 pub(crate) const ARDEL_TMX_PATH: &str = "media/maps/town_01_ardel.tmx";
-const GROUND_LAYER_NAME: &str = "ground";
 #[cfg(test)]
 const COLLISION_LAYER_NAME: &str = "collision";
-const FOREGROUND_LAYER_NAME: &str = "foreground";
 const GROUND_Z: f32 = 0.0;
 const STATIC_Z_SPAN: f32 = 1.0;
 const Y_SORT_Z_BASE: f32 = 10.0;
@@ -308,7 +306,7 @@ impl TmxGroundAsset {
                     let rotation = apply_tiled_transform(&mut sprite, resolved.gid());
                     let center =
                         tmx_tile_center(column, row, header.tile_width(), header.tile_height());
-                    let z = if is_foreground_layer(layer.name())
+                    let z = if is_foreground_layer(layer)
                         && let Some(base_y) = layer
                             .sort_base_y_at(column, row)
                             .or_else(|| atlas.metadata().sort_base_y(resolved.local_id()))
@@ -322,7 +320,7 @@ impl TmxGroundAsset {
                     } else {
                         tile_layer_z(
                             layer_index,
-                            layer.name(),
+                            is_foreground_layer(layer),
                             header.height() as f32 * header.tile_height() as f32,
                         )
                     };
@@ -418,17 +416,18 @@ fn static_tile_z(layer_index: usize) -> f32 {
 
 /// Foreground contains overhead art, while bases stay in ordinary layers below actors.
 /// Its depth follows the map height so actors at the bottom of tall maps stay behind it too.
-fn tile_layer_z(layer_index: usize, layer_name: &str, map_pixel_height: f32) -> f32 {
+fn tile_layer_z(layer_index: usize, foreground: bool, map_pixel_height: f32) -> f32 {
     let authored_z = static_tile_z(layer_index);
-    if is_foreground_layer(layer_name) {
+    if foreground {
         world_entity_y_z(-map_pixel_height, 64.0) + STATIC_Z_SPAN + authored_z
     } else {
         authored_z
     }
 }
 
-fn is_foreground_layer(name: &str) -> bool {
-    name == FOREGROUND_LAYER_NAME
+/// The legacy `foreground` layer or the grouped `Foreground/Overhead` layer.
+fn is_foreground_layer(layer: &TmxTileLayer) -> bool {
+    layer.role() == Some(TmxLayerRole::Overhead)
 }
 
 fn apply_tiled_transform(sprite: &mut Sprite, gid: crate::tmx_header::TmxTileGid) -> Quat {
@@ -662,7 +661,7 @@ pub(crate) fn unique_ground_layer_index(
         .tile_layers()
         .iter()
         .enumerate()
-        .filter(|(_, layer)| layer.name() == GROUND_LAYER_NAME);
+        .filter(|(_, layer)| layer.role() == Some(TmxLayerRole::Base));
     let (index, _) = matches
         .next()
         .ok_or(TmxGroundAssetLoaderError::MissingGroundLayer)?;
@@ -1045,7 +1044,7 @@ mod tests {
             assert_eq!((header.width(), header.height()), (55, 20));
             assert_eq!((header.tile_width(), header.tile_height()), (32, 32));
             assert_eq!(map.ground_layer().id(), 1);
-            assert_eq!(map.ground_layer().name(), GROUND_LAYER_NAME);
+            assert_eq!(map.ground_layer().name(), "ground");
             assert_eq!(map.ground_layer().gids().len(), 1100);
             assert!(map.ground_layer().gids().iter().all(|gid| {
                 [terrain_first_gid + 1866, terrain_first_gid + 1867].contains(&gid.global_id())
@@ -1217,7 +1216,11 @@ mod tests {
                 ) {
                     ("foreground", Some(0..=3)) => world_entity_y_z(expected.y, 48.0),
                     ("foreground", Some(16..=19)) => world_entity_y_z(expected.y, 16.0),
-                    _ => tile_layer_z(tile.layer_index(), names[tile.layer_index()], 640.0),
+                    _ => tile_layer_z(
+                        tile.layer_index(),
+                        names[tile.layer_index()] == "foreground",
+                        640.0,
+                    ),
                 }
             );
             assert_eq!(
@@ -1284,11 +1287,11 @@ mod tests {
             let actor_at_top = world_entity_y_z(0.0, 32.0);
             let actor_at_bottom = world_entity_y_z(-height, 32.0);
             for index in [0, 1, 20, 99] {
-                let foreground = tile_layer_z(index, "foreground", height);
+                let foreground = tile_layer_z(index, true, height);
                 assert!(foreground > actor_at_top);
                 assert!(foreground > actor_at_bottom);
-                assert!(tile_layer_z(index, "decoration", height) < actor_at_top);
-                assert!(tile_layer_z(index, "architecture", height) < actor_at_top);
+                assert!(tile_layer_z(index, false, height) < actor_at_top);
+                assert!(tile_layer_z(index, false, height) < actor_at_top);
             }
         }
     }
@@ -1531,7 +1534,7 @@ mod tests {
                                 bundle.tile.column() == column + dx
                                     && bundle.tile.row() == row + dy
                                     && is_foreground_layer(
-                                        document.tile_layers()[bundle.tile.layer_index()].name(),
+                                        &document.tile_layers()[bundle.tile.layer_index()],
                                     )
                             })
                             .expect("all connecting crown tiles render in foreground");

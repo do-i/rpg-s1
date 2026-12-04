@@ -519,9 +519,7 @@ pub(super) fn drive_active_encounter_assets(
 pub(super) fn spawn_tiles(map: &TmxGroundAsset) -> Vec<Position> {
     let Some(layer) = map
         .document()
-        .tile_layers()
-        .iter()
-        .find(|layer| layer.name() == "spawn_tile")
+        .tile_layer_with_role(crate::tmx_header::TmxLayerRole::SpawnTile)
     else {
         return Vec::new();
     };

@@ -1,5 +1,6 @@
 //! Document scan: walks the `<map>` children and dispatches to the tile layer and object group parsers.
 
+use super::layer_role::{is_known_group_path, validate_grouped_layout};
 use super::*;
 
 pub(super) fn scan_tmx_map_document(
@@ -45,6 +46,7 @@ pub(super) fn scan_tmx_map_document(
             external_tilesets: Vec::new(),
             tile_layers: Vec::new(),
             object_groups: Vec::new(),
+            grouped: false,
         },
         first_inline_error: None,
         inline_tilesets: 0,
@@ -59,6 +61,7 @@ pub(super) fn scan_tmx_map_document(
     let mut object_group_ids = HashSet::new();
     let mut object_group_names = HashSet::new();
     let mut object_ids = HashSet::new();
+    let mut groups: Vec<LayerGroupFrame> = Vec::new();
     loop {
         let offset = reader.buffer_position();
         match reader
@@ -66,9 +69,19 @@ pub(super) fn scan_tmx_map_document(
             .map_err(|error| TmxMapDocumentError::new(offset, format!("malformed XML: {error}")))?
         {
             Event::Start(element) => {
+                if element.name().as_ref() == b"group" {
+                    require_layer_container(depth, &groups, offset, "layer `group`")?;
+                    let frame = parse_layer_group(&reader, &element, offset, &groups)?;
+                    groups.push(frame);
+                    scan.document.grouped = true;
+                    depth += 1;
+                    continue;
+                }
                 if element.name().as_ref() == b"objectgroup" {
-                    require_root_object_group(depth, offset)?;
-                    let group = parse_object_group(&mut reader, &element, offset, &mut object_ids)?;
+                    require_layer_container(depth, &groups, offset, "`objectgroup`")?;
+                    let mut group =
+                        parse_object_group(&mut reader, &element, offset, &mut object_ids)?;
+                    group.group_path = group_path(&groups);
                     push_object_group(
                         &mut scan.document,
                         group,
@@ -85,8 +98,10 @@ pub(super) fn scan_tmx_map_document(
                     ));
                 }
                 if element.name().as_ref() == b"layer" {
-                    require_root_layer(depth, offset)?;
-                    let layer = parse_tile_layer(&mut reader, &element, offset, header)?;
+                    require_layer_container(depth, &groups, offset, "tile `layer`")?;
+                    let mut layer = parse_tile_layer(&mut reader, &element, offset, header)?;
+                    layer.visible &= groups.iter().all(|group| group.visible);
+                    layer.group_path = group_path(&groups);
                     scan.document.tile_layers.push(layer);
                     continue;
                 }
@@ -115,9 +130,16 @@ pub(super) fn scan_tmx_map_document(
                 depth += 1;
             }
             Event::Empty(element) => {
+                if element.name().as_ref() == b"group" {
+                    require_layer_container(depth, &groups, offset, "layer `group`")?;
+                    parse_layer_group(&reader, &element, offset, &groups)?;
+                    scan.document.grouped = true;
+                    continue;
+                }
                 if element.name().as_ref() == b"objectgroup" {
-                    require_root_object_group(depth, offset)?;
-                    let group = parse_empty_object_group(&reader, &element, offset)?;
+                    require_layer_container(depth, &groups, offset, "`objectgroup`")?;
+                    let mut group = parse_empty_object_group(&reader, &element, offset)?;
+                    group.group_path = group_path(&groups);
                     push_object_group(
                         &mut scan.document,
                         group,
@@ -134,7 +156,7 @@ pub(super) fn scan_tmx_map_document(
                     ));
                 }
                 if element.name().as_ref() == b"layer" {
-                    require_root_layer(depth, offset)?;
+                    require_layer_container(depth, &groups, offset, "tile `layer`")?;
                     return Err(TmxMapDocumentError::new(
                         offset,
                         "tile `layer` must contain one CSV `data` element",
@@ -163,9 +185,15 @@ pub(super) fn scan_tmx_map_document(
             }
             Event::End(_) if depth == 1 => {
                 require_document_end(&mut reader)?;
+                validate_grouped_layout(&scan.document, offset)?;
                 return Ok(scan);
             }
-            Event::End(_) => depth -= 1,
+            Event::End(_) => {
+                if !groups.is_empty() && depth == container_depth(&groups) {
+                    groups.pop();
+                }
+                depth -= 1;
+            }
             Event::Eof => {
                 return Err(TmxMapDocumentError::new(
                     offset,
@@ -198,26 +226,65 @@ fn require_root_tileset(depth: u32, offset: u64) -> Result<(), TmxMapDocumentErr
     }
 }
 
-fn require_root_layer(depth: u32, offset: u64) -> Result<(), TmxMapDocumentError> {
-    if depth == 1 {
+/// One open `<group>` element while scanning its children.
+struct LayerGroupFrame {
+    name: String,
+    visible: bool,
+}
+
+/// Depth at which direct children of the innermost open group (or of `map`) are read.
+fn container_depth(groups: &[LayerGroupFrame]) -> u32 {
+    1 + u32::try_from(groups.len()).expect("group nesting is bounded by the layout")
+}
+
+fn group_path(groups: &[LayerGroupFrame]) -> Vec<String> {
+    groups.iter().map(|group| group.name.clone()).collect()
+}
+
+fn require_layer_container(
+    depth: u32,
+    groups: &[LayerGroupFrame],
+    offset: u64,
+    element: &str,
+) -> Result<(), TmxMapDocumentError> {
+    if depth == container_depth(groups) {
         Ok(())
     } else {
         Err(TmxMapDocumentError::new(
             offset,
-            "tile `layer` must be a direct child of `map`",
+            format!("{element} must be a direct child of `map` or of a layer `group`"),
         ))
     }
 }
 
-fn require_root_object_group(depth: u32, offset: u64) -> Result<(), TmxMapDocumentError> {
-    if depth == 1 {
-        Ok(())
-    } else {
-        Err(TmxMapDocumentError::new(
+fn parse_layer_group(
+    reader: &Reader<&[u8]>,
+    element: &quick_xml::events::BytesStart<'_>,
+    offset: u64,
+    groups: &[LayerGroupFrame],
+) -> Result<LayerGroupFrame, TmxMapDocumentError> {
+    let attributes = collect_document_attributes(reader, element, offset)?;
+    if let Some(name) = attributes
+        .keys()
+        .find(|name| !matches!(name.as_str(), "id" | "name" | "visible" | "locked"))
+    {
+        return Err(TmxMapDocumentError::new(
             offset,
-            "`objectgroup` must be a direct child of `map`",
-        ))
+            format!("unsupported layer `group` attribute `{name}`"),
+        ));
     }
+    positive_document_u32(&attributes, "id", offset)?;
+    let name = required_document_attribute(&attributes, "name", offset)?.to_owned();
+    let visible = document_visibility(&attributes, offset)?;
+    let mut path = group_path(groups);
+    path.push(name.clone());
+    if !is_known_group_path(&path) {
+        return Err(TmxMapDocumentError::new(
+            offset,
+            format!("unsupported layer group `{}`", path.join("/")),
+        ));
+    }
+    Ok(LayerGroupFrame { name, visible })
 }
 
 fn push_object_group(

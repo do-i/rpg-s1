@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use crate::tmx_header::TmxMapDocument;
+use crate::tmx_header::{TmxLayerRole, TmxMapDocument};
 
 /// Row-major blocked/open occupancy for one finite tile map.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -15,14 +15,14 @@ pub(crate) struct CollisionOccupancy {
 }
 
 impl CollisionOccupancy {
-    /// Builds occupancy from the document's one exact `collision` layer.
+    /// Builds occupancy from the document's one collision-role layer
+    /// (legacy `collision` or grouped `Game Logic/Collision`).
     pub(crate) fn from_tmx_document(
         document: &TmxMapDocument,
     ) -> Result<Self, CollisionOccupancyError> {
         let mut collision_layers = document
-            .tile_layers()
-            .iter()
-            .filter(|layer| layer.name() == "collision");
+            .tile_layers_with_role(TmxLayerRole::Collision)
+            .map(|(_, layer)| layer);
         let layer = collision_layers
             .next()
             .ok_or(CollisionOccupancyError::MissingCollisionLayer)?;

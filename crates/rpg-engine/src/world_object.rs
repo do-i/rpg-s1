@@ -462,14 +462,10 @@ fn drive_world_object_load(
                 placement.x as f32 + TILE_SIZE as f32 / 2.0,
                 -(placement.y as f32 + TILE_SIZE as f32 / 2.0),
             );
-            let above_foreground =
-                map.document()
-                    .tile_layers()
-                    .iter()
-                    .enumerate()
-                    .any(|(index, layer)| {
-                        layer.name() == "foreground" && index < placement.tile_layer_index
-                    });
+            let above_foreground = map
+                .document()
+                .tile_layers_with_role(crate::tmx_header::TmxLayerRole::Overhead)
+                .any(|(index, _)| index < placement.tile_layer_index);
             let z = if above_foreground {
                 world_entity_y_z(
                     -(map.document().header().height() as f32 * TILE_SIZE as f32),

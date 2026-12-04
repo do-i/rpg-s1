@@ -91,7 +91,7 @@ def delete_portal(tmx_path: Path, portal_obj_id: int, *, revisions: dict[Path, s
     """
     tree, revisions = _read_tmx(tmx_path, revisions)
     root = tree.getroot()
-    for group in root.findall("objectgroup"):
+    for group in root.iter("objectgroup"):
         if group.get("name") != "portals":
             continue
         for obj in group.findall("object"):
@@ -225,7 +225,7 @@ def _sync_directory(directory: Path) -> None:
 
 
 def _find_portal_object(root: ET.Element, obj_id: int) -> ET.Element | None:
-    for group in root.findall("objectgroup"):
+    for group in root.iter("objectgroup"):
         if group.get("name") != "portals":
             continue
         for obj in group.findall("object"):
@@ -235,15 +235,17 @@ def _find_portal_object(root: ET.Element, obj_id: int) -> ET.Element | None:
 
 
 def _find_or_create_portals_group(root: ET.Element) -> ET.Element:
-    for group in root.findall("objectgroup"):
+    for group in root.iter("objectgroup"):
         if group.get("name") == "portals":
             return group
-    return ET.SubElement(root, "objectgroup", attrib={"name": "portals"})
+    # A grouped map keeps portals under Game Logic/Triggers.
+    parent = next((group for group in root.iter("group") if group.get("name") == "Triggers"), root)
+    return ET.SubElement(parent, "objectgroup", attrib={"name": "portals"})
 
 
 def _next_object_id(root: ET.Element) -> int:
     existing_max = 0
-    for group in root.findall("objectgroup"):
+    for group in root.iter("objectgroup"):
         for obj in group.findall("object"):
             try:
                 existing_max = max(existing_max, int(obj.get("id", "0")))

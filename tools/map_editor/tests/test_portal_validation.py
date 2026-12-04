@@ -200,7 +200,7 @@ class PortalValidationTests(unittest.TestCase):
         count = 0
         for path in maps.glob("*.tmx"):
             root = ET.parse(path).getroot()
-            for obj in root.findall("objectgroup[@name='portals']/object"):
+            for obj in root.findall(".//objectgroup[@name='portals']/object"):
                 props = {prop.get("name"): prop.get("value", prop.text)
                          for prop in obj.findall("properties/property")}
                 if not props:
