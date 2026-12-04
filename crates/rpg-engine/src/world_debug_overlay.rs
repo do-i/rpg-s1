@@ -1,7 +1,9 @@
 //! Optional debug rendering of portal and collision geometry.
 //!
 //! Portals draw as cyan outlines (a zero-size point portal draws as a 4x4 box), the player's
-//! collision rect as a red outline, and NPC collision rects in magenta.
+//! collision rect as a red outline, and NPC collision rects in magenta. Field enemies, which are
+//! otherwise invisible, draw their contact rect in orange (red while chasing, yellow for a boss)
+//! inside a dim square of the player positions that start a chase.
 //!
 //! Off by default. Set `RPG_S1_DEBUG_COLLISION` (any value) before launching. The flag is read once
 //! at startup into [`DebugCollisionOverlay`], so it cannot change gameplay mid-session. The name
@@ -21,6 +23,7 @@ use crate::{
     tmx_ground_asset::StaticMapRenderState,
     tmx_ground_asset::TmxGroundAsset,
     world_actor::WorldNpc,
+    world_encounter::{EnemyDebugMarker, WorldEnemy},
     world_player::{WorldPlayer, WorldPlayerMotion},
     world_transition::runtime_portals,
 };
@@ -28,6 +31,10 @@ use crate::{
 const PORTAL_COLOR: Color = Color::srgb(0.0, 200.0 / 255.0, 1.0);
 const PLAYER_COLOR: Color = Color::srgb(1.0, 0.0, 0.0);
 const NPC_COLOR: Color = Color::srgb(1.0, 0.0, 1.0);
+const ENEMY_COLOR: Color = Color::srgb(1.0, 0.55, 0.0);
+const CHASING_ENEMY_COLOR: Color = Color::srgb(1.0, 0.1, 0.1);
+const BOSS_COLOR: Color = Color::srgb(1.0, 0.9, 0.0);
+const CHASE_RANGE_COLOR: Color = Color::srgba(1.0, 0.55, 0.0, 0.35);
 /// `w = portal.width if portal.width > 0 else 4` in `_render_portal_debug`.
 const POINT_PORTAL_SIZE: f64 = 4.0;
 
@@ -70,6 +77,7 @@ fn draw_debug_overlay(
     render: Res<StaticMapRenderState>,
     players: Query<&WorldPlayerMotion, With<WorldPlayer>>,
     npcs: Query<&WorldNpc>,
+    enemies: Query<&WorldEnemy>,
     mut gizmos: Gizmos,
 ) {
     if let Some(map) = render.map(&maps)
@@ -105,6 +113,58 @@ fn draw_debug_overlay(
             NPC_COLOR,
         );
     }
+
+    for marker in enemies.iter().filter_map(WorldEnemy::debug_marker) {
+        let (contact, chase) = enemy_marker_rects(marker);
+        draw_pixel_rect(
+            &mut gizmos,
+            contact.0,
+            contact.1,
+            contact.2,
+            contact.3,
+            enemy_color(marker),
+        );
+        if let Some((x, y, width, height)) = chase {
+            draw_pixel_rect(&mut gizmos, x, y, width, height, CHASE_RANGE_COLOR);
+        }
+    }
+}
+
+type PixelRect = (f64, f64, f64, f64);
+
+fn enemy_color(marker: EnemyDebugMarker) -> Color {
+    if marker.boss {
+        BOSS_COLOR
+    } else if marker.chasing {
+        CHASING_ENEMY_COLOR
+    } else {
+        ENEMY_COLOR
+    }
+}
+
+/// The contact rect, and the square the player's collision-rect center must enter to start a
+/// chase. The simulation compares sprite top-left corners by Chebyshev tile distance; player and
+/// enemy share one collision offset, so that is the same square around the contact-rect center.
+fn enemy_marker_rects(marker: EnemyDebugMarker) -> (PixelRect, Option<PixelRect>) {
+    let contact = marker.contact;
+    let chase = (marker.chase_range_tiles > 0).then(|| {
+        let reach = marker.chase_range_tiles as f32 * crate::tile_coordinates::TILE_SIZE as f32;
+        let center_x = contact.x + contact.width / 2.0;
+        let center_y = contact.y + contact.height / 2.0;
+        (
+            f64::from(center_x - reach),
+            f64::from(center_y - reach),
+            f64::from(2.0 * reach),
+            f64::from(2.0 * reach),
+        )
+    });
+    let contact = (
+        f64::from(contact.x),
+        f64::from(contact.y),
+        f64::from(contact.width),
+        f64::from(contact.height),
+    );
+    (contact, chase)
 }
 
 /// `_render_portal_debug`'s `w = portal.width if portal.width > 0 else 4` (and the same for
@@ -168,6 +228,39 @@ mod tests {
         assert_eq!(effective_portal_size(0.0, 0.0), (4.0, 4.0));
         assert_eq!(effective_portal_size(53.9015, 0.0), (53.9015, 4.0));
         assert_eq!(effective_portal_size(53.9015, 9.59847), (53.9015, 9.59847));
+    }
+
+    #[test]
+    fn enemy_markers_show_the_contact_rect_and_a_chase_square_around_its_center() {
+        let contact = crate::world_player::CharacterCollisionRect {
+            x: 100.0,
+            y: 200.0,
+            width: 20.0,
+            height: 10.0,
+        };
+        let roaming = EnemyDebugMarker {
+            contact,
+            boss: false,
+            chasing: false,
+            chase_range_tiles: 3,
+        };
+        let (rect, chase) = enemy_marker_rects(roaming);
+        assert_eq!(rect, (100.0, 200.0, 20.0, 10.0));
+        // Center (110, 205), reach 3 tiles = 96 px each way.
+        assert_eq!(chase, Some((14.0, 109.0, 192.0, 192.0)));
+        assert_eq!(enemy_color(roaming), ENEMY_COLOR);
+        let chasing = EnemyDebugMarker {
+            chasing: true,
+            ..roaming
+        };
+        assert_eq!(enemy_color(chasing), CHASING_ENEMY_COLOR);
+        let boss = EnemyDebugMarker {
+            boss: true,
+            chase_range_tiles: 0,
+            ..roaming
+        };
+        assert_eq!(enemy_marker_rects(boss).1, None, "bosses never chase");
+        assert_eq!(enemy_color(boss), BOSS_COLOR);
     }
 
     #[test]

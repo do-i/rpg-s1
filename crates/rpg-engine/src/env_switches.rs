@@ -12,7 +12,8 @@ pub(crate) const CONFIG_DIR: &str = "RPG_S1_CONFIG_DIR";
 pub(crate) const PARTY_PRESET: &str = "RPG_S1_PARTY_PRESET";
 /// Silences audio at launch. Presence check: any value counts.
 pub(crate) const MUTE_AUDIO: &str = "RPG_S1_MUTE_AUDIO";
-/// Draws portal and collision outlines in the World. Presence check: any value counts.
+/// Draws portal, collision and field-enemy contact outlines in the World. Presence check: any
+/// value counts.
 pub(crate) const DEBUG_COLLISION: &str = "RPG_S1_DEBUG_COLLISION";
 /// Enables transactional scenario polling in the idle World. Presence check: any value counts.
 pub(crate) const HOT_RELOAD: &str = "RPG_S1_HOT_RELOAD";

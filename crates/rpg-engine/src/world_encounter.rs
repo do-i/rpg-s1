@@ -16,7 +16,7 @@ pub(crate) use self::{
     contact_cue::contact_beat_inactive,
     handoff::{BattleTransition, ScriptedBattleRequest},
     presentation::BattleBgmFadeOut,
-    state::{WorldEncounterRestore, WorldEncounterState, WorldEnemy},
+    state::{EnemyDebugMarker, WorldEncounterRestore, WorldEncounterState, WorldEnemy},
 };
 use self::{
     contact_cue::{

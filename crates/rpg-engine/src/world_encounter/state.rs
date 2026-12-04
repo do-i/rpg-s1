@@ -245,6 +245,26 @@ impl WorldEnemy {
     pub(super) fn collision_rect(&self) -> CharacterCollisionRect {
         enemy_collision_rect(self.top_left)
     }
+
+    /// What the `RPG_S1_DEBUG_COLLISION` overlay draws: `None` while the enemy is despawned,
+    /// otherwise its contact rect and, for a roaming enemy, its base chase range in tiles.
+    pub(crate) fn debug_marker(&self) -> Option<EnemyDebugMarker> {
+        self.active.then(|| EnemyDebugMarker {
+            contact: self.collision_rect(),
+            boss: self.boss,
+            chasing: self.chasing,
+            chase_range_tiles: if self.boss { 0 } else { self.chase_range },
+        })
+    }
+}
+
+/// Debug-overlay view of one active field enemy.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct EnemyDebugMarker {
+    pub(crate) contact: CharacterCollisionRect,
+    pub(crate) boss: bool,
+    pub(crate) chasing: bool,
+    pub(crate) chase_range_tiles: u32,
 }
 
 pub(super) fn reset_world_encounters(
