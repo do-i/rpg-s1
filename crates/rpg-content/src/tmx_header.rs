@@ -2112,7 +2112,7 @@ mod tests {
                 .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
         }
 
-        assert_eq!(files.len(), 89);
+        assert_eq!(files.len(), 91);
     }
 
     #[test]
@@ -2232,8 +2232,8 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 89);
-        assert_eq!(parsed_documents, 89);
+        assert_eq!(files.len(), 91);
+        assert_eq!(parsed_documents, 91);
         // Zero: every shipped map references its tilesets externally, so the parser's inline
         // branch has no production exercise; keep the count asserted so that reappearing is a decision rather than a surprise.
         assert_eq!(inline_tilesets, 0);
@@ -2241,8 +2241,8 @@ mod tests {
         // single project-authored `interior.tsx`; each map that listed several now lists one.
         // 207 since zone_01 gained a terrain-v7 ground layer on 2026-10-11.
         // Includes the Sunken Cave and Zone 08/09 expansions and the basalt prop sheet.
-        assert_eq!(reference_count, 575);
-        assert_eq!(distinct_sources.len(), 25);
+        assert_eq!(reference_count, 582);
+        assert_eq!(distinct_sources.len(), 29);
     }
 
     #[test]
@@ -2303,13 +2303,15 @@ mod tests {
                     previous_rank = Some(rank);
                 }
             }
-            for role in [
-                "ground",
-                "architecture",
-                "decoration",
-                "foreground",
-                "collision",
-            ] {
+            // Maps such as Marshal Camp put their structure tiles on terrain.
+            assert!(
+                document
+                    .tile_layers()
+                    .iter()
+                    .any(|layer| matches!(layer.name(), "architecture" | "terrain")),
+                "{logical}: missing an architecture or terrain layer"
+            );
+            for role in ["ground", "decoration", "foreground", "collision"] {
                 assert!(
                     document
                         .tile_layers()
@@ -2379,11 +2381,11 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 89);
-        assert_eq!(layer_count, 495);
+        assert_eq!(files.len(), 91);
+        assert_eq!(layer_count, 507);
         // Includes the expanded Zone 02, 88x77 Sunken Cave and both 80x80 Zones 08/09.
-        assert_eq!(gid_count, 638244);
-        assert_eq!(flip_combination_counts, [633892, 4099, 2, 0, 0, 238, 7, 6]);
+        assert_eq!(gid_count, 741750);
+        assert_eq!(flip_combination_counts, [734043, 5100, 1008, 1001, 331, 245, 14, 8]);
     }
 
     #[test]
@@ -2450,16 +2452,16 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 89);
-        assert_eq!(portal_groups, 88);
+        assert_eq!(files.len(), 91);
+        assert_eq!(portal_groups, 90);
         assert_eq!(boss_groups, 11);
         assert_eq!(box_groups, 19);
-        assert_eq!(objects, 255);
+        assert_eq!(objects, 263);
         assert_eq!(zero_sized_objects, 4);
-        assert_eq!(runtime_portals, 174);
-        assert_eq!(properties, 590);
-        assert_eq!(property_strings, 242);
-        assert_eq!(property_integers, 348);
+        assert_eq!(runtime_portals, 182);
+        assert_eq!(properties, 614);
+        assert_eq!(property_strings, 250);
+        assert_eq!(property_integers, 364);
         assert_eq!(property_floats, 0);
         assert_eq!(property_booleans, 0);
     }

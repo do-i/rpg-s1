@@ -1,28 +1,32 @@
-# data/maps/zone_10_hearth_descent_01.yaml
-#
-# Hearth Descent chamber 1 of 6. Encounter-free by design — no `enemy_spawn`
-# block and no `data/encount/` file — so the descent is dialogue, not grinding.
-# See plans/b0-ending-design.md for the ending-path model these chambers feed.
-name: "Hearth Descent — The Burnt Shrine"
+name: The Warden's Vaults
 warp_order: 190
-bgm: zone.hearth
+bgm: zone.dark
+
+# The wider Warden hall uses portal rules to retain the Judicator gate.
+portal_rules:
+  to_watch_vault:
+    requires: [boss_zone10_defeated]
+  to_furnace_east:
+    requires: [boss_zone10_defeated]
+  from_furnace_north:
+    requires: [boss_zone10_defeated]
+  to_hearth_descent_02:
+    requires: [boss_zone10_defeated]
 
 npcs:
-  # The stair is shut while the Red Judicator still stands. The entry corridor is
-  # one tile wide, so this single NPC seals it; once `boss_zone10_defeated` is
-  # set he is simply not present and the way is open.
   - id: hearth_warden
-    name: "The Ashen Warden"
+    name: The Ashen Warden
     type: gate
-    position: [5, 8]
+    position: [46, 57]
     dialogue: hearth_warden
-    sprite: media/sprites/npc/knight_01.tsx
+    sprite: media/sprites/npc/plate_knight_mace_knight.tsx
+    default_facing: down
     present:
       excludes: [boss_zone10_defeated]
 
   - id: memory_elise
     name: "Elise, as she was"
-    position: [9, 5]
+    position: [44, 17]
     dialogue: hearth_memory_elise
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
     default_facing: down

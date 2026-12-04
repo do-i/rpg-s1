@@ -371,3 +371,20 @@ the installed map render are retained in `temp/2026-12-01-005-zone10-promotion/`
 The production map loads these tilesets from
 `media/tilesets/`. The three standalone POC TMXs were removed
 from the game maps directory at the owner's request.
+
+## Hearth Descent Floor 1 promotion
+
+The owner approved Watch Vault on December 3 and Furnace Passage on December 4,
+2026. ALI-2022 through ALI-2029 cover the procedural masonry, caps and props,
+the Tiled atlases, and the two maps. The cap geometry was adapted from the
+project's existing shop tiles. The art follows the repository's home-grown MIT
+policy. The promotion preserves the approved playable layouts and removes the
+Watch Vault reference stamps from the shipped map. Review sources and renders
+are retained in `temp/2026-12-02-001-wardens-vaults/`.
+
+The owner also approved the 88×72 main Warden’s Vaults. ALI-1002 covers the
+installed map. Its approved terrain and collision were retained, with
+reciprocal stairs to both wings, the existing Stronghold, and the existing
+Floor 2 chamber. The shared cap atlas uses 14 pixel-distinct tiles with Tiled
+rotations and reflections. The Ashen Warden and Elise dialogue retain their
+existing identities.

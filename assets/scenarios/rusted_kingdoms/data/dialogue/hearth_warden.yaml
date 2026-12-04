@@ -1,11 +1,7 @@
 # data/dialogue/hearth_warden.yaml
 #
-# The Ashen Warden seals the head of the Hearth stair while the Red Judicator
-# still stands. Portals carry no flag conditions, so the gate is this NPC: the
-# entry corridor of zone_10_hearth_descent_01 is one tile wide, and his
-# collision rect fills it. His map entry is `present.excludes:
-# [boss_zone10_defeated]`, so beating the Judicator removes him and opens the
-# way — there is no second dialogue state to author.
+# The Ashen Warden warns the party while the Red Judicator stands. Floor 1
+# portal rules gate the vault stairs on the same flag that removes the Warden.
 id: hearth_warden
 type: npc
 
