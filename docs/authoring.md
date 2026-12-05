@@ -19,24 +19,66 @@ and battle effects. Paths are relative to `assets/scenarios/rusted_kingdoms/`.
 
 ## Map layers
 
-All playable maps and the editor template use this order, **top to bottom in Tiled**.
-TMX stores it in reverse. Optional layers and object groups may be absent.
+Every playable map and the editor template use this grouped layout, shown **top to
+bottom as in Tiled's Layers panel**. TMX stores it in reverse (first element drawn
+first). Any layer or group may be absent, but whatever is present must sit at this
+path and in this order; the loader rejects anything else.
+
+```text
+Foreground            group
+└── Overhead          tile layer
+Environment           group
+├── item_boxes        object layer
+├── Objects           tile layer
+├── Structures        tile layer
+└── Shadows           tile layer
+Ground                group
+├── Details           tile layer
+├── Features          tile layer
+├── Variation         tile layer
+└── Base              tile layer
+Game Logic            group
+├── Collision         tile layer, hidden
+├── Triggers          group
+│   └── portals       object layer
+└── Spawn Points      group
+    ├── spawn_tile    tile layer, hidden
+    └── boss_enemy    object layer
+```
 
 | Layer | Rendering | Movement |
 | --- | --- | --- |
-| `foreground` | Overhead art; complete trees sort at their authored base | Does not block |
+| `Overhead` | Overhead art; complete trees sort at their authored base | Does not block |
 | `item_boxes` | Chest tile objects below overhead art | Paint collision beneath each chest's center tile |
-| `decoration` | Below characters; candles, signs, low objects, and object bases | Does not block |
-| `architecture` | Below decoration; walls, buildings, and fixed supporting surfaces | Does not block |
-| `terrain` | Above ground; paths and terrain overlays, where needed | Does not block |
-| `ground` | Base floor or landscape | Does not block |
+| `Objects` | Below characters; candles, signs, low objects, and object bases | Does not block |
+| `Structures` | Below Objects; walls, buildings, and fixed supporting surfaces | Does not block |
+| `Shadows` | Cast shadows above the ground, below structures | Does not block |
+| `Details` | Flat ground scatter (flowers, pebbles) that must stay under structures | Does not block |
+| `Features` | Paths and terrain overlays, where needed | Does not block |
+| `Variation` | Base-floor variation | Does not block |
+| `Base` | Base floor or landscape | Does not block |
+| `Collision` | Hidden (`visible="0"`); solid footprints only | Every nonzero tile blocks movement |
+| `portals` | Object layer for transition triggers | Defines map connections |
 | `spawn_tile` | Hidden encounter markers, where needed | Does not block |
-| `collision` | Hidden (`visible="0"`); solid footprints only | Every nonzero tile blocks movement |
-| `boss_enemy` | Optional object group for boss markers | Defines boss encounters |
-| `portals` | Object group for transition triggers | Defines map connections |
+| `boss_enemy` | Optional object layer for boss markers | Defines boss encounters |
 
-Each name appears at most once per map. **New layer names require the owner's
-explicit permission.** Discuss a layout that cannot fit these layers before adding one.
+Group and layer names are exact and case-sensitive, and each appears at most once per
+map. **New layer or group names require the owner's explicit permission.** Discuss a
+layout that cannot fit these layers before adding one.
+
+- `Objects` draws above `Structures` so signs and cookware can sit on walls and
+  counters. `Details` is for new ground scatter that must stay *under* structures, not
+  for decoration.
+- `item_boxes` lives in `Environment` after `Objects`, so chests draw above the floor
+  and below `Foreground`.
+- Groups may set only `id`, `name`, `visible` and `locked`. The loader rejects offsets,
+  opacity, tint and parallax on a group rather than ignoring them.
+- Visibility is inherited: a layer renders only if it and every enclosing group are
+  visible, so saving a map with a group hidden hides it in game too. Keep `Collision`
+  and `spawn_tile` hidden and everything else visible.
+- Code looks layers up by role (`TmxLayerRole` in `rpg-content`), never by a literal
+  name, and searches nested groups for object layers (Python:
+  `root.iter("objectgroup")`, not `root.findall("objectgroup")`).
 
 The runtime finds map transitions by the plural name `portals`. Objects and object
 groups may use Tiled's `visible="0"` to hide their editor markers; this does not
@@ -102,27 +144,27 @@ because global IDs vary by map. Show the layer in Tiled to edit it, and hide the
 layers above it or use layer isolation to see the mask clearly.
 
 Keep `visible="0"` when saving. The game blocks on any nonzero tile ID, regardless of
-color or visibility. The runtime still honors visible collision layers in older
-external maps; move their artwork into visible layers before hiding `collision`.
+color or visibility. A visible `Collision` layer still blocks; move any artwork on it
+into a visible art layer before hiding it.
 
 ## Placing art
 
-- Put terrain artwork in `terrain` and its opaque backing in `ground`. Keep
-  structural tiles in `architecture`, above terrain on every map.
-- Keep wall tiles in `architecture` and candles or signs in `decoration`. Their
+- Put terrain artwork in `Features` and its opaque backing in `Base`. Keep
+  structural tiles in `Structures`, above terrain on every map.
+- Keep wall tiles in `Structures` and candles or signs in `Objects`. Their
   transparent pixels reveal the wall beneath, so an inn sign can share a cell with
   its building wall.
 - Fixed surfaces can support decoration in the same cell: a kitchen counter belongs
-  in `architecture` when separate cookware occupies `decoration` above it.
-  Freestanding low furniture and fallen logs stay in `decoration`.
+  in `Structures` when separate cookware occupies `Objects` above it.
+  Freestanding low furniture and fallen logs stay in `Objects`.
 - Continue interior floor tiles beneath separated furniture to avoid transparent gaps.
 
-**Tall objects:** place the upper tiles in `foreground`, the bottom tiles in
-`decoration`, and the solid footprint in `collision`. For a three-tile-tall column,
+**Tall objects:** place the upper tiles in `Overhead`, the bottom tiles in
+`Objects`, and the solid footprint in `Collision`. For a three-tile-tall column,
 the upper two tiles can cover a character while their floor cells remain walkable.
 The bottom tile is drawn below characters and its cell is blocked, so a character
 standing below that base appears in front of it. Wall-backed furniture keeps the
-wall's collision even where its upper artwork is in `foreground`.
+wall's collision even where its upper artwork is in `Overhead`.
 
 ## Buildings and doorways
 
@@ -142,11 +184,11 @@ positions.
 
 ## Foreground and tree sorting
 
-`foreground` is the exact, case-sensitive name of the overhead layer. The engine draws
-ordinary foreground tiles above players, NPCs, enemies, and world objects, wherever
-the layer sits in the TMX. A hidden foreground layer is not rendered.
+`Foreground/Overhead` is the overhead layer. The engine draws ordinary overhead tiles
+above players, NPCs, enemies, and world objects. A hidden `Overhead` layer, or one in a
+hidden `Foreground` group, is not rendered.
 
-For trees, keep all four tiles in `foreground`, including the lower canopy pixels that
+For trees, keep all four tiles in `Overhead`, including the lower canopy pixels that
 share tiles with the trunk. The TSX integer property `sort_base_y` sets the sorting
 baseline in map pixels below each tile's top edge: `64` for the upper row and `32` for
 the lower row. Both rows then sort at the same root position, so characters behind the
@@ -163,12 +205,12 @@ The layer's string property `sort_base_y_overrides` holds whitespace-separated
   Duplicate or out-of-bounds coordinates and negative or malformed offsets are errors.
 - Crowns sort at their actual root or bottom edge. Do not give upper tiles a one-row
   (`32`) baseline: a walkable upper crown must still cover a player behind it. A base
-  drawn in `decoration` also counts when determining the baseline.
+  drawn in `Objects` also counts when determining the baseline.
 
 ## Treasure boxes
 
-Chests are tile objects in the `item_boxes` object layer, placed before `foreground`
-so canopies and roofs can cover them. Each object has a **Name** unique within its map,
+Chests are tile objects in the `item_boxes` object layer inside `Environment`, below
+`Foreground` so canopies and roofs can cover them. Each object has a **Name** unique within its map,
 which identifies the physical chest in saves, and a string property `item_box_id`,
 which selects a reusable contents definition. Objects on any map may share a definition
 while opening independently.
@@ -193,7 +235,7 @@ To add a chest in Tiled:
 3. Place a 32×32 tile object, unscaled and unrotated, with a unique Name. The next tile
    after the closed image is its opened frame.
 4. Add the string property `item_box_id` with a key from the contents catalog.
-5. Paint a `collision` tile at the tile containing the image's center. Keep an adjacent
+5. Paint a `Collision` tile at the tile containing the image's center. Keep an adjacent
    standing tile open so the player can interact.
 
 Tile objects use Tiled's bottom-left anchor, so a default object's center is at
