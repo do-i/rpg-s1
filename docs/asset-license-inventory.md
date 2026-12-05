@@ -1000,7 +1000,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-0917 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_palace.tmx` | `e28039a0732d8971db1735f7df6c63ca1f31cabc8b7bfe7f75ab29dceef85234` | map XML / town_04_frostholm_palace.tmx |
 | ALI-0328 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_shop.tmx` | `80cf678bdaf604fcfbdba43f2f924f211d2738b28289e8f28d893d41fafb9519` | map XML / town_04_frostholm_shop.tmx |
 | ALI-0918 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_vault.tmx` | `f6308a8b99801d494f30ed1b19a00f7e3e070e920168b3b35934af5598a15dd0` | map XML / town_04_frostholm_vault.tmx |
-| ALI-0919 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil.tmx` | `41a94808b85556a2405167a3dab7c45afbae15ca888c19e9ceeed6344c3d0857` | map XML / town_05_ashenveil.tmx |
+| ALI-0919 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil.tmx` | `d55a2ad120b79750c1a09e17f4d8c7937fa47b356c81e1ba91f521ea5db7fdfd` | map XML / town_05_ashenveil.tmx |
 | ALI-0329 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil_inn.tmx` | `8d260a01b817e676a2bccc5a38c6068710f178f29ab9cf350284db378333307f` | map XML / town_05_ashenveil_inn.tmx |
 | ALI-0920 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil_oracle_sanctum.tmx` | `0c9701ac7d8febb186b113445af2a4144b59ffd5c64e2980cc828a0ddbde3759` | map XML / town_05_ashenveil_oracle_sanctum.tmx |
 | ALI-0330 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil_shop.tmx` | `558864ce62d4daf3af85643817f043479de3d5f370a51a0c2721c82ffc3e0e1d` | map XML / town_05_ashenveil_shop.tmx |
