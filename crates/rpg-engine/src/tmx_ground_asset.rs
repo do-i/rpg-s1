@@ -38,8 +38,6 @@ use crate::{
 
 #[cfg(test)]
 pub(crate) const ARDEL_TMX_PATH: &str = "media/maps/town_01_ardel.tmx";
-#[cfg(test)]
-const COLLISION_LAYER_NAME: &str = "collision";
 const GROUND_Z: f32 = 0.0;
 const STATIC_Z_SPAN: f32 = 1.0;
 const Y_SORT_Z_BASE: f32 = 10.0;
@@ -960,8 +958,8 @@ mod tests {
                 .iter()
                 .all(|name| !matches!(*name, "collision" | "spawn_tile"))
         );
-        assert!(visible_names.contains(&"ground"));
-        assert!(visible_names.contains(&"foreground"));
+        assert!(visible_names.contains(&"Base"));
+        assert!(visible_names.contains(&"Overhead"));
         let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
         assert!(
             map.visible_bundles(atlases)
@@ -1044,7 +1042,7 @@ mod tests {
             assert_eq!((header.width(), header.height()), (55, 20));
             assert_eq!((header.tile_width(), header.tile_height()), (32, 32));
             assert_eq!(map.ground_layer().id(), 1);
-            assert_eq!(map.ground_layer().name(), "ground");
+            assert_eq!(map.ground_layer().name(), "Base");
             assert_eq!(map.ground_layer().gids().len(), 1100);
             assert!(map.ground_layer().gids().iter().all(|gid| {
                 [terrain_first_gid + 1866, terrain_first_gid + 1867].contains(&gid.global_id())
@@ -1125,24 +1123,25 @@ mod tests {
                     .map(|&index| (index, map.document().tile_layers()[index].name()))
                     .collect::<Vec<_>>(),
                 [
-                    (1, "ground"),
-                    (2, "terrain"),
-                    (3, "architecture"),
-                    (4, "decoration"),
-                    (5, "foreground")
+                    (1, "Base"),
+                    (2, "Variation"),
+                    (3, "Features"),
+                    (4, "Details"),
+                    (5, "Shadows"),
+                    (6, "Structures"),
+                    (7, "Objects"),
+                    (8, "Overhead")
                 ]
             );
             let collision = map
                 .document()
-                .tile_layers()
-                .iter()
-                .find(|layer| layer.name() == COLLISION_LAYER_NAME)
+                .tile_layer_with_role(TmxLayerRole::Collision)
                 .unwrap();
             assert_eq!(collision.id(), 4);
             assert!(collision.gids().iter().any(|gid| !gid.is_empty()));
             assert!(!collision.visible());
             assert!(
-                map.document().tile_layers()[5]
+                map.document().tile_layers()[8]
                     .gids()
                     .iter()
                     .any(|gid| gid.flip_horizontally())
@@ -1194,19 +1193,22 @@ mod tests {
                 .iter()
                 .map(|(tile, _, _)| tile.layer_index())
                 .collect::<std::collections::BTreeSet<_>>(),
-            [1, 2, 3, 4, 5].into_iter().collect()
+            [1, 3, 6, 7, 8].into_iter().collect()
         );
         for (tile, sprite, transform) in rendered {
             let expected = tmx_tile_center(tile.column(), tile.row(), 32, 32);
             assert_eq!(transform.translation.x, expected.x);
             assert_eq!(transform.translation.y, expected.y);
             let names = [
-                "collision",
-                "ground",
-                "terrain",
-                "architecture",
-                "decoration",
-                "foreground",
+                "Collision",
+                "Base",
+                "Variation",
+                "Features",
+                "Details",
+                "Shadows",
+                "Structures",
+                "Objects",
+                "Overhead",
             ];
             assert_eq!(
                 transform.translation.z,
@@ -1214,11 +1216,11 @@ mod tests {
                     names[tile.layer_index()],
                     tile.global_id().checked_sub(outdoor_first_gid),
                 ) {
-                    ("foreground", Some(0..=3)) => world_entity_y_z(expected.y, 48.0),
-                    ("foreground", Some(16..=19)) => world_entity_y_z(expected.y, 16.0),
+                    ("Overhead", Some(0..=3)) => world_entity_y_z(expected.y, 48.0),
+                    ("Overhead", Some(16..=19)) => world_entity_y_z(expected.y, 16.0),
                     _ => tile_layer_z(
                         tile.layer_index(),
-                        names[tile.layer_index()] == "foreground",
+                        names[tile.layer_index()] == "Overhead",
                         640.0,
                     ),
                 }
@@ -1324,7 +1326,7 @@ mod tests {
             let foreground = document
                 .tile_layers()
                 .iter()
-                .find(|layer| layer.name() == "foreground")
+                .find(|layer| layer.name() == "Overhead")
                 .unwrap();
             let is_roof = |column: u32, row: u32| {
                 foreground
@@ -1418,7 +1420,7 @@ mod tests {
                     bundle.tile.column() == 2
                         && bundle.tile.row() == row
                         && document.tile_layers()[bundle.tile.layer_index()].name()
-                            == if row == 5 { "decoration" } else { "foreground" }
+                            == if row == 5 { "Objects" } else { "Overhead" }
                 })
                 .unwrap()
         };
@@ -1475,7 +1477,7 @@ mod tests {
                         bundle.tile.column() == column
                             && bundle.tile.row() == row
                             && document.tile_layers()[bundle.tile.layer_index()].name()
-                                == "foreground"
+                                == "Overhead"
                     })
                     .expect("each connected crown row renders in foreground");
                 assert_eq!(
