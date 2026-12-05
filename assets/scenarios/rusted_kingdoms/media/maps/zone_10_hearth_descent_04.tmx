@@ -1,28 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="18" height="11" tilewidth="32" tileheight="32" infinite="0" nextlayerid="7" nextobjectid="3">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="18" height="11" tilewidth="32" tileheight="32" infinite="0" nextlayerid="17" nextobjectid="3">
  <tileset firstgid="1415" source="../tilesets/shop.tsx"/>
  <tileset firstgid="1915" source="../tilesets/collision.tsx"/>
  <tileset firstgid="1916" source="../tilesets/interior.tsx"/>
  <tileset firstgid="2262" source="../tilesets/wall.tsx"/>
  <tileset firstgid="2442" source="../tilesets/floor.tsx"/>
- <objectgroup id="4" name="portals">
-  <object id="1" name="back_zone_10_hearth_descent_03" x="160" y="349" width="31" height="3">
-   <properties>
-    <property name="target_map" value="zone_10_hearth_descent_03"/>
-    <property name="target_position_x" type="int" value="12"/>
-    <property name="target_position_y" type="int" value="9"/>
-   </properties>
-  </object>
-  <object id="2" name="to_zone_10_hearth_descent_05" x="384" y="349" width="31" height="3">
-   <properties>
-    <property name="target_map" value="zone_10_hearth_descent_05"/>
-    <property name="target_position_x" type="int" value="5"/>
-    <property name="target_position_y" type="int" value="9"/>
-   </properties>
-  </object>
- </objectgroup>
- <layer id="1" name="collision" width="18" height="11" visible="0">
-  <data encoding="csv">
+ <group id="7" name="Game Logic">
+  <layer id="1" name="Collision" width="18" height="11" visible="0">
+   <data encoding="csv">
 1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,
 1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,
 1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,1915,
@@ -35,9 +20,31 @@
 1915,1915,1915,1915,1915,0,1915,1915,1915,1915,1915,1915,0,1915,1915,1915,1915,1915,
 1915,1915,1915,1915,1915,0,1915,1915,1915,1915,1915,1915,0,1915,1915,1915,1915,1915
 </data>
- </layer>
- <layer id="3" name="ground" width="18" height="11">
-  <data encoding="csv">
+  </layer>
+  <group id="8" name="Triggers">
+   <objectgroup id="4" name="portals">
+    <object id="1" name="back_zone_10_hearth_descent_03" x="160" y="349" width="31" height="3">
+     <properties>
+      <property name="target_map" value="zone_10_hearth_descent_03"/>
+      <property name="target_position_x" type="int" value="12"/>
+      <property name="target_position_y" type="int" value="9"/>
+     </properties>
+    </object>
+    <object id="2" name="to_zone_10_hearth_descent_05" x="384" y="349" width="31" height="3">
+     <properties>
+      <property name="target_map" value="zone_10_hearth_descent_05"/>
+      <property name="target_position_x" type="int" value="5"/>
+      <property name="target_position_y" type="int" value="9"/>
+     </properties>
+    </object>
+   </objectgroup>
+  </group>
+  <group id="9" name="Spawn Points">
+  </group>
+ </group>
+ <group id="10" name="Ground">
+  <layer id="3" name="Base" width="18" height="11">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -50,9 +57,71 @@
 0,0,0,0,0,2464,0,0,0,0,0,0,2464,0,0,0,0,0,
 0,0,0,0,0,2464,0,0,0,0,0,0,2464,0,0,0,0,0
 </data>
- </layer>
- <layer id="5" name="architecture" width="18" height="11">
-  <data encoding="csv">
+  </layer>
+  <layer id="11" name="Variation" width="18" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="12" name="Features" width="18" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="13" name="Details" width="18" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+ </group>
+ <group id="14" name="Environment">
+  <layer id="15" name="Shadows" width="18" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="5" name="Structures" width="18" height="11">
+   <data encoding="csv">
 2270,2268,2268,2268,2268,2268,2268,2268,2268,2268,2268,2268,2268,2268,2268,2268,2268,2272,
 2284,2263,2263,2263,2263,2263,2263,2263,2263,2263,2263,2263,2263,2263,2263,2263,2263,2284,
 2284,2352,2352,2352,2352,2352,2352,2352,2352,2352,2352,2352,2352,2352,2352,2352,2352,2284,
@@ -65,9 +134,9 @@
 2280,2352,2352,2352,2282,0,2280,2352,2352,2352,2352,2282,0,2280,2352,2352,2352,2282,
 2298,2299,2299,2299,2300,0,2298,2299,2299,2299,2299,2300,0,2298,2299,2299,2299,2300
 </data>
- </layer>
- <layer id="2" name="decoration" width="18" height="11">
-  <data encoding="csv">
+  </layer>
+  <layer id="2" name="Objects" width="18" height="11">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,1930,0,0,1930,0,0,1930,0,0,1930,0,0,1930,0,0,0,
@@ -80,9 +149,11 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
- </layer>
- <layer id="6" name="foreground" width="18" height="11">
-  <data encoding="csv">
+  </layer>
+ </group>
+ <group id="16" name="Foreground">
+  <layer id="6" name="Overhead" width="18" height="11">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -95,5 +166,6 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
- </layer>
+  </layer>
+ </group>
 </map>
