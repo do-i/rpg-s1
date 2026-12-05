@@ -65,7 +65,7 @@ class EditorConflictTests(unittest.TestCase):
     def test_concurrent_creates_keep_unique_ids_and_graph(self):
         a, b = self.run_overlapping(lambda: self.create(32), self.create)
         self.assertEqual([a['portal_obj_id'], b['portal_obj_id']], [2, 3])
-        self.assertEqual([obj.get('id') for obj in ET.parse(self.path).getroot().findall('objectgroup/object')], ['1', '2', '3'])
+        self.assertEqual([obj.get('id') for obj in ET.parse(self.path).getroot().findall('.//objectgroup/object')], ['1', '2', '3'])
         self.assert_consistent()
 
     def test_retarget_then_delete_is_serial_and_does_not_resurrect(self):
@@ -75,7 +75,7 @@ class EditorConflictTests(unittest.TestCase):
         )
         self.assertEqual(edge['target_tile'], [2, 1])
         self.assertTrue(receipt['restore_token'])
-        self.assertEqual(ET.parse(self.path).getroot().findall('objectgroup/object'), [])
+        self.assertEqual(ET.parse(self.path).getroot().findall('.//objectgroup/object'), [])
         self.assert_consistent()
 
     def test_graph_reader_waits_for_publication_and_refresh(self):
@@ -99,7 +99,7 @@ class EditorConflictTests(unittest.TestCase):
             with self.assertRaises(TMXConflictError):
                 self.service.retarget_portal('source', 1, 'target', (2, 1), None, expected_revision=revision)
         self.run_overlapping(lambda: self.service.delete_portal('source', 1, expected_revision=revision), stale)
-        self.assertEqual(ET.parse(self.path).getroot().findall('objectgroup/object'), [])
+        self.assertEqual(ET.parse(self.path).getroot().findall('.//objectgroup/object'), [])
         self.assert_consistent()
 
     def external_edit(self, path):
@@ -238,7 +238,7 @@ class EditorConflictTests(unittest.TestCase):
                 self.service.restore_portal(receipt['restore_token'], expected_revision=receipt['revision'])
         with self.assertRaises(TMXConflictError):
             self.service.restore_portal(receipt['restore_token'])
-        self.assertEqual(len(ET.parse(self.path).getroot().findall('objectgroup/object')), 1)
+        self.assertEqual(len(ET.parse(self.path).getroot().findall('.//objectgroup/object')), 1)
         self.assert_consistent()
 
     def test_restore_receipts_are_bounded_and_expiry_is_a_conflict(self):
@@ -259,12 +259,12 @@ class EditorConflictTests(unittest.TestCase):
         receipt = self.service.delete_portal('source', 1)
         target = self.scenario.maps / 'target.tmx'
         tree = ET.parse(target)
-        tree.getroot().find("layer[@name='collision']/data").text = '\n' + ',\n'.join(','.join(['1']*4) for _ in range(4)) + '\n'
+        tree.getroot().find(".//layer[@name='Collision']/data").text = '\n' + ',\n'.join(','.join(['1']*4) for _ in range(4)) + '\n'
         tree.write(target)
         from tools.map_editor.service.portal_validation import PortalValidationError
         with self.assertRaises(PortalValidationError):
             self.service.restore_portal(receipt['restore_token'], expected_revision=receipt['revision'])
-        self.assertEqual(ET.parse(self.path).getroot().findall('objectgroup/object'), [])
+        self.assertEqual(ET.parse(self.path).getroot().findall('.//objectgroup/object'), [])
         status, _ = api_request(self.app(), 'POST', '/api/portals/restore', {'token': 'invented', 'source_rect_px': [1.2]*4})
         self.assertEqual(status, 409)
 

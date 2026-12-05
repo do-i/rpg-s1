@@ -49,13 +49,13 @@ def map_xml(width=4, height=4, tile_width=32, tile_height=32, rect=(32, 32, 32, 
     for key, value in (("width", width), ("height", height),
                        ("tilewidth", tile_width), ("tileheight", tile_height)):
         root.set(key, str(value))
-    for layer in root.findall("layer"):
+    for layer in root.iter("layer"):
         layer.set("width", str(width))
         layer.set("height", str(height))
         layer.find("data").text = "\n" + ",\n".join(
             ",".join(["0"] * width) for _ in range(height)
         ) + "\n"
-    obj = root.find("objectgroup/object")
+    obj = root.find(".//objectgroup/object")
     for key, value in zip(("x", "y", "width", "height"), rect):
         obj.set(key, str(value))
     return ET.tostring(root, encoding="unicode")

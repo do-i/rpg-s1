@@ -57,8 +57,8 @@ class RenderCacheTests(unittest.TestCase):
     def write_map(self, gid=1, width=4, height=4):
         root = ET.fromstring(map_xml(width=width, height=height))
         root.insert(0, ET.Element('tileset', firstgid='1', source='tiles.tsx'))
-        root.find("layer[@name='ground']/data").text = ','.join([str(gid)] * (width * height))
-        root.find("layer[@name='collision']").set('visible', '0')
+        root.find(".//layer[@name='Base']/data").text = ','.join([str(gid)] * (width * height))
+        root.find(".//layer[@name='Collision']").set('visible', '0')
         self.path.write_bytes(ET.tostring(root))
 
     def both_files(self, cache=None):
@@ -92,12 +92,17 @@ class RenderCacheTests(unittest.TestCase):
                                 x=x, y=y, width='32', height='32')
             props = ET.SubElement(obj, 'properties')
             ET.SubElement(props, 'property', name='item_box_id', value='supplies')
-        foreground = root.find("layer[@name='foreground']")
-        if foreground is None:
-            foreground = ET.SubElement(root, 'layer', id='94', name='foreground', width='4', height='4')
+        foreground_group = root.find("group[@name='Foreground']")
+        if foreground_group is None:
+            foreground_group = ET.SubElement(root, 'group', id='93', name='Foreground')
+            foreground = ET.SubElement(foreground_group, 'layer', id='94', name='Overhead',
+                                       width='4', height='4')
             ET.SubElement(foreground, 'data', encoding='csv')
-            root.set('nextlayerid', '95')
-        root.insert(list(root).index(foreground), layer)
+            root.set('nextlayerid', '96')
+        foreground = foreground_group.find("layer[@name='Overhead']")
+        environment = ET.Element('group', id='95', name='Environment')
+        environment.append(layer)
+        root.insert(list(root).index(foreground_group), environment)
         gids = ['0'] * 16
         gids[5] = '1'
         foreground.find('data').text = ','.join(gids)

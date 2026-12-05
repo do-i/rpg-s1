@@ -109,7 +109,7 @@ class PortalValidationTests(unittest.TestCase):
         edge = scenario.service.retarget_portal("source", 1, "target", (3, 3), None)
         self.assertEqual(edge["source_rect_px"], list(rect))
         self.assertEqual(edge["source_tile"], [-1, 0])
-        obj = ET.parse(scenario.source).getroot().find("objectgroup/object")
+        obj = ET.parse(scenario.source).getroot().find(".//objectgroup/object")
         self.assertEqual(tuple(float(obj.get(key)) for key in ("x", "y", "width", "height")), rect)
 
     def test_plain_retarget_rejects_existing_negative_extent_without_publication(self):
@@ -142,7 +142,7 @@ class PortalValidationTests(unittest.TestCase):
     def test_collision_visibility_and_empty_gid_transform_flags_match_runtime(self):
         target = self.scenario.maps / "target.tmx"
         root = ET.parse(target).getroot()
-        layer = root.find("layer[@name='collision']")
+        layer = root.find(".//layer[@name='Collision']")
         layer.set("visible", "0")
         data = layer.find("data")
         data.text = data.text.replace("0,0,0,0,", "2147483648,0,0,0,", 1)
@@ -164,11 +164,12 @@ class PortalValidationTests(unittest.TestCase):
         for kind in ("missing", "duplicate", "shape", "encoding", "rotation", "blocked",
                      "double-comma", "compression", "bad-number", "nested-data"):
             root = ET.fromstring(original)
-            layer = root.find("layer[@name='collision']")
+            game_logic = root.find("group[@name='Game Logic']")
+            layer = game_logic.find("layer[@name='Collision']")
             if kind == "missing":
-                root.remove(layer)
+                game_logic.remove(layer)
             elif kind == "duplicate":
-                root.append(ET.fromstring(ET.tostring(layer)))
+                game_logic.insert(1, ET.fromstring(ET.tostring(layer)))
             elif kind == "shape":
                 layer.set("width", "5")
             elif kind == "encoding":
@@ -285,7 +286,7 @@ class PortalApiTests(unittest.TestCase):
     def test_blocked_arrival_is_422_for_create_and_plain_retarget(self):
         target = self.scenario.maps / "target.tmx"
         root = ET.parse(target).getroot()
-        data = root.find("layer[@name='collision']/data")
+        data = root.find(".//layer[@name='Collision']/data")
         data.text = data.text.replace("0,0,0,0,", "1,0,0,0,", 1)
         target.write_bytes(ET.tostring(root))
         for method, path, rect in (("POST", "/api/portals", [32, 32, 32, 32]),
