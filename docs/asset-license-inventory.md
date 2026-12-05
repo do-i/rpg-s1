@@ -994,7 +994,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-0913 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch.tmx` | `aa209dd34b3b61b83f47e189d7217ffa800cbaf181cf3d4ea74a902d36388c2c` | map XML / town_03_ruinwatch.tmx |
 | ALI-0326 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch_inn.tmx` | `4705ff5f00af68a91aed947ac18cf1754a1f259944fb559f6cd5a1c1cdd4a931` | map XML / town_03_ruinwatch_inn.tmx |
 | ALI-0914 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch_monastery_vaults.tmx` | `66f5c08d2c41b4ba0765496c167c525f1062d2cd85397a1e15df4c138a743b4b` | map XML / town_03_ruinwatch_monastery_vaults.tmx |
-| ALI-0327 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch_shop.tmx` | `1aff812680d13dc3eb7d65436a66f9cfb4fe5ee76570754fddc344aca7efe569` | map XML / town_03_ruinwatch_shop.tmx |
+| ALI-0327 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch_shop.tmx` | `42cc919af4d5a7ab787a8e7e4a43b808064d602e891551e31eef736995f9bef2` | map XML / town_03_ruinwatch_shop.tmx |
 | ALI-0915 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm.tmx` | `dfc744eec1b3605d2170ebbd395f6968fe303cead3585978f3b4f37592aa6bec` | map XML / town_04_frostholm.tmx |
 | ALI-0916 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_inn.tmx` | `9669e2222f5338d10771abaf753cc6e3e8dbfc0ce9d256c559008f1624515714` | map XML / town_04_frostholm_inn.tmx |
 | ALI-0917 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_palace.tmx` | `fe2f7d330e2b2cbe86bc69f59c033f75bae36e36a3f9a565d496eaa5962e3582` | map XML / town_04_frostholm_palace.tmx |
