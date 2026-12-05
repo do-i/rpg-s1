@@ -259,7 +259,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <objectgroup id="18" name="item_boxes" offsetx="0" offsety="1.06581e-14">
+ <objectgroup id="18" name="item_boxes">
   <object id="10" name="forest_chest_01" gid="2442" x="1504" y="992" width="32" height="32">
    <properties>
     <property name="item_box_id" value="forest_chest_01"/>
