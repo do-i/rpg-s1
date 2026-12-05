@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="16" height="11" tilewidth="32" tileheight="32" infinite="0" nextlayerid="7" nextobjectid="2">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="16" height="11" tilewidth="32" tileheight="32" infinite="0" nextlayerid="17" nextobjectid="2">
  <tileset firstgid="73" source="../tilesets/shop.tsx"/>
  <tileset firstgid="137" source="../tilesets/outdoor.tsx"/>
  <tileset firstgid="811" source="../tilesets/collision.tsx"/>
@@ -7,17 +7,9 @@
  <tileset firstgid="832" source="../tilesets/interior.tsx"/>
  <tileset firstgid="1178" source="../tilesets/wall.tsx"/>
  <tileset firstgid="1358" source="../tilesets/floor.tsx"/>
- <objectgroup id="4" name="portals">
-  <object id="1" name="town_01_ardel" x="224.458" y="350.019" width="31" height="1.64773">
-   <properties>
-    <property name="target_map" value="town_01_ardel"/>
-    <property name="target_position_x" type="int" value="15"/>
-    <property name="target_position_y" type="int" value="4"/>
-   </properties>
-  </object>
- </objectgroup>
- <layer id="1" name="collision" width="16" height="11" visible="0">
-  <data encoding="csv">
+ <group id="7" name="Game Logic">
+  <layer id="1" name="Collision" width="16" height="11" visible="0">
+   <data encoding="csv">
 811,811,811,811,811,811,811,811,811,811,811,811,811,811,811,811,
 811,811,811,811,811,811,811,811,811,811,811,811,811,811,811,811,
 811,811,811,811,811,811,811,811,811,811,811,811,811,811,811,811,
@@ -30,9 +22,24 @@
 811,811,811,811,811,811,811,0,811,811,811,811,811,811,811,811,
 811,811,811,811,811,811,811,0,811,811,811,811,811,811,811,811
 </data>
- </layer>
- <layer id="2" name="ground" width="16" height="11">
-  <data encoding="csv">
+  </layer>
+  <group id="8" name="Triggers">
+   <objectgroup id="4" name="portals">
+    <object id="1" name="town_01_ardel" x="224.458" y="350.019" width="31" height="1.64773">
+     <properties>
+      <property name="target_map" value="town_01_ardel"/>
+      <property name="target_position_x" type="int" value="15"/>
+      <property name="target_position_y" type="int" value="4"/>
+     </properties>
+    </object>
+   </objectgroup>
+  </group>
+  <group id="9" name="Spawn Points">
+  </group>
+ </group>
+ <group id="10" name="Ground">
+  <layer id="2" name="Base" width="16" height="11">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -45,9 +52,71 @@
 0,1358,1358,1358,1358,1358,1358,1359,1358,1358,1358,1358,1358,1358,1358,0,
 0,0,0,0,0,0,0,1359,0,0,0,0,0,0,0,0
 </data>
- </layer>
- <layer id="5" name="architecture" width="16" height="11">
-  <data encoding="csv">
+  </layer>
+  <layer id="11" name="Variation" width="16" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="12" name="Features" width="16" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="13" name="Details" width="16" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+ </group>
+ <group id="14" name="Environment">
+  <layer id="15" name="Shadows" width="16" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="5" name="Structures" width="16" height="11">
+   <data encoding="csv">
 118,110,110,110,110,110,110,110,110,110,110,110,110,110,110,119,
 117,1190,1191,1191,1191,1191,1191,1191,1191,1191,1191,1191,1191,1191,1192,117,
 117,1208,1209,1209,1209,1209,1209,1209,1209,1209,1209,1209,1209,1209,1210,117,
@@ -60,9 +129,9 @@
 1222,1223,1223,1223,1223,1223,1224,0,1222,1223,1223,1223,1223,1223,1223,1224,
 1240,1241,1241,1241,1241,1241,1242,0,1240,1241,1241,1241,1241,1241,1241,1242
 </data>
- </layer>
- <layer id="3" name="decoration" width="16" height="11">
-  <data encoding="csv">
+  </layer>
+  <layer id="3" name="Objects" width="16" height="11">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,822,0,822,845,0,0,0,0,0,0,0,822,0,0,
 0,0,827,0,827,865,0,0,0,0,0,0,0,827,0,0,
@@ -75,9 +144,11 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
- </layer>
- <layer id="6" name="foreground" width="16" height="11">
-  <data encoding="csv">
+  </layer>
+ </group>
+ <group id="16" name="Foreground">
+  <layer id="6" name="Overhead" width="16" height="11">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,839,842,840,841,837,0,0,0,0,0,
@@ -90,5 +161,6 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
- </layer>
+  </layer>
+ </group>
 </map>
