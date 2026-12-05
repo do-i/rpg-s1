@@ -16,7 +16,7 @@ pub(crate) struct CollisionOccupancy {
 
 impl CollisionOccupancy {
     /// Builds occupancy from the document's one collision-role layer
-    /// (legacy `collision` or grouped `Game Logic/Collision`).
+    /// (`Game Logic/Collision`).
     pub(crate) fn from_tmx_document(
         document: &TmxMapDocument,
     ) -> Result<Self, CollisionOccupancyError> {
@@ -182,14 +182,18 @@ mod tests {
     fn builds_row_major_occupancy_from_nonzero_decoded_collision_gids() {
         let xml = invented_document(
             r#"
-                <layer id="1" name="ground" width="2" height="2">
-                    <data encoding="csv">1,1,
-                    1,1</data>
-                </layer>
-                <layer id="2" name="collision" width="2" height="2" visible="0">
+                <group id="900" name="Game Logic">
+                <layer id="2" name="Collision" width="2" height="2" visible="0">
                     <data encoding="csv">1,0,
                     0,2147483649</data>
                 </layer>
+                </group>
+                <group id="903" name="Ground">
+                <layer id="1" name="Base" width="2" height="2">
+                    <data encoding="csv">1,1,
+                    1,1</data>
+                </layer>
+                </group>
             "#,
         );
         let document = parse_tmx_map_document(&xml, &invented_path()).unwrap();
@@ -209,8 +213,8 @@ mod tests {
     #[test]
     fn all_four_outside_boundaries_are_safe() {
         let xml = invented_document(
-            r#"<layer id="1" name="collision" width="2" height="2"><data encoding="csv">0,0,
-            0,0</data></layer>"#,
+            r#"<group id="900" name="Game Logic"><layer id="1" name="Collision" width="2" height="2"><data encoding="csv">0,0,
+            0,0</data></layer></group>"#,
         );
         let document = parse_tmx_map_document(&xml, &invented_path()).unwrap();
         let occupancy = CollisionOccupancy::from_tmx_document(&document).unwrap();
@@ -225,8 +229,8 @@ mod tests {
     fn requires_exactly_one_collision_layer() {
         let missing = parse_tmx_map_document(
             &invented_document(
-                r#"<layer id="1" name="ground" width="2" height="2"><data encoding="csv">0,0,
-                0,0</data></layer>"#,
+                r#"<group id="903" name="Ground"><layer id="1" name="Base" width="2" height="2"><data encoding="csv">0,0,
+                0,0</data></layer></group>"#,
             ),
             &invented_path(),
         )
@@ -236,21 +240,23 @@ mod tests {
             Err(CollisionOccupancyError::MissingCollisionLayer)
         );
 
+        // The layout allows one Collision layer, so the parser rejects a second one before
+        // occupancy could see it.
         let duplicate = parse_tmx_map_document(
             &invented_document(
-                r#"
-                    <layer id="1" name="collision" width="2" height="2"><data encoding="csv">0,0,
+                r#"<group id="900" name="Game Logic">
+                    <layer id="1" name="Collision" width="2" height="2"><data encoding="csv">0,0,
                     0,0</data></layer>
-                    <layer id="2" name="collision" width="2" height="2"><data encoding="csv">0,0,
+                    <layer id="2" name="Collision" width="2" height="2"><data encoding="csv">0,0,
                     0,0</data></layer>
-                "#,
+                </group>"#,
             ),
             &invented_path(),
         )
-        .unwrap();
-        assert_eq!(
-            CollisionOccupancy::from_tmx_document(&duplicate),
-            Err(CollisionOccupancyError::MultipleCollisionLayers)
+        .unwrap_err();
+        assert!(
+            duplicate.to_string().contains("expected layout order"),
+            "{duplicate}"
         );
     }
 

@@ -38,7 +38,7 @@ const PLAYER_TSX: &str = include_str!(scenario_file!("media/sprites/party/01_ari
 const PLAYER_PNG: &[u8] = include_bytes!(scenario_file!("media/sprites/party/01_aric_walk.png"));
 const BOX_TSX: &str = include_str!(scenario_file!("media/sprites/objects/item_box.tsx"));
 const BOX_PNG: &[u8] = include_bytes!(scenario_file!("media/sprites/objects/item_box.png"));
-const MAP: &str = "<map version=\"1.10\" orientation=\"orthogonal\" width=\"2\" height=\"2\" tilewidth=\"32\" tileheight=\"32\" infinite=\"0\"><tileset firstgid=\"1\" source=\"../sprites/objects/item_box.tsx\"/><layer id=\"1\" name=\"ground\" width=\"2\" height=\"2\"><data encoding=\"csv\">1,0,\n0,0</data></layer><layer id=\"2\" name=\"collision\" width=\"2\" height=\"2\"><data encoding=\"csv\">0,0,\n0,0</data></layer></map>";
+const MAP: &str = "<map version=\"1.10\" orientation=\"orthogonal\" width=\"2\" height=\"2\" tilewidth=\"32\" tileheight=\"32\" infinite=\"0\"><tileset firstgid=\"1\" source=\"../sprites/objects/item_box.tsx\"/><group id=\"900\" name=\"Game Logic\"><layer id=\"2\" name=\"Collision\" width=\"2\" height=\"2\"><data encoding=\"csv\">0,0,\n0,0</data></layer></group><group id=\"903\" name=\"Ground\"><layer id=\"1\" name=\"Base\" width=\"2\" height=\"2\"><data encoding=\"csv\">1,0,\n0,0</data></layer></group></map>";
 
 struct Fixture(PathBuf);
 impl Fixture {
@@ -1323,7 +1323,7 @@ fn conditional_portal_blocks_side_effects_and_unlocks_without_leaving_the_trigge
             format!("name: Source\nportal_rules:\n  exit_gate:\n    requires: [{flag}]\n")
                 .as_bytes(),
         );
-        let portal = r#"<objectgroup id="5" name="portals"><object id="1" name="exit_gate" x="32" y="0" width="32" height="32"><properties><property name="target_map" value="destination"/><property name="target_position_x" type="int" value="1"/><property name="target_position_y" type="int" value="0"/></properties></object></objectgroup>"#;
+        let portal = r#"<group id="900" name="Game Logic"><group id="901" name="Triggers"><objectgroup id="5" name="portals"><object id="1" name="exit_gate" x="32" y="0" width="32" height="32"><properties><property name="target_map" value="destination"/><property name="target_position_x" type="int" value="1"/><property name="target_position_y" type="int" value="0"/></properties></object></objectgroup></group></group>"#;
         fixture.write(
             "media/maps/source.tmx",
             MAP.replace("</map>", &format!("{portal}</map>")).as_bytes(),
@@ -1438,10 +1438,10 @@ fn unruled_portals_stay_open_even_when_another_exit_to_the_same_map_is_locked() 
         } else {
             fs::remove_file(fixture.0.join("scenarios/fixture/data/maps/source.yaml")).unwrap();
         }
-        let portals = r#"<objectgroup id="5" name="portals">
+        let portals = r#"<group id="900" name="Game Logic"><group id="901" name="Triggers"><objectgroup id="5" name="portals">
 <object id="1" name="open_exit" x="32" y="0" width="32" height="16"><properties><property name="target_map" value="destination"/><property name="target_position_x" type="int" value="1"/><property name="target_position_y" type="int" value="0"/></properties></object>
 <object id="2" name="other_exit" x="32" y="48" width="32" height="16"><properties><property name="target_map" value="destination"/><property name="target_position_x" type="int" value="0"/><property name="target_position_y" type="int" value="0"/></properties></object>
-</objectgroup>"#;
+</objectgroup></group></group>"#;
         fixture.write(
             "media/maps/source.tmx",
             MAP.replace("</map>", &format!("{portals}</map>"))

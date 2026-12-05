@@ -1,10 +1,13 @@
 use super::*;
-use crate::{scenario_path::ScenarioRelativePath, tmx_header::parse_tmx_map_document};
+use crate::{
+    scenario_path::ScenarioRelativePath,
+    tmx_header::{TmxLayerRole, parse_tmx_map_document},
+};
 
 #[test]
 fn editor_hidden_portal_objects_and_groups_remain_active() {
     let xml = r#"<map orientation="orthogonal" width="4" height="4" tilewidth="32" tileheight="32">
-            <objectgroup id="1" name="portals" visible="0">
+            <group id="900" name="Game Logic"><group id="901" name="Triggers"><objectgroup id="1" name="portals" visible="0">
                 <object id="1" x="32" y="0" width="32" height="16" visible="0">
                     <properties>
                         <property name="target_map" value="town"/>
@@ -12,7 +15,7 @@ fn editor_hidden_portal_objects_and_groups_remain_active() {
                         <property name="target_position_y" type="int" value="4"/>
                     </properties>
                 </object>
-            </objectgroup>
+            </objectgroup></group></group>
         </map>"#;
     let owner = ScenarioRelativePath::try_from("media/maps/shrine.tmx").unwrap();
     let document = parse_tmx_map_document(xml, &owner).unwrap();
@@ -1216,7 +1219,7 @@ fn assert_town_doorway_passage(
         .first_gid();
     let mut door_count = 0;
     for layer in document.tile_layers() {
-        if matches!(layer.name(), "collision" | "spawn_tile") {
+        if layer.role().is_some_and(TmxLayerRole::is_game_logic) {
             continue;
         }
         for (index, gid) in layer.gids().iter().enumerate() {

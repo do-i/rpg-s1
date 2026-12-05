@@ -799,7 +799,7 @@ mod tests {
             .collect::<Vec<_>>()
             .join(",\n");
         let xml = format!(
-            r#"<map orientation="orthogonal" width="9" height="9" tilewidth="32" tileheight="32"><layer id="1" name="collision" width="9" height="9"><data encoding="csv">{rows}</data></layer></map>"#
+            r#"<map orientation="orthogonal" width="9" height="9" tilewidth="32" tileheight="32"><group id="900" name="Game Logic"><layer id="1" name="Collision" width="9" height="9"><data encoding="csv">{rows}</data></layer></group></map>"#
         );
         let owner = ScenarioRelativePath::try_from("media/maps/invented.tmx").unwrap();
         let document = crate::tmx_header::parse_tmx_map_document(&xml, &owner).unwrap();

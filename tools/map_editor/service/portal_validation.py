@@ -77,9 +77,8 @@ def validate_destination(path: Path, tile) -> None:
             raise PortalValidationError(f"target_tile[{index}]", f"must be within map tiles 0..{limit - 1}")
     # CollisionOccupancy requires one exact CSV collision layer. As in the
     # runtime map sweep, an arrival must be in bounds and on an open tile.
-    # Legacy flat maps name it `collision`; grouped maps use `Game Logic/Collision`.
-    layers = [layer for layer in root.findall("layer") if layer.get("name") == "collision"]
-    layers += [
+    # The layout keeps it at `Game Logic/Collision`.
+    layers = [
         layer
         for group in root.findall("group") if group.get("name") == "Game Logic"
         for layer in group.findall("layer") if layer.get("name") == "Collision"

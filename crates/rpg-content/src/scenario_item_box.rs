@@ -144,7 +144,7 @@ mod tests {
 
     fn map(objects: &str) -> TmxMapDocument {
         let xml = format!(
-            r#"<map version="1.10" orientation="orthogonal" width="4" height="4" tilewidth="32" tileheight="32" infinite="0"><tileset firstgid="1" source="../sprites/objects/item_box.tsx"/><objectgroup id="1" name="item_boxes">{objects}</objectgroup></map>"#
+            r#"<map version="1.10" orientation="orthogonal" width="4" height="4" tilewidth="32" tileheight="32" infinite="0"><tileset firstgid="1" source="../sprites/objects/item_box.tsx"/><group id="2" name="Environment"><objectgroup id="1" name="item_boxes">{objects}</objectgroup></group></map>"#
         );
         crate::tmx_header::parse_tmx_map_document(
             &xml,

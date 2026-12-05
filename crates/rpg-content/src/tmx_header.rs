@@ -506,7 +506,6 @@ pub struct TmxMapDocument {
     external_tilesets: Vec<TmxExternalTileset>,
     tile_layers: Vec<TmxTileLayer>,
     object_groups: Vec<TmxObjectGroup>,
-    grouped: bool,
 }
 
 impl TmxMapDocument {
@@ -1099,6 +1098,20 @@ mod tests {
         ScenarioRelativePath::try_from("media/maps/region/invented.tmx").unwrap()
     }
 
+    /// Wraps a gameplay object layer in the groups the layout requires for its name.
+    fn placed_object_layer(name: &str, xml: &str) -> String {
+        match name {
+            "portals" => format!(
+                r#"<group id="90" name="Game Logic"><group id="91" name="Triggers">{xml}</group></group>"#
+            ),
+            "boss_enemy" => format!(
+                r#"<group id="90" name="Game Logic"><group id="92" name="Spawn Points">{xml}</group></group>"#
+            ),
+            "item_boxes" => format!(r#"<group id="93" name="Environment">{xml}</group>"#),
+            _ => xml.to_owned(),
+        }
+    }
+
     fn invented_tileset_metadata(tile_count: u32) -> TsxTilesetMetadata {
         let xml = format!(
             r#"<tileset tilewidth="1" tileheight="1" columns="1" tilecount="{tile_count}"><image source="invented.png" width="1" height="{tile_count}"/></tileset>"#
@@ -1388,7 +1401,9 @@ mod tests {
             r#"
                 <properties><property name="invented" value="ignored-for-now"/></properties>
                 <tileset firstgid="1" source="../../tilesets/./ground.tsx"/>
-                <objectgroup id="1" name="portals"/>
+                <group id="90" name="Game Logic"><group id="91" name="Triggers">
+                    <objectgroup id="1" name="portals"/>
+                </group></group>
                 <tileset firstgid="257" source="../tilesets/../tilesets/walls.tsx"/>
             "#,
         );
@@ -1415,6 +1430,7 @@ mod tests {
     fn parses_direct_rectangle_groups_in_source_order_with_typed_properties() {
         let xml = invented_document(
             r#"
+                <group id="90" name="Game Logic"><group id="91" name="Triggers">
                 <objectgroup id="5" name="portals">
                     <object id="7" name="exit" x="-4.5" y="3.25" width="12" height="0.5">
                         <properties>
@@ -1425,9 +1441,11 @@ mod tests {
                     </object>
                     <object id="8" x="5" y="6"/>
                 </objectgroup>
+                </group><group id="92" name="Spawn Points">
                 <objectgroup id="6" name="boss_enemy">
                     <object id="9" name="boss" x="32" y="64" width="32" height="32"/>
                 </objectgroup>
+                </group></group>
             "#,
         );
         let document = parse_tmx_map_document(&xml, &invented_path()).unwrap();
@@ -1486,8 +1504,10 @@ mod tests {
                 (r#"offsetx="-1.5""#, -1.5, 0.0),
                 (r#"offsety="2.25""#, 0.0, 2.25),
             ] {
-                let xml = invented_document(&format!(
-                    r#"<objectgroup id="1" name="{group_name}" {attributes}>
+                let xml = invented_document(&placed_object_layer(
+                    group_name,
+                    &format!(
+                        r#"<objectgroup id="1" name="{group_name}" {attributes}>
                         <object id="1" x="32" y="64" width="32" height="16" {gid}>
                             <properties>
                                 <property name="target_map" value="next_map"/>
@@ -1497,6 +1517,7 @@ mod tests {
                         </object>
                         <object id="2" x="-4" y="8" {gid}/>
                     </objectgroup>"#,
+                    ),
                 ));
                 let document = parse_tmx_map_document(&xml, &invented_path()).unwrap();
                 let objects = document.object_groups()[0].objects();
@@ -1531,8 +1552,11 @@ mod tests {
             }
             let coordinate = if attribute == "offsetx" { "x" } else { "y" };
             let other = if coordinate == "x" { "y" } else { "x" };
-            let xml = invented_document(&format!(
-                r#"<objectgroup id="1" name="portals" {attribute}="1e308"><object id="1" {coordinate}="1e308" {other}="0"/></objectgroup>"#,
+            let xml = invented_document(&placed_object_layer(
+                "portals",
+                &format!(
+                    r#"<objectgroup id="1" name="portals" {attribute}="1e308"><object id="1" {coordinate}="1e308" {other}="0"/></objectgroup>"#,
+                ),
             ));
             let error = parse_tmx_map_document(&xml, &invented_path()).unwrap_err();
             assert!(error.detail.contains("position overflows"));
@@ -1543,7 +1567,8 @@ mod tests {
     fn object_visibility_preserves_gameplay_objects_and_properties() {
         let xml = |group_visibility: &str, object_visibility: &str| {
             invented_document(&format!(
-                r#"<objectgroup id="1" name="portals" {group_visibility}>
+                r#"<group id="90" name="Game Logic"><group id="91" name="Triggers">
+                <objectgroup id="1" name="portals" {group_visibility}>
                     <object id="1" x="32" y="64" width="32" height="16" {object_visibility}>
                         <properties>
                             <property name="target_map" value="town"/>
@@ -1553,7 +1578,9 @@ mod tests {
                     </object>
                     <object id="2" x="0" y="0" {object_visibility}/>
                 </objectgroup>
-                <objectgroup id="2" name="boss_enemy" {group_visibility}/>"#,
+                </group><group id="92" name="Spawn Points">
+                <objectgroup id="2" name="boss_enemy" {group_visibility}/>
+                </group></group>"#,
             ))
         };
         let expected = parse_tmx_map_document(&xml("", ""), &invented_path()).unwrap();
@@ -1592,6 +1619,7 @@ mod tests {
     fn parses_string_float_and_boolean_property_sources_without_coercion() {
         let xml = invented_document(
             r#"
+                <group id="90" name="Game Logic"><group id="92" name="Spawn Points">
                 <objectgroup id="1" name="boss_enemy">
                     <object id="1" x="0" y="0">
                         <properties>
@@ -1603,6 +1631,7 @@ mod tests {
                         </properties>
                     </object>
                 </objectgroup>
+                </group></group>
             "#,
         );
         let document = parse_tmx_map_document(&xml, &invented_path()).unwrap();
@@ -1817,7 +1846,6 @@ mod tests {
         let document =
             parse_tmx_map_document(&invented_document(&grouped_children()), &invented_path())
                 .unwrap();
-        assert!(document.is_grouped());
         let roles: Vec<_> = document
             .tile_layers()
             .iter()
@@ -1861,47 +1889,28 @@ mod tests {
     }
 
     #[test]
-    fn legacy_flat_names_keep_their_roles() {
-        let children = [
+    fn rejects_flat_layers_at_the_map_root() {
+        for name in [
             "collision",
-            "spawn_tile",
             "ground",
             "terrain",
             "architecture",
             "decoration",
             "foreground",
-        ]
-        .iter()
-        .enumerate()
-        .map(|(index, name)| grouped_layer(index as u32 + 1, name, true))
-        .collect::<String>();
-        let document =
-            parse_tmx_map_document(&invented_document(&children), &invented_path()).unwrap();
-        assert!(!document.is_grouped());
-        let roles: Vec<_> = document
-            .tile_layers()
-            .iter()
-            .map(|layer| layer.role().unwrap())
-            .collect();
-        assert_eq!(
-            roles,
-            [
-                TmxLayerRole::Collision,
-                TmxLayerRole::SpawnTile,
-                TmxLayerRole::Base,
-                TmxLayerRole::Features,
-                TmxLayerRole::Structures,
-                TmxLayerRole::Objects,
-                TmxLayerRole::Overhead,
-            ]
-        );
-        // Grouped leaf names mean nothing at the map root.
-        let document = parse_tmx_map_document(
-            &invented_document(&grouped_layer(1, "Base", true)),
-            &invented_path(),
-        )
-        .unwrap();
-        assert_eq!(document.tile_layers()[0].role(), None);
+            "Base",
+        ] {
+            let error = parse_tmx_map_document(
+                &invented_document(&grouped_layer(1, name, true)),
+                &invented_path(),
+            )
+            .unwrap_err();
+            assert!(
+                error.to_string().contains(&format!(
+                    "map has tile layer `{name}` at `map root`; expected a layout layer"
+                )),
+                "{name}: {error}"
+            );
+        }
     }
 
     #[test]
@@ -1914,23 +1923,23 @@ mod tests {
                     r#"{}<group id="9" name="Ground">{base}</group>"#,
                     grouped_layer(3, "ground", true)
                 ),
-                "grouped map has tile layer `ground` at `map root`; expected a layout layer",
+                "map has tile layer `ground` at `map root`; expected a layout layer",
             ),
             (
                 format!(r#"<group id="9" name="Environment">{base}</group>"#),
-                "grouped map has tile layer `Base` at `Environment`; expected a layout layer",
+                "map has tile layer `Base` at `Environment`; expected a layout layer",
             ),
             (
                 format!(
                     r#"<group id="8" name="Foreground">{overhead}</group><group id="9" name="Ground">{base}</group>"#
                 ),
-                "grouped map has tile layer `Base` after `Overhead`; expected layout order",
+                "map has tile layer `Base` after `Overhead`; expected layout order",
             ),
             (
                 format!(
                     r#"<group id="9" name="Ground">{base}</group><objectgroup id="5" name="portals"/>"#
                 ),
-                "grouped map has object layer `portals` at `map root`; expected `Game Logic/Triggers`",
+                "map has object layer `portals` at `map root`; expected `Game Logic/Triggers`",
             ),
             (
                 r#"<group id="9" name="Scenery"/>"#.to_owned(),
@@ -2025,18 +2034,22 @@ mod tests {
     fn parses_finite_csv_tile_layers_in_source_order_with_decoded_gids() {
         let xml = r#"
             <map orientation="orthogonal" width="3" height="2" tilewidth="32" tileheight="32">
-                <layer id="7" name="ground" width="3" height="2" visible="0">
+                <group id="20" name="Ground">
+                <layer id="7" name="Base" width="3" height="2" visible="0">
                     <data encoding="csv">
                         0,1,2147483650,
                         3,4,4026531839
                     </data>
                 </layer>
-                <layer id="8" name="decoration" width="3" height="2">
+                </group>
+                <group id="21" name="Environment">
+                <layer id="8" name="Objects" width="3" height="2">
                     <data encoding="csv"><![CDATA[
                         6,5,4,
                         3,2,1
                     ]]></data>
                 </layer>
+                </group>
             </map>
         "#;
 
@@ -2044,7 +2057,7 @@ mod tests {
         assert_eq!(document.tile_layers().len(), 2);
         let ground = &document.tile_layers()[0];
         assert_eq!(ground.id(), 7);
-        assert_eq!(ground.name(), "ground");
+        assert_eq!(ground.name(), "Base");
         assert_eq!(ground.width(), 3);
         assert_eq!(ground.height(), 2);
         assert!(!ground.visible());
@@ -2068,7 +2081,7 @@ mod tests {
         );
         assert_eq!(ground.gid_at(3, 1), None);
         assert_eq!(ground.gid_at(0, 2), None);
-        assert_eq!(document.tile_layers()[1].name(), "decoration");
+        assert_eq!(document.tile_layers()[1].name(), "Objects");
         assert!(document.tile_layers()[1].visible());
         assert_eq!(
             document.tile_layers()[1]
@@ -2300,8 +2313,8 @@ mod tests {
     fn foreground_cell_baselines_validate_coordinates_and_offsets() {
         let xml = |property: &str| {
             invented_document(&format!(
-                r#"<layer id="1" name="foreground" width="3" height="2"><properties>{property}</properties><data encoding="csv">1,1,0,
-0,1,0</data></layer>"#
+                r#"<group id="20" name="Foreground"><layer id="1" name="Overhead" width="3" height="2"><properties>{property}</properties><data encoding="csv">1,1,0,
+0,1,0</data></layer></group>"#
             )).replace(r#"width="9" height="7""#, r#"width="3" height="2""#)
         };
         let document = parse_tmx_map_document(
@@ -2344,10 +2357,10 @@ mod tests {
     #[test]
     fn erasing_foreground_tiles_leaves_harmless_baseline_properties() {
         let original = invented_document(
-            r#"<layer id="1" name="foreground" width="3" height="2">
+            r#"<group id="20" name="Foreground"><layer id="1" name="Overhead" width="3" height="2">
 <properties><property name="sort_base_y_overrides" value="0,0:96 1,0:64 2,0:32"/></properties>
 <data encoding="csv">1,1,1,
-0,0,0</data></layer>"#,
+0,0,0</data></layer></group>"#,
         )
         .replace(r#"width="9" height="7""#, r#"width="3" height="2""#);
         let edited = original.replace("1,1,1,", "0,1,0,");
@@ -2455,41 +2468,6 @@ mod tests {
             let document = scan_tmx_map_document(&xml, &logical)
                 .unwrap_or_else(|error| panic!("{logical}: {error}"))
                 .document;
-            let layer_order = [
-                "portals",
-                "boss_enemy",
-                "collision",
-                "spawn_tile",
-                "ground",
-                "terrain",
-                "architecture",
-                "decoration",
-                "item_boxes",
-                "foreground",
-            ];
-            // Grouped maps get their exact layout and order from the parser itself.
-            let mut previous_rank = None;
-            let legacy_indices = if document.is_grouped() {
-                0..0
-            } else {
-                0..document.tile_layers().len() + 1
-            };
-            for index in legacy_indices {
-                let names = document
-                    .object_groups()
-                    .iter()
-                    .filter(|group| group.tile_layer_index() == index)
-                    .map(TmxObjectGroup::name)
-                    .chain(document.tile_layers().get(index).map(TmxTileLayer::name));
-                for name in names {
-                    let rank = layer_order.iter().position(|&role| role == name).unwrap();
-                    assert!(
-                        previous_rank.is_none_or(|previous| previous < rank),
-                        "{logical}: {name} is out of layer order"
-                    );
-                    previous_rank = Some(rank);
-                }
-            }
             // Maps such as Marshal Camp put their structure tiles on terrain.
             assert!(
                 document
@@ -2557,7 +2535,7 @@ mod tests {
         }
 
         assert_eq!(files.len(), 92);
-        // Grouped maps add empty Variation, Details and Shadows layers.
+        // Every map carries the empty Variation, Details and Shadows layers.
         assert_eq!(layer_count, 848);
         // Includes the expanded Zone 02, 88x77 Sunken Cave and both 80x80 Zones 08/09.
         assert_eq!(gid_count, 1126330);

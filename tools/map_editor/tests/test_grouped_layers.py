@@ -89,6 +89,19 @@ class GroupedLayerTests(unittest.TestCase):
             root.find("group[@name='Game Logic']/group[@name='Triggers']/objectgroup[@name='portals']")
         )
 
+    def test_missing_game_logic_group_is_created_before_ground(self) -> None:
+        root = ET.fromstring(grouped_map([0] * 4))
+        root.remove(root.find("group[@name='Game Logic']"))
+        root.insert(0, ET.Element("tileset", firstgid="1", source="tiles.tsx"))
+        self.path.write_bytes(ET.tostring(root))
+        tmx_writer.create_portal(self.path, (0, 0, 32, 32), "elsewhere", (1, 1))
+        root = ET.parse(self.path).getroot()
+        self.assertEqual([child.get("name") or child.tag for child in root],
+                         ["tileset", "Game Logic", "Ground", "Foreground"])
+        self.assertIsNotNone(
+            root.find("group[@name='Game Logic']/group[@name='Triggers']/objectgroup[@name='portals']")
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 //! Document scan: walks the `<map>` children and dispatches to the tile layer and object group parsers.
 
-use super::layer_role::{is_known_group_path, validate_grouped_layout};
+use super::layer_role::{is_known_group_path, validate_layout};
 use super::*;
 
 pub(super) fn scan_tmx_map_document(
@@ -46,7 +46,6 @@ pub(super) fn scan_tmx_map_document(
             external_tilesets: Vec::new(),
             tile_layers: Vec::new(),
             object_groups: Vec::new(),
-            grouped: false,
         },
         first_inline_error: None,
         inline_tilesets: 0,
@@ -73,7 +72,6 @@ pub(super) fn scan_tmx_map_document(
                     require_layer_container(depth, &groups, offset, "layer `group`")?;
                     let frame = parse_layer_group(&reader, &element, offset, &groups)?;
                     groups.push(frame);
-                    scan.document.grouped = true;
                     depth += 1;
                     continue;
                 }
@@ -133,7 +131,6 @@ pub(super) fn scan_tmx_map_document(
                 if element.name().as_ref() == b"group" {
                     require_layer_container(depth, &groups, offset, "layer `group`")?;
                     parse_layer_group(&reader, &element, offset, &groups)?;
-                    scan.document.grouped = true;
                     continue;
                 }
                 if element.name().as_ref() == b"objectgroup" {
@@ -185,7 +182,7 @@ pub(super) fn scan_tmx_map_document(
             }
             Event::End(_) if depth == 1 => {
                 require_document_end(&mut reader)?;
-                validate_grouped_layout(&scan.document, offset)?;
+                validate_layout(&scan.document, offset)?;
                 return Ok(scan);
             }
             Event::End(_) => {

@@ -298,9 +298,9 @@ mod tests {
             .join(",\n");
         let xml = format!(
             r#"<map orientation="orthogonal" width="5" height="5" tilewidth="32" tileheight="32">
-                <layer id="1" name="collision" width="5" height="5">
+                <group id="900" name="Game Logic"><layer id="1" name="Collision" width="5" height="5">
                     <data encoding="csv">{cells}</data>
-                </layer>
+                </layer></group>
             </map>"#
         );
         let path = ScenarioRelativePath::try_from("media/maps/invented.tmx").unwrap();

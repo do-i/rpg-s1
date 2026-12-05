@@ -423,7 +423,7 @@ fn tile_layer_z(layer_index: usize, foreground: bool, map_pixel_height: f32) -> 
     }
 }
 
-/// The legacy `foreground` layer or the grouped `Foreground/Overhead` layer.
+/// The `Foreground/Overhead` layer.
 fn is_foreground_layer(layer: &TmxTileLayer) -> bool {
     layer.role() == Some(TmxLayerRole::Overhead)
 }
@@ -892,7 +892,7 @@ mod tests {
             let raw_gid = 1 | (flags << 29);
             let xml = format!(
                 r#"<map orientation="orthogonal" width="1" height="1" tilewidth="32" tileheight="32" infinite="0">
-                <layer id="1" name="ground" width="1" height="1"><data encoding="csv">{raw_gid}</data></layer>
+                <group id="903" name="Ground"><layer id="1" name="Base" width="1" height="1"><data encoding="csv">{raw_gid}</data></layer></group>
                 </map>"#
             );
             let document = parse_tmx_map_document(
@@ -953,11 +953,11 @@ mod tests {
             .iter()
             .map(|&index| map.document().tile_layers()[index].name())
             .collect::<Vec<_>>();
-        assert!(
-            visible_names
-                .iter()
-                .all(|name| !matches!(*name, "collision" | "spawn_tile"))
-        );
+        assert!(map.visible_layer_indices.iter().all(|&index| {
+            !map.document().tile_layers()[index]
+                .role()
+                .is_some_and(TmxLayerRole::is_game_logic)
+        }));
         assert!(visible_names.contains(&"Base"));
         assert!(visible_names.contains(&"Overhead"));
         let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
@@ -1411,7 +1411,8 @@ mod tests {
         let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
         let bundles = map.visible_bundles(atlases).unwrap();
         assert!(bundles.iter().all(|bundle| {
-            document.tile_layers()[bundle.tile.layer_index()].name() != "collision"
+            document.tile_layers()[bundle.tile.layer_index()].role()
+                != Some(TmxLayerRole::Collision)
         }));
         let column_tile = |row| {
             bundles

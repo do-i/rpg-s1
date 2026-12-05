@@ -1195,7 +1195,7 @@ fn portal_rules_require_one_matching_property_bearing_object_name() {
             Some("no property-bearing"),
         ),
     ] {
-        fixture.write("media/maps/village.tmx", &format!(r#"<map orientation="orthogonal" width="4" height="4" tilewidth="32" tileheight="32"><objectgroup id="1" name="portals">{objects}</objectgroup></map>"#));
+        fixture.write("media/maps/village.tmx", &format!(r#"<map orientation="orthogonal" width="4" height="4" tilewidth="32" tileheight="32"><group id="2" name="Game Logic"><group id="3" name="Triggers"><objectgroup id="1" name="portals">{objects}</objectgroup></group></group></map>"#));
         let report = validate_scenario_directory(&ScenarioRoot::default(), &fixture.0);
         let diagnostics: Vec<_> = report
             .diagnostics

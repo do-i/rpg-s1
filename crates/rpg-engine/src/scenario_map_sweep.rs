@@ -878,13 +878,17 @@ refs:
         format!(
             r#"<?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="2" height="2" tilewidth="32" tileheight="32" infinite="0" nextlayerid="3" nextobjectid="1">
-  <layer id="1" name="ground" width="2" height="2">
+  <group id="900" name="Game Logic">
+  <layer id="2" name="Collision" width="2" height="2">
+    <data encoding="csv">{collision_row}</data>
+  </layer>
+  </group>
+  <group id="903" name="Ground">
+  <layer id="1" name="Base" width="2" height="2">
     <data encoding="csv">0,0,
     0,0</data>
   </layer>
-  <layer id="2" name="collision" width="2" height="2">
-    <data encoding="csv">{collision_row}</data>
-  </layer>
+  </group>
 </map>
 "#
         )
@@ -932,12 +936,16 @@ refs:
         let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="1" height="1" tilewidth="32" tileheight="32" infinite="0" nextlayerid="3" nextobjectid="1">
   <tileset firstgid="1" source="../tilesets/missing.tsx"/>
-  <layer id="1" name="ground" width="1" height="1">
-    <data encoding="csv">1</data>
-  </layer>
-  <layer id="2" name="collision" width="1" height="1">
+  <group id="900" name="Game Logic">
+  <layer id="2" name="Collision" width="1" height="1">
     <data encoding="csv">0</data>
   </layer>
+  </group>
+  <group id="903" name="Ground">
+  <layer id="1" name="Base" width="1" height="1">
+    <data encoding="csv">1</data>
+  </layer>
+  </group>
 </map>
 "#;
         fixture.write("media/maps/ghost_tileset.tmx", xml);
@@ -957,9 +965,9 @@ refs:
         let fixture = TempScenario::new();
         let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="1" height="1" tilewidth="32" tileheight="32" infinite="0" nextlayerid="2" nextobjectid="1">
-  <layer id="1" name="ground" width="1" height="1">
+  <group id="903" name="Ground"><layer id="1" name="Base" width="1" height="1">
     <data encoding="csv">0</data>
-  </layer>
+  </layer></group>
 </map>
 "#;
         fixture.write("media/maps/no_collision.tmx", xml);
@@ -976,10 +984,10 @@ refs:
         let fixture = TempScenario::new();
         let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="2" height="2" tilewidth="32" tileheight="32" infinite="0" nextlayerid="3" nextobjectid="3">
-  <layer id="1" name="ground" width="2" height="2"><data encoding="csv">0,0,
+  <group id="900" name="Game Logic">
+  <layer id="2" name="Collision" width="2" height="2"><data encoding="csv">0,0,
   0,0</data></layer>
-  <layer id="2" name="collision" width="2" height="2"><data encoding="csv">0,0,
-  0,0</data></layer>
+  <group id="901" name="Triggers">
   <objectgroup id="1" name="portals">
     <object id="1" name="locked_exit" x="0" y="0" width="32" height="32">
       <properties>
@@ -996,6 +1004,12 @@ refs:
       </properties>
     </object>
   </objectgroup>
+  </group>
+  </group>
+  <group id="903" name="Ground">
+  <layer id="1" name="Base" width="2" height="2"><data encoding="csv">0,0,
+  0,0</data></layer>
+  </group>
 </map>
 "#;
         fixture.write("media/maps/origin.tmx", xml);
@@ -1034,10 +1048,10 @@ refs:
         let fixture = TempScenario::new();
         let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="2" height="2" tilewidth="32" tileheight="32" infinite="0" nextlayerid="3" nextobjectid="4">
-  <layer id="1" name="ground" width="2" height="2"><data encoding="csv">0,0,
+  <group id="900" name="Game Logic">
+  <layer id="2" name="Collision" width="2" height="2"><data encoding="csv">0,0,
   0,0</data></layer>
-  <layer id="2" name="collision" width="2" height="2"><data encoding="csv">0,0,
-  0,0</data></layer>
+  <group id="901" name="Triggers">
   <objectgroup id="1" name="portals">
     <object id="1" x="0" y="0" width="32" height="32">
       <properties>
@@ -1061,6 +1075,12 @@ refs:
       </properties>
     </object>
   </objectgroup>
+  </group>
+  </group>
+  <group id="903" name="Ground">
+  <layer id="1" name="Base" width="2" height="2"><data encoding="csv">0,0,
+  0,0</data></layer>
+  </group>
 </map>
 "#;
         fixture.write("media/maps/origin.tmx", xml);
@@ -1250,8 +1270,12 @@ item_boxes:
         let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="1" height="1" tilewidth="32" tileheight="32" infinite="0" nextlayerid="2" nextobjectid="1">
   <tileset firstgid="1" source="../tilesets/signboard.tsx"/>
-  <layer id="1" name="ground" width="1" height="1"><data encoding="csv">2</data></layer>
-  <layer id="2" name="collision" width="1" height="1"><data encoding="csv">0</data></layer>
+  <group id="900" name="Game Logic">
+  <layer id="2" name="Collision" width="1" height="1"><data encoding="csv">0</data></layer>
+  </group>
+  <group id="903" name="Ground">
+  <layer id="1" name="Base" width="1" height="1"><data encoding="csv">2</data></layer>
+  </group>
 </map>
 "#;
         fixture.write("media/maps/village.tmx", xml);

@@ -238,9 +238,30 @@ def _find_or_create_portals_group(root: ET.Element) -> ET.Element:
     for group in root.iter("objectgroup"):
         if group.get("name") == "portals":
             return group
-    # A grouped map keeps portals under Game Logic/Triggers.
-    parent = next((group for group in root.iter("group") if group.get("name") == "Triggers"), root)
-    return ET.SubElement(parent, "objectgroup", attrib={"name": "portals"})
+    # The layout keeps portals under Game Logic/Triggers; create either group if missing.
+    game_logic = _find_or_create_child_group(root, "Game Logic", index=_first_layer_index(root))
+    triggers = _find_or_create_child_group(
+        game_logic, "Triggers",
+        index=sum(1 for child in game_logic if child.tag == "layer"),
+    )
+    return ET.SubElement(triggers, "objectgroup", attrib={"name": "portals"})
+
+
+def _first_layer_index(root: ET.Element) -> int:
+    """Index of the first layer-like child, so a new first group still follows the tilesets."""
+    for index, child in enumerate(root):
+        if child.tag in ("layer", "objectgroup", "group"):
+            return index
+    return len(root)
+
+
+def _find_or_create_child_group(parent: ET.Element, name: str, *, index: int) -> ET.Element:
+    for child in parent:
+        if child.tag == "group" and child.get("name") == name:
+            return child
+    group = ET.Element("group", attrib={"name": name})
+    parent.insert(index, group)
+    return group
 
 
 def _next_object_id(root: ET.Element) -> int:

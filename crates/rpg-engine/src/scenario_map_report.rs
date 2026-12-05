@@ -583,7 +583,7 @@ npcs:
             "media/maps/village.tmx",
             r#"<?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="1" height="1" tilewidth="32" tileheight="32" infinite="0" nextlayerid="2" nextobjectid="3">
-  <objectgroup id="1" name="portals">
+  <group id="900" name="Game Logic"><group id="901" name="Triggers"><objectgroup id="1" name="portals">
     <object id="1" x="0" y="0" width="32" height="32">
       <properties>
         <property name="target_map" value="nowhere"/>
@@ -598,7 +598,7 @@ npcs:
         <property name="target_position_y" type="int" value="2"/>
       </properties>
     </object>
-  </objectgroup>
+  </objectgroup></group></group>
 </map>
 "#,
         );

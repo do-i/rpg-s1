@@ -1,9 +1,9 @@
-//! Layer roles: one engine meaning for both the legacy flat layer names and the grouped
-//! Tiled layout (`Foreground` / `Environment` / `Ground` / `Game Logic`).
+//! Layer roles: the engine meaning of each layer in the Tiled layout
+//! (`Foreground` / `Environment` / `Ground` / `Game Logic`).
 
 use super::*;
 
-/// Group paths a grouped map may declare, outermost first.
+/// Group paths a map may declare, outermost first.
 const GROUP_PATHS: [&[&str]; 6] = [
     &["Game Logic"],
     &["Game Logic", "Triggers"],
@@ -43,22 +43,8 @@ impl TmxLayerRole {
         Self::Overhead,
     ];
 
-    /// Flat layer name in maps that predate the grouped layout.
-    pub const fn legacy_name(self) -> Option<&'static str> {
-        match self {
-            Self::Collision => Some("collision"),
-            Self::SpawnTile => Some("spawn_tile"),
-            Self::Base => Some("ground"),
-            Self::Features => Some("terrain"),
-            Self::Structures => Some("architecture"),
-            Self::Objects => Some("decoration"),
-            Self::Overhead => Some("foreground"),
-            Self::Variation | Self::Details | Self::Shadows => None,
-        }
-    }
-
-    /// Leaf layer name in the grouped layout.
-    pub const fn grouped_name(self) -> &'static str {
+    /// Leaf layer name in the layout.
+    pub const fn layer_name(self) -> &'static str {
         match self {
             Self::Collision => "Collision",
             Self::SpawnTile => "spawn_tile",
@@ -73,7 +59,7 @@ impl TmxLayerRole {
         }
     }
 
-    /// Enclosing groups of this role's layer in the grouped layout, outermost first.
+    /// Enclosing groups of this role's layer in the layout, outermost first.
     pub const fn group_path(self) -> &'static [&'static str] {
         match self {
             Self::Collision => &["Game Logic"],
@@ -90,7 +76,7 @@ impl TmxLayerRole {
     }
 }
 
-/// Enclosing groups of a gameplay object layer in the grouped layout.
+/// Enclosing groups of a gameplay object layer in the layout.
 fn object_group_path(name: &str) -> Option<&'static [&'static str]> {
     match name {
         "portals" => Some(&["Game Logic", "Triggers"]),
@@ -113,7 +99,7 @@ pub(super) fn is_known_group_path(path: &[String]) -> bool {
 }
 
 impl TmxTileLayer {
-    /// Enclosing Tiled groups, outermost first; empty for a legacy flat map.
+    /// Enclosing Tiled groups, outermost first.
     pub fn group_path(&self) -> &[String] {
         &self.group_path
     }
@@ -121,29 +107,19 @@ impl TmxTileLayer {
     /// The engine role this layer's name and placement select, if any.
     pub fn role(&self) -> Option<TmxLayerRole> {
         TmxLayerRole::ALL.into_iter().find(|role| {
-            if self.group_path.is_empty() {
-                role.legacy_name() == Some(self.name.as_str())
-            } else {
-                role.grouped_name() == self.name
-                    && path_matches(&self.group_path, role.group_path())
-            }
+            role.layer_name() == self.name && path_matches(&self.group_path, role.group_path())
         })
     }
 }
 
 impl TmxObjectGroup {
-    /// Enclosing Tiled groups, outermost first; empty for a legacy flat map.
+    /// Enclosing Tiled groups, outermost first.
     pub fn group_path(&self) -> &[String] {
         &self.group_path
     }
 }
 
 impl TmxMapDocument {
-    /// True when the map uses the grouped layer layout.
-    pub const fn is_grouped(&self) -> bool {
-        self.grouped
-    }
-
     /// Every tile layer with `role`, with its draw index.
     pub fn tile_layers_with_role(
         &self,
@@ -163,22 +139,18 @@ impl TmxMapDocument {
     }
 }
 
-/// A grouped map must place every layer exactly where the layout says, once, in draw order.
-/// Legacy flat maps are left to the existing checks.
-pub(super) fn validate_grouped_layout(
+/// A map must place every layer exactly where the layout says, once, in draw order.
+pub(super) fn validate_layout(
     document: &TmxMapDocument,
     offset: u64,
 ) -> Result<(), TmxMapDocumentError> {
-    if !document.grouped {
-        return Ok(());
-    }
     let mut previous: Option<TmxLayerRole> = None;
     for layer in &document.tile_layers {
         let Some(role) = layer.role().filter(|_| !layer.group_path.is_empty()) else {
             return Err(TmxMapDocumentError::new(
                 offset,
                 format!(
-                    "grouped map has tile layer `{}` at `{}`; expected a layout layer",
+                    "map has tile layer `{}` at `{}`; expected a layout layer",
                     layer.name,
                     display_path(&layer.group_path)
                 ),
@@ -190,9 +162,9 @@ pub(super) fn validate_grouped_layout(
             return Err(TmxMapDocumentError::new(
                 offset,
                 format!(
-                    "grouped map has tile layer `{}` after `{}`; expected layout order",
-                    role.grouped_name(),
-                    previous.grouped_name()
+                    "map has tile layer `{}` after `{}`; expected layout order",
+                    role.layer_name(),
+                    previous.layer_name()
                 ),
             ));
         }
@@ -204,7 +176,7 @@ pub(super) fn validate_grouped_layout(
             return Err(TmxMapDocumentError::new(
                 offset,
                 format!(
-                    "grouped map has object layer `{}` at `{}`; expected `{}`",
+                    "map has object layer `{}` at `{}`; expected `{}`",
                     group.name,
                     display_path(&group.group_path),
                     expected.join("/")
