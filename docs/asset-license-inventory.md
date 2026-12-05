@@ -974,7 +974,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-0318 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/rusted_kingdoms.tiled-project` | `7ff120b8a32974ec9a29c77a2972e85e5a6e8e9bd624b55287e634c8831d219f` | tiled project / rusted_kingdoms.tiled-project |
 | ALI-0008 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel.tmx` | `fa59073d3490115d9417ec1c6e5a5f678c74061510df8d398fad42259d437f4c` | TMX / Ardel town map (`town_01_ardel`) |
 | ALI-0994 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_epilogue.tmx` | `4fe75815cd61ad0132c428b0b547c60e9c08cf001c8a5053d792c84efbc9dfef` | map XML / town_01_ardel_epilogue.tmx |
-| ALI-0035 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_house_01.tmx` | `3d0a8b608c569b03eb3befcc57deaa151a1b1ed813f425cdb2d226d0c2e55d30` | Tiled map / town_01_ardel_house_01.tmx |
+| ALI-0035 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_house_01.tmx` | `b6f9b9ab178b862a6d3a28acfbf8cc3255f596040eb74f6c079f3ac0a9e22e77` | Tiled map / town_01_ardel_house_01.tmx |
 | ALI-0319 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_inn_01.tmx` | `5d2787012feacc3b8905785790486674a2854d82f5c3a2253faa1ce334e7cf8f` | map XML / town_01_ardel_inn_01.tmx |
 | ALI-0320 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shop_01.tmx` | `9fdc7f39c8fb685c97d4343ee402273391544cce1fc5bd4ab15f4bc823a52515` | TMX / converted Ardel town house |
 | ALI-1039 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shop_weapon.tmx` | `cae3f6276b67bce2dfd579126fd39221fba8a9bf4d5026860f329fca40f851c7` | map XML / Ardel weapon shop |
