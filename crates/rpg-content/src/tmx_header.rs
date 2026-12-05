@@ -2558,12 +2558,12 @@ mod tests {
 
         assert_eq!(files.len(), 91);
         // Grouped maps add empty Variation, Details and Shadows layers.
-        assert_eq!(layer_count, 590);
+        assert_eq!(layer_count, 593);
         // Includes the expanded Zone 02, 88x77 Sunken Cave and both 80x80 Zones 08/09.
-        assert_eq!(gid_count, 1038327);
+        assert_eq!(gid_count, 1039302);
         assert_eq!(
             flip_combination_counts,
-            [1030620, 5100, 1008, 1001, 331, 245, 14, 8]
+            [1031595, 5100, 1008, 1001, 331, 245, 14, 8]
         );
     }
 
