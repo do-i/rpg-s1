@@ -972,7 +972,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-0129 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/images/ui/ember_atlas.png` | `fedc104155fd24406064ef471417fbaf828070c968f8d6d83fa6d481a54aa659` | image / Ember Atlas parchment base map |
 | ALI-1033 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/images/ui/menu_icons.png` | `dff42183adf7aab93a38b669e0e0fac6c68623741cbdc95bc61a2cfd7b8be644` | image / menu_icons.png |
 | ALI-0318 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/rusted_kingdoms.tiled-project` | `7ff120b8a32974ec9a29c77a2972e85e5a6e8e9bd624b55287e634c8831d219f` | tiled project / rusted_kingdoms.tiled-project |
-| ALI-0008 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel.tmx` | `0243c7f74d91683daf3c6e6ef7950cd4ca875f20a9aa2f4cd7e8610c31d64ddc` | TMX / Ardel town map (`town_01_ardel`) |
+| ALI-0008 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel.tmx` | `fa59073d3490115d9417ec1c6e5a5f678c74061510df8d398fad42259d437f4c` | TMX / Ardel town map (`town_01_ardel`) |
 | ALI-0994 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_epilogue.tmx` | `4fe75815cd61ad0132c428b0b547c60e9c08cf001c8a5053d792c84efbc9dfef` | map XML / town_01_ardel_epilogue.tmx |
 | ALI-0035 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_house_01.tmx` | `3d0a8b608c569b03eb3befcc57deaa151a1b1ed813f425cdb2d226d0c2e55d30` | Tiled map / town_01_ardel_house_01.tmx |
 | ALI-0319 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_inn_01.tmx` | `5d2787012feacc3b8905785790486674a2854d82f5c3a2253faa1ce334e7cf8f` | map XML / town_01_ardel_inn_01.tmx |
