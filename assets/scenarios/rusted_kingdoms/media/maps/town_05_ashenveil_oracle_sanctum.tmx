@@ -1,22 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="18" height="11" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="2">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="18" height="11" tilewidth="32" tileheight="32" infinite="0" nextlayerid="17" nextobjectid="2">
  <tileset firstgid="1359" source="../tilesets/terrain-v7.tsx"/>
  <tileset firstgid="3479" source="../tilesets/shop.tsx"/>
  <tileset firstgid="3979" source="../tilesets/collision.tsx"/>
  <tileset firstgid="3980" source="../tilesets/interior.tsx"/>
  <tileset firstgid="4326" source="../tilesets/wall.tsx"/>
  <tileset firstgid="4506" source="../tilesets/floor.tsx"/>
- <objectgroup id="4" name="portals">
-  <object id="1" name="town_05_ashenveil" x="160.242" y="349.003" width="31.6364" height="3.32955">
-   <properties>
-    <property name="target_map" value="town_05_ashenveil"/>
-    <property name="target_position_x" type="int" value="20"/>
-    <property name="target_position_y" type="int" value="6"/>
-   </properties>
-  </object>
- </objectgroup>
- <layer id="1" name="collision" width="18" height="11" visible="0">
-  <data encoding="csv">
+ <group id="8" name="Game Logic">
+  <layer id="1" name="Collision" width="18" height="11" visible="0">
+   <data encoding="csv">
 3979,3979,3979,3979,0,0,3979,3979,3979,0,0,3979,3979,0,0,3979,3979,3979,
 3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,
 3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,
@@ -29,9 +21,24 @@
 3979,3979,3979,3979,3979,0,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,
 3979,3979,3979,3979,3979,0,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979,3979
 </data>
- </layer>
- <layer id="3" name="ground" width="18" height="11">
-  <data encoding="csv">
+  </layer>
+  <group id="9" name="Triggers">
+   <objectgroup id="4" name="portals">
+    <object id="1" name="town_05_ashenveil" x="160.242" y="349.003" width="31.6364" height="3.32955">
+     <properties>
+      <property name="target_map" value="town_05_ashenveil"/>
+      <property name="target_position_x" type="int" value="20"/>
+      <property name="target_position_y" type="int" value="6"/>
+     </properties>
+    </object>
+   </objectgroup>
+  </group>
+  <group id="10" name="Spawn Points">
+  </group>
+ </group>
+ <group id="11" name="Ground">
+  <layer id="3" name="Base" width="18" height="11">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -44,9 +51,24 @@
 0,0,0,0,0,3355,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,3355,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
- </layer>
- <layer id="5" name="terrain" width="18" height="11">
-  <data encoding="csv">
+  </layer>
+  <layer id="12" name="Variation" width="18" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="5" name="Features" width="18" height="11">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -59,9 +81,41 @@
 0,0,0,0,0,2217,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,2217,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
- </layer>
- <layer id="6" name="architecture" width="18" height="11">
-  <data encoding="csv">
+  </layer>
+  <layer id="13" name="Details" width="18" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+ </group>
+ <group id="14" name="Environment">
+  <layer id="15" name="Shadows" width="18" height="11">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="6" name="Structures" width="18" height="11">
+   <data encoding="csv">
 4334,4332,4332,4332,0,0,4332,4332,4332,0,0,4332,4332,0,0,4332,4332,4336,
 4348,4327,4327,4327,4332,4332,4327,4327,4327,4332,4332,4327,4327,4332,4332,4327,4327,4348,
 4348,4345,4345,4345,4327,4327,4345,4345,4345,4327,4327,4345,4345,4327,4327,4345,4345,4348,
@@ -74,9 +128,9 @@
 4344,4345,4345,4345,4346,0,4344,4345,4345,4345,4345,4327,4327,4327,4345,4345,4345,4346,
 4362,4363,4363,4363,4364,0,4362,4363,4363,4363,4363,4363,4363,4363,4363,4363,4363,4364
 </data>
- </layer>
- <layer id="2" name="decoration" width="18" height="11">
-  <data encoding="csv">
+  </layer>
+  <layer id="2" name="Objects" width="18" height="11">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -89,9 +143,11 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
- </layer>
- <layer id="7" name="foreground" width="18" height="11">
-  <data encoding="csv">
+  </layer>
+ </group>
+ <group id="16" name="Foreground">
+  <layer id="7" name="Overhead" width="18" height="11">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -104,5 +160,6 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
- </layer>
+  </layer>
+ </group>
 </map>
