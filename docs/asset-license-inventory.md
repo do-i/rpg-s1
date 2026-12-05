@@ -980,7 +980,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-1039 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shop_weapon.tmx` | `cfaf49cf7be4b8dc35099236e8244586aeecf12ff4ad281c354f6179845bb88f` | map XML / Ardel weapon shop |
 | ALI-1045 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shop_mc.tmx` | `5b5cb3cfafbba52d18b2a4f509592a43c5db6c8417f72fa886ac5644820ed5e2` | map XML / Ardel Magic Core Shop |
 | ALI-1043 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shop_item.tmx` | `1c97053103fb894ca8b05f8267b9ac541289ec784e3023aed6454870de8fa6a1` | map XML / Ardel Item Shop |
-| ALI-1041 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shop_armor.tmx` | `5143f2cdf3eee5b184ebfee33bd00c87a0a692610f924f3551f905f6eeab2a62` | map XML / Ardel Armor Shop |
+| ALI-1041 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shop_armor.tmx` | `304ec12618b9c24190df1e1989b08e16efb6129a01322a689a1db0f352b712cc` | map XML / Ardel Armor Shop |
 | ALI-0321 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shrine.tmx` | `de72d18e58a5b0fbce3fca2565f58c6bc8faef477959089067e9098efdfe08ba` | map XML / town_01_ardel_shrine.tmx |
 | ALI-0322 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_02_millhaven.tmx` | `b3f8b1eabb4c3dcd4f5f106eb93e84c9684bca1e1028199a013b5492986299d5` | map XML / town_02_millhaven.tmx |
 | ALI-0323 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_02_millhaven_inn.tmx` | `2570726989b9e44290ed6236bcc27e29c7af58669adf74d37d46f852b7299cee` | map XML / town_02_millhaven_inn.tmx |
