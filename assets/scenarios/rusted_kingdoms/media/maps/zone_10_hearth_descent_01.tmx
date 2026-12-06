@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="88" height="72" tilewidth="32" tileheight="32" infinite="0" backgroundcolor="#17141b" nextlayerid="17" nextobjectid="6">
-  <tileset firstgid="1" source="../tilesets/wardens-vaults/wardens-vaults.tsx" />
-  <tileset firstgid="458" source="../tilesets/wardens-vaults/watch-vault-wall-top.tsx" />
-  <tileset firstgid="6000" source="../tilesets/collision.tsx" />
+  <tileset firstgid="1" source="../tilesets/wardens_vaults/wardens-vaults.tsx" />
+  <tileset firstgid="458" source="../tilesets/wardens_vaults/watch-vault-wall-top.tsx" />
+  <tileset firstgid="6000" source="../tilesets/shared/collision.tsx" />
   <group id="8" name="Game Logic">
     <layer id="2" name="Collision" width="88" height="72" visible="0">
       <data encoding="csv">

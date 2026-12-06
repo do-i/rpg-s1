@@ -149,6 +149,11 @@ into a visible art layer before hiding it.
 
 ## Placing art
 
+Keep map tileset TSX files beside their atlas images in a subdirectory of
+`media/tilesets/`. Name themed folders for their location using underscores,
+such as `ancient_ruins/`. Use `shared/` for general-purpose sets and
+`stamps/` for editor stamps.
+
 - Put terrain artwork in `Features` and its opaque backing in `Base`. Keep
   structural tiles in `Structures`, above terrain on every map.
 - Keep wall tiles in `Structures` and candles or signs in `Objects`. Their
@@ -286,7 +291,7 @@ These sprites in `media/sprites/npc/` are reserved for their shop maps:
 
 ## Floor tileset
 
-`media/tilesets/floor.png` uses 32×32 tiles, 16 columns and 12 rows. IDs are zero-based
+`media/tilesets/shared/floor.png` uses 32×32 tiles, 16 columns and 12 rows. IDs are zero-based
 Tiled local IDs; rows and columns are one-based. ID 191 is empty and is used for
 transparent floor cells.
 

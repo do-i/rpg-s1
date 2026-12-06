@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="18" height="18" tilewidth="32" tileheight="32" infinite="0" nextlayerid="17" nextobjectid="2">
- <tileset firstgid="509" source="../tilesets/shrine_props.tsx"/>
- <tileset firstgid="626" source="../tilesets/collision.tsx"/>
- <tileset firstgid="627" source="../tilesets/interior.tsx"/>
- <tileset firstgid="973" source="../tilesets/wall.tsx"/>
- <tileset firstgid="1153" source="../tilesets/floor.tsx"/>
+ <tileset firstgid="509" source="../tilesets/shared/shrine_props.tsx"/>
+ <tileset firstgid="626" source="../tilesets/shared/collision.tsx"/>
+ <tileset firstgid="627" source="../tilesets/shared/interior.tsx"/>
+ <tileset firstgid="973" source="../tilesets/shared/wall.tsx"/>
+ <tileset firstgid="1153" source="../tilesets/shared/floor.tsx"/>
  <group id="7" name="Game Logic">
   <layer id="1" name="Collision" width="18" height="18" visible="0">
    <data encoding="csv">

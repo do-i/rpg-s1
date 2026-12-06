@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="22" nextobjectid="8">
- <tileset firstgid="1" source="../tilesets/terrain-v7.tsx"/>
- <tileset firstgid="2049" source="../tilesets/outdoor.tsx"/>
- <tileset firstgid="2193" source="../tilesets/collision.tsx"/>
- <tileset firstgid="2194" source="../tilesets/floor.tsx"/>
+ <tileset firstgid="1" source="../tilesets/shared/terrain-v7.tsx"/>
+ <tileset firstgid="2049" source="../tilesets/shared/outdoor.tsx"/>
+ <tileset firstgid="2193" source="../tilesets/shared/collision.tsx"/>
+ <tileset firstgid="2194" source="../tilesets/shared/floor.tsx"/>
  <tileset firstgid="2386" source="../sprites/objects/item_box.tsx"/>
  <group id="13" name="Game Logic">
   <layer id="4" name="Collision" width="60" height="30" visible="0">

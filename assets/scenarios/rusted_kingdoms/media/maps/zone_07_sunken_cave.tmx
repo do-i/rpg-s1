@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="88" height="77" tilewidth="32" tileheight="32" infinite="0" backgroundcolor="#090c10" nextlayerid="26" nextobjectid="24">
- <tileset firstgid="1" source="../tilesets/terrain-v7.tsx" />
- <tileset firstgid="2049" source="../tilesets/outdoor.tsx" />
- <tileset firstgid="2193" source="../tilesets/collision.tsx" />
- <tileset firstgid="2194" source="../tilesets/storage_props.tsx" />
- <tileset firstgid="2200" source="../tilesets/harbor_dock.tsx" />
- <tileset firstgid="2206" source="../tilesets/shrine_props.tsx" />
+ <tileset firstgid="1" source="../tilesets/shared/terrain-v7.tsx" />
+ <tileset firstgid="2049" source="../tilesets/shared/outdoor.tsx" />
+ <tileset firstgid="2193" source="../tilesets/shared/collision.tsx" />
+ <tileset firstgid="2194" source="../tilesets/shared/storage_props.tsx" />
+ <tileset firstgid="2200" source="../tilesets/harborgate/harbor_dock.tsx" />
+ <tileset firstgid="2206" source="../tilesets/shared/shrine_props.tsx" />
  <tileset firstgid="2323" source="../sprites/objects/item_box.tsx" />
  <group id="17" name="Game Logic">
   <layer id="3" name="Collision" width="88" height="77" visible="0">

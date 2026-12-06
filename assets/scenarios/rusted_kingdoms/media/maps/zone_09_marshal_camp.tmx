@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="64" height="42" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="6">
- <tileset firstgid="1" source="../tilesets/terrain-v7.tsx" />
- <tileset firstgid="2049" source="../tilesets/ancient_ruins.tsx" />
- <tileset firstgid="2609" source="../tilesets/outdoor.tsx" />
- <tileset firstgid="2753" source="../tilesets/basalt-props.tsx" />
- <tileset firstgid="2833" source="../tilesets/ancient_ruins_props.tsx" />
- <tileset firstgid="2963" source="../tilesets/shrine_props.tsx" />
- <tileset firstgid="3080" source="../tilesets/storage_props.tsx" />
- <tileset firstgid="3086" source="../tilesets/collision.tsx" />
+ <tileset firstgid="1" source="../tilesets/shared/terrain-v7.tsx" />
+ <tileset firstgid="2049" source="../tilesets/ancient_ruins/ancient_ruins.tsx" />
+ <tileset firstgid="2609" source="../tilesets/shared/outdoor.tsx" />
+ <tileset firstgid="2753" source="../tilesets/volcanic_region/basalt-props.tsx" />
+ <tileset firstgid="2833" source="../tilesets/ancient_ruins/ancient_ruins_props.tsx" />
+ <tileset firstgid="2963" source="../tilesets/shared/shrine_props.tsx" />
+ <tileset firstgid="3080" source="../tilesets/shared/storage_props.tsx" />
+ <tileset firstgid="3086" source="../tilesets/shared/collision.tsx" />
  <tileset firstgid="3087" source="../sprites/objects/item_box.tsx" />
  <group id="8" name="Game Logic">
   <layer id="6" name="Collision" width="64" height="42" visible="0">

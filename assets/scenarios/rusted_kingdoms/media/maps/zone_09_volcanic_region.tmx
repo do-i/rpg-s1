@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="80" height="80" tilewidth="32" tileheight="32" infinite="0" backgroundcolor="#1d1c24" nextlayerid="9019" nextobjectid="5">
- <tileset firstgid="1" source="../tilesets/terrain-v7.tsx"/>
- <tileset firstgid="2049" source="../tilesets/outdoor.tsx"/>
- <tileset firstgid="2193" source="../tilesets/ancient_ruins_props.tsx"/>
- <tileset firstgid="2323" source="../tilesets/storage_props.tsx"/>
- <tileset firstgid="2329" source="../tilesets/basalt-props.tsx"/>
- <tileset firstgid="2409" source="../tilesets/collision.tsx"/>
+ <tileset firstgid="1" source="../tilesets/shared/terrain-v7.tsx"/>
+ <tileset firstgid="2049" source="../tilesets/shared/outdoor.tsx"/>
+ <tileset firstgid="2193" source="../tilesets/ancient_ruins/ancient_ruins_props.tsx"/>
+ <tileset firstgid="2323" source="../tilesets/shared/storage_props.tsx"/>
+ <tileset firstgid="2329" source="../tilesets/volcanic_region/basalt-props.tsx"/>
+ <tileset firstgid="2409" source="../tilesets/shared/collision.tsx"/>
  <tileset firstgid="2410" source="../sprites/objects/item_box.tsx"/>
  <group id="9010" name="Game Logic">
   <layer id="9000" name="Collision" width="80" height="80" visible="0">

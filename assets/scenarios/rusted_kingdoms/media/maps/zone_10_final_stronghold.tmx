@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="88" height="77" tilewidth="32" tileheight="32" infinite="0" nextlayerid="20" nextobjectid="8">
- <tileset firstgid="1" source="../tilesets/terrain-v7.tsx" />
- <tileset firstgid="2049" source="../tilesets/terrain-backing.tsx" />
- <tileset firstgid="2586" source="../tilesets/collision.tsx" />
- <tileset firstgid="3000" source="../tilesets/poc-stronghold-generated.tsx" />
+ <tileset firstgid="1" source="../tilesets/shared/terrain-v7.tsx" />
+ <tileset firstgid="2049" source="../tilesets/final_stronghold/terrain-backing.tsx" />
+ <tileset firstgid="2586" source="../tilesets/shared/collision.tsx" />
+ <tileset firstgid="3000" source="../tilesets/final_stronghold/stronghold-generated.tsx" />
  <tileset firstgid="3900" source="../sprites/objects/item_box.tsx" />
  <group id="11" name="Game Logic">
   <layer id="3" name="Collision" width="88" height="77" visible="0">

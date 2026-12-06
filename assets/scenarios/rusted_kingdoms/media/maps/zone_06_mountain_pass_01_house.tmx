@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="22" height="17" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="2">
- <tileset firstgid="1" source="../tilesets/snowbound_lodge.tsx" />
- <tileset firstgid="17" source="../tilesets/snowbound_lodge_wall.tsx" />
- <tileset firstgid="23" source="../tilesets/collision.tsx" />
+ <tileset firstgid="1" source="../tilesets/mountain_pass/snowbound_lodge.tsx" />
+ <tileset firstgid="17" source="../tilesets/mountain_pass/snowbound_lodge_wall.tsx" />
+ <tileset firstgid="23" source="../tilesets/shared/collision.tsx" />
  <group id="8" name="Game Logic">
   <layer id="5" name="Collision" width="22" height="17" visible="0">
    <data encoding="csv">

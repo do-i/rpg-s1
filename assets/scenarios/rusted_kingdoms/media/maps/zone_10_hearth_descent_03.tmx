@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="92" height="80" tilewidth="32" tileheight="32" infinite="0" backgroundcolor="#151814" nextlayerid="16" nextobjectid="3">
- <tileset firstgid="1" source="../tilesets/jeps-shaft.tsx"/>
- <tileset firstgid="43" source="../tilesets/shadow.tsx"/>
- <tileset firstgid="46" source="../tilesets/collision.tsx"/>
- <tileset firstgid="47" source="../tilesets/ancient_ruins_props.tsx"/>
- <tileset firstgid="177" source="../tilesets/wardens-vaults/wardens-vaults.tsx"/>
- <tileset firstgid="339" source="../tilesets/terrain-v7.tsx"/>
- <tileset firstgid="2387" source="../tilesets/outdoor.tsx"/>
- <tileset firstgid="2531" source="../tilesets/floor.tsx"/>
+ <tileset firstgid="1" source="../tilesets/jeps_shaft/jeps-shaft.tsx"/>
+ <tileset firstgid="43" source="../tilesets/shared/shadow.tsx"/>
+ <tileset firstgid="46" source="../tilesets/shared/collision.tsx"/>
+ <tileset firstgid="47" source="../tilesets/ancient_ruins/ancient_ruins_props.tsx"/>
+ <tileset firstgid="177" source="../tilesets/wardens_vaults/wardens-vaults.tsx"/>
+ <tileset firstgid="339" source="../tilesets/shared/terrain-v7.tsx"/>
+ <tileset firstgid="2387" source="../tilesets/shared/outdoor.tsx"/>
+ <tileset firstgid="2531" source="../tilesets/shared/floor.tsx"/>
  <group id="1" name="Game Logic">
   <layer id="2" name="Collision" width="92" height="80" visible="0">
    <data encoding="csv">
@@ -105,8 +105,8 @@
     <object id="2" name="to_zone_10_hearth_descent_04" x="1056" y="2176" width="32" height="32">
      <properties>
       <property name="target_map" value="zone_10_hearth_descent_04"/>
-      <property name="target_position_x" type="int" value="5"/>
-      <property name="target_position_y" type="int" value="9"/>
+      <property name="target_position_x" type="int" value="6"/>
+      <property name="target_position_y" type="int" value="27"/>
      </properties>
     </object>
    </objectgroup>

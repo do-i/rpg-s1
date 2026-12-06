@@ -14,7 +14,7 @@ to ship. The inventory remains the source of truth for each file's status.
 | [Field BGM loop editions](#field-bgm-loop-editions--2026-11-28) | MIT | repository `LICENSE`, `media/audio/bgm/CREDIT` |
 | [LPC sprites](#lpc-sprites) | CC BY-SA 3.0, OGA-BY 3.0, and other per-layer licenses | `credits/` |
 | [Fonts](#fonts) | SIL OFL 1.1 | `credits/Philosopher-OFL.txt`, `media/fonts/Philosopher-OFL.txt` |
-| [Floor tileset](#floor-tileset) | MIT | `media/tilesets/CREDITS-floor.txt` |
+| [Floor tileset](#floor-tileset) | MIT | `media/tilesets/shared/CREDITS-floor.txt` |
 
 ## Sound effects
 
@@ -207,7 +207,7 @@ The game code does not need to adopt OFL.
 
 ## Floor tileset
 
-`media/tilesets/floor.png` (`ALI-1109`) is project-authored artwork under the root MIT license.
+`media/tilesets/shared/floor.png` (`ALI-1109`) is project-authored artwork under the root MIT license.
 The repository owner confirmed on 2026-10-29 that its tiles were AI-generated at the author's
 direction and that no third-party artwork was downloaded for it. The layout is in the
 [authoring guide](authoring.md#floor-tileset).
@@ -413,3 +413,8 @@ ALI-2035 and ALI-2036 cover the three procedural wall shadows extracted into
 a reusable tileset with their original alpha. These additions follow the
 repository’s home-grown MIT policy. Existing scenario tilesets, including
 Terrain v7, are referenced directly and retain their existing credits.
+
+## The Watch Unheld layout review
+
+Floor 4 reuses the Wardens’ Vaults paving and masonry and the Watch Vault
+cap tiles (ALI-2022 through ALI-2025).

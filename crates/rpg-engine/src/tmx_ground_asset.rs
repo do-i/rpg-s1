@@ -828,16 +828,16 @@ mod tests {
     };
 
     const ASSET_BASE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
-    const TERRAIN_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/terrain-v7.tsx");
-    const FLOOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/floor.tsx");
-    const FLOOR_IMAGE_ASSET_PATH: &str = scenario_asset!("media/tilesets/floor.png");
-    const WALL_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/wall.tsx");
-    const ROOF_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/roof.tsx");
-    const DOOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/door.tsx");
-    const WINDOWS_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/windows.tsx");
-    const OUTDOOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/outdoor.tsx");
-    const SHOP_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shop.tsx");
-    const INTERIOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/interior.tsx");
+    const TERRAIN_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/terrain-v7.tsx");
+    const FLOOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/floor.tsx");
+    const FLOOR_IMAGE_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/floor.png");
+    const WALL_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/wall.tsx");
+    const ROOF_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/roof.tsx");
+    const DOOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/door.tsx");
+    const WINDOWS_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/windows.tsx");
+    const OUTDOOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/outdoor.tsx");
+    const SHOP_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/shop.tsx");
+    const INTERIOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/interior.tsx");
 
     fn ground_app() -> App {
         let mut app = App::new();
@@ -1035,7 +1035,9 @@ mod tests {
                 .document()
                 .external_tilesets()
                 .iter()
-                .find(|reference| reference.source().as_str() == "media/tilesets/terrain-v7.tsx")
+                .find(|reference| {
+                    reference.source().as_str() == "media/tilesets/shared/terrain-v7.tsx"
+                })
                 .unwrap()
                 .first_gid();
             let header = map.document().header();
@@ -1089,7 +1091,7 @@ mod tests {
             assert_eq!(atlas.index, tile.local_id() as usize);
             assert_eq!(
                 sprite.image.path().unwrap().path().to_string_lossy(),
-                scenario_asset!("media/tilesets/terrain-v7.png")
+                scenario_asset!("media/tilesets/shared/terrain-v7.png")
             );
         }
 
@@ -1166,7 +1168,9 @@ mod tests {
                 .document()
                 .external_tilesets()
                 .iter()
-                .find(|reference| reference.source().as_str() == "media/tilesets/outdoor.tsx")
+                .find(|reference| {
+                    reference.source().as_str() == "media/tilesets/shared/outdoor.tsx"
+                })
                 .unwrap()
                 .first_gid();
             (expected_count, outdoor_first_gid)
@@ -1563,26 +1567,26 @@ mod tests {
         for relative in [
             "media/maps/town_01_ardel.tmx",
             "media/maps/town_01_ardel_house_01.tmx",
-            "media/tilesets/outdoor.tsx",
-            "media/tilesets/outdoor.png",
-            "media/tilesets/shop.tsx",
-            "media/tilesets/shop.png",
-            "media/tilesets/interior.tsx",
-            "media/tilesets/interior.png",
-            "media/tilesets/floor.tsx",
-            "media/tilesets/floor.png",
-            "media/tilesets/wall.tsx",
-            "media/tilesets/wall.png",
-            "media/tilesets/roof.tsx",
-            "media/tilesets/roof.png",
-            "media/tilesets/door.tsx",
-            "media/tilesets/door.png",
-            "media/tilesets/windows.tsx",
-            "media/tilesets/windows.png",
-            "media/tilesets/CREDITS-floor.txt",
-            "media/tilesets/terrain-v7.tsx",
-            "media/tilesets/terrain-v7.png",
-            "media/tilesets/CREDITS-terrain.txt",
+            "media/tilesets/shared/outdoor.tsx",
+            "media/tilesets/shared/outdoor.png",
+            "media/tilesets/shared/shop.tsx",
+            "media/tilesets/shared/shop.png",
+            "media/tilesets/shared/interior.tsx",
+            "media/tilesets/shared/interior.png",
+            "media/tilesets/shared/floor.tsx",
+            "media/tilesets/shared/floor.png",
+            "media/tilesets/shared/wall.tsx",
+            "media/tilesets/shared/wall.png",
+            "media/tilesets/shared/roof.tsx",
+            "media/tilesets/shared/roof.png",
+            "media/tilesets/shared/door.tsx",
+            "media/tilesets/shared/door.png",
+            "media/tilesets/shared/windows.tsx",
+            "media/tilesets/shared/windows.png",
+            "media/tilesets/shared/CREDITS-floor.txt",
+            "media/tilesets/shared/terrain-v7.tsx",
+            "media/tilesets/shared/terrain-v7.png",
+            "media/tilesets/shared/CREDITS-terrain.txt",
             "data/maps/town_01_ardel_house_01.yaml",
         ] {
             assert_eq!(

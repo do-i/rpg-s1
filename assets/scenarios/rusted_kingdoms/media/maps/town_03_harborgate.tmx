@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="41" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="22" nextobjectid="26">
- <tileset firstgid="1" source="../tilesets/terrain-v7.tsx"/>
- <tileset firstgid="2049" source="../tilesets/outdoor.tsx"/>
- <tileset firstgid="2193" source="../tilesets/shop.tsx"/>
- <tileset firstgid="2249" source="../tilesets/collision.tsx"/>
- <tileset firstgid="2250" source="../tilesets/harbor_dock.tsx"/>
- <tileset firstgid="2256" source="../tilesets/windows.tsx"/>
- <tileset firstgid="2276" source="../tilesets/interior.tsx"/>
- <tileset firstgid="2336" source="../tilesets/roof.tsx"/>
- <tileset firstgid="2420" source="../tilesets/door.tsx"/>
- <tileset firstgid="2452" source="../tilesets/wall.tsx"/>
- <tileset firstgid="2632" source="../tilesets/floor.tsx"/>
+ <tileset firstgid="1" source="../tilesets/shared/terrain-v7.tsx"/>
+ <tileset firstgid="2049" source="../tilesets/shared/outdoor.tsx"/>
+ <tileset firstgid="2193" source="../tilesets/shared/shop.tsx"/>
+ <tileset firstgid="2249" source="../tilesets/shared/collision.tsx"/>
+ <tileset firstgid="2250" source="../tilesets/harborgate/harbor_dock.tsx"/>
+ <tileset firstgid="2256" source="../tilesets/shared/windows.tsx"/>
+ <tileset firstgid="2276" source="../tilesets/shared/interior.tsx"/>
+ <tileset firstgid="2336" source="../tilesets/shared/roof.tsx"/>
+ <tileset firstgid="2420" source="../tilesets/shared/door.tsx"/>
+ <tileset firstgid="2452" source="../tilesets/shared/wall.tsx"/>
+ <tileset firstgid="2632" source="../tilesets/shared/floor.tsx"/>
  <group id="13" name="Game Logic">
   <layer id="4" name="Collision" width="41" height="50" visible="0" locked="1">
    <data encoding="csv">

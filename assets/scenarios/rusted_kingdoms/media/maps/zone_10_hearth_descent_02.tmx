@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="64" height="48" tilewidth="32" tileheight="32" infinite="0" backgroundcolor="#211d19" nextlayerid="20" nextobjectid="3">
- <tileset firstgid="1" source="../tilesets/burned-shrine.tsx" />
- <tileset firstgid="81" source="../tilesets/collision.tsx" />
- <tileset firstgid="1000" source="../tilesets/terrain-v7.tsx" /><group id="1" name="Game Logic">
+ <tileset firstgid="1" source="../tilesets/burned_shrine/burned-shrine.tsx" />
+ <tileset firstgid="81" source="../tilesets/shared/collision.tsx" />
+ <tileset firstgid="1000" source="../tilesets/shared/terrain-v7.tsx" /><group id="1" name="Game Logic">
   <layer id="8" name="Collision" width="64" height="48" visible="0">
    <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
