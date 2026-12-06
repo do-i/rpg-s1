@@ -2436,8 +2436,9 @@ mod tests {
         // 207 since zone_01 gained a terrain-v7 ground layer on 2026-10-11.
         // Includes the Sunken Cave and Zone 08/09 expansions and Jep's Shaft.
         // 581 since 2026-12-06: the rebuilt Hearth Descent floor 4 lists three tilesets, not five.
-        assert_eq!(reference_count, 581);
-        assert_eq!(distinct_sources.len(), 32);
+        // 585 and 33 since the same day: Hearth Descent maps gained terrain-v7/terrain-v8 floors.
+        assert_eq!(reference_count, 585);
+        assert_eq!(distinct_sources.len(), 33);
     }
 
     #[test]

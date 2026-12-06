@@ -140,7 +140,7 @@ status. The required fields are intentionally repeated in each entry.
 | Group | License | Required notice | Status |
 | --- | --- | --- | --- |
 | LPC character sprites (party, NPC, enemy, object PNGs) | CC BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0, per layer | per-layer credits, e.g. `credits/01_aric_credits.txt` | approved by owner; missing party notices restored and full generator credits added, 2026-10-29 |
-| LPC terrain atlas (`terrain-v7.png`) | CC BY-SA 3.0 | `media/tilesets/shared/CREDITS-terrain.txt` | approved |
+| LPC terrain atlas (`terrain-v7.png`; derived `terrain-v8.png`) | CC BY-SA 3.0 | `media/tilesets/shared/CREDITS-terrain.txt` | approved |
 | Philosopher font and retained font notices | SIL OFL 1.1 | `*-OFL.txt` beside each font | approved; current font and notice text reviewed 2026-10-29 |
 
 Their TSX metadata is home-grown and listed in the home-grown table. Sound
@@ -222,6 +222,31 @@ effects are home-grown too.
 | Reviewer/date | Codex source-preservation and attribution review, 2026-10-19 |
 | Related port task/wave | M4.11 |
 | Notes/blocker | The permitted derivative preserves the complete original CREDITS-terrain.txt unchanged. CREDITS-floor.txt records the former mixed floor atlas and subsequent removal of all 56 LPC floor tiles; current floor.png is project-authored. Exact pixel and map-render comparisons verified preservation; Git LFS covers both PNGs. |
+
+### Asset entry: `ALI-2037` — LPC terrain atlas image, extended (terrain-v8)
+
+| Field | Value |
+| --- | --- |
+| Stable entry ID | `ALI-2037` |
+| Source path | Derived from `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v7.png` (`ALI-0009`) |
+| Destination path | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v8.png` |
+| Source SHA-256 | `d098d23fbe6bb51b53f5d719d05a8e620d393f9d831bb14d2ed201b650163b7b` |
+| Destination SHA-256 | `0e68b6933d37aa9520bd9c3e11686dd4c8334dd162e7f8975dff6f5ae7782b2a` |
+| Asset kind | tileset image |
+| Title/name | `[LPC] Terrains` with project additions (`terrain-v8`) |
+| Creator/rightsholder | the `ALI-0009` creators, as recorded by the pinned terrain credit; project additions by the repository author with Claude |
+| Source/evidence | `ALI-0009`; the first 2048 tiles are pixel-identical to terrain-v7.png |
+| License identifier/name | Creative Commons Attribution-ShareAlike 3.0 Unported (`CC-BY-SA-3.0`), inherited from `ALI-0009`; the additions are distributed under the same license |
+| License text/notice location | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); complete local attribution at `assets/scenarios/rusted_kingdoms/media/tilesets/shared/CREDITS-terrain.txt` |
+| Required attribution | Same as `ALI-0009`; identify terrain-v8 as a modified version of the LPC terrain atlas |
+| Modification status/details | Modified 2026-12-06: terrain-v7.png plus one appended 32 px row. Tile 2048 is a brown furnace floor made from terrain-v7 tile 112 (greyscale, auto-level, recoloured `#4a2e2a`–`#8a5e52`); tiles 2049–2079 are empty. Tiles 0–2047 are unchanged. |
+| Redistribution permission | yes, conditional on attribution, the CC BY-SA 3.0 notice, and ShareAlike terms |
+| Commercial-use permission | yes, conditional on CC BY-SA 3.0 compliance |
+| Derivative-work permission | yes, conditional on attribution, change identification, and ShareAlike terms |
+| Review status | `approved` |
+| Reviewer/date | repository owner approved the derived tile, 2026-12-06 |
+| Related port task/wave | wardens-vaults tileset cleanup |
+| Notes/blocker | Used by zone_10_hearth_descent_01_furnace_passage.tmx. New project additions to the LPC terrain atlas go here, not into terrain-v7.png. |
 
 ### Asset entry: `ALI-0011` — LPC terrain attribution record
 
@@ -930,12 +955,12 @@ Everything not listed above. Shared fields for every row:
 | ALI-2005 | in-house procedural music synthesis by Codex, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/bgm/Ruinwatch_Bells_Among_Old_Stone.mp3` | `11616de5a05d765fac86443e15e66e9b8b666113b61fbfd08466238683ed790a` | audio / town.ruinwatch v04; bright G-major town dance; 34.2857083 s, 4/4, 112 BPM; articulated flute, offbeat bowed chords, root/fifth bass and frame drums; owner-approved and promoted 2026-11-29; 48 kHz stereo, 320 kbps MP3; MIT; see asset-license-reviews.md |
 | ALI-2006 | in-house procedural music synthesis by Codex, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/bgm/Ashenveil_An_Unfinished_Remembrance.mp3` | `029edf81d51f90fccb50f1480ac2d2448ff795e4db40e58c89fd644387cb6c20` | audio / town.ashenveil v03; warm F-major town waltz; 36 s, 3/4, 120 quarter-note BPM; bowed melody, flute replies, frame drums and remembrance bells; owner-approved and promoted 2026-11-29; 48 kHz stereo, 320 kbps MP3; MIT; see asset-license-reviews.md |
 | ALI-2013 | in-house procedural music synthesis by Codex, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/bgm/Sunken_Cave_Lamplight_Below_the_Water.mp3` | `f3c405a26390b1143263a187c7e17322ecf01d7937bf14f7292b396703f0ee9c` | audio / zone.sunken_cave v06; D-dorian exploration; 40 s, 4/4, 96 BPM; flute, bowed current, water textures and second flute from 10 s easing down at 28–29 s; owner-approved and promoted 2026-11-29; 48 kHz stereo, 320 kbps MP3; MIT; see asset-license-reviews.md |
-| ALI-2022 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/wardens_vaults/wardens-vaults.png` | `8100349d6d7a21feb26965482cae550c7f4a8d968ce4b45d4cf4a5688da6039e` | Procedurally drawn Hearth Descent masonry and props |
-| ALI-2023 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/wardens_vaults/wardens-vaults.tsx` | `204f9fb1cfe6f3054d90dd164d8d2827d6ee26a8f1d178edad99fc8575c0697a` | Hearth Descent 32×32 Tiled atlas definitions |
+| ALI-2022 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/wardens_vaults/wardens-vaults.png` | `0ffe36492cceb855899e96de53e9a727334308dd3bcba52a90ce2909c9e3ee91` | Procedurally drawn Hearth Descent masonry and props |
+| ALI-2023 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/wardens_vaults/wardens-vaults.tsx` | `d718879a2dcedf883edb436fc854c6354853d24a41e1fbba85df46e38ab8370d` | Hearth Descent 32×32 Tiled atlas definitions |
 | ALI-2024 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/wardens_vaults/watch-vault-wall-top.png` | `f6030f81ae6789c14490baeb14bc3e3008388ac304c7224e5e85bfb0262b9921` | Procedurally drawn Hearth Descent masonry and props |
 | ALI-2025 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/wardens_vaults/watch-vault-wall-top.tsx` | `16b60aaa3801d3f6b1bd0b95c5a485798ca2cd37711df15b6681cc60b5bb1568` | Hearth Descent 32×32 Tiled atlas definitions |
-| ALI-2026 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01_watch_vault.tmx` | `b706dd9a28f1a8d9a25cdca566113ccd96fa26dd2b26194cf00fac92928c21cd` | Approved Watch Vault room |
-| ALI-2027 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01_furnace_passage.tmx` | `5a97b7033c348351455ebf695dfbc365674080e51c5b01f67e845ebeeeb73602` | Approved Furnace Passage room |
+| ALI-2026 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01_watch_vault.tmx` | `751d057c78f3a3ecf527ddcdbc73129368f8d40cc4e9db3cdc92ea22670ddfbd` | Approved Watch Vault room |
+| ALI-2027 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01_furnace_passage.tmx` | `97d2faa9e37cd5f4a0969c21de948d8e2da3ccdeb9005bc6a5db7c361bd083fb` | Approved Furnace Passage room |
 | ALI-2028 | author / Codex | `assets/scenarios/rusted_kingdoms/data/maps/zone_10_hearth_descent_01_watch_vault.yaml` | `628ba89ae5da70895da9027d646d0faccda1d8a84f1d3f788eada16106037c84` | Scenario map metadata |
 | ALI-2029 | author / Codex | `assets/scenarios/rusted_kingdoms/data/maps/zone_10_hearth_descent_01_furnace_passage.yaml` | `2c261742a09d5b34480f8300e9e22d5362449e4644f8505b4602570c23b8c831` | Scenario map metadata |
 | ALI-2031 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/burned_shrine/burned-shrine.png` | `663e5b59eb8e2bae6f1e9b71bb809ec7f959036ca6bb3cc00144bc2133cc0b53` | Burned Shrine atlas cut from wardens-vaults.png (ALI-2022) procedural masonry and props |
@@ -1030,10 +1055,10 @@ Everything not listed above. Shared fields for every row:
 | ALI-0926 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_09_volcanic_region.tmx` | `9c119f62317e4c493919fa0c1c69636e9e25e2e0516f80b55f92e22b5773638a` | map XML / zone_09_volcanic_region.tmx; owner-approved 80x80 red-magma battlefield redesign, 2026-11-30; latest owner-staged POC with collision overlay hidden; basalt spires and concealed cache; preserved boss and chest identities |
 | ALI-0927 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_final_stronghold.tmx` | `560c708b120ff46485061497227e971e4fa0dec95d757b4f78d9b9a5d44931fa` | map XML / owner-approved 88x77 Final Stronghold. Generated Gothic gatehouse and props, 2026-12-01 |
 | ALI-1001 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_core.tmx` | `5154fba45ccb89729c8f1c699ad83fb87889102daeba81ace64b5544131f2e79` | map XML / zone_10_hearth_core.tmx |
-| ALI-1002 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01.tmx` | `1dc608584c31897432d900cd05f18ddf58b2293b07bdcfe6ef14d99f8895669e` | map XML / zone_10_hearth_descent_01.tmx |
+| ALI-1002 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01.tmx` | `a40944f55aa7f7444a9e1face8d687abf720c5f59d4e30f279ceee363a2ff638` | map XML / zone_10_hearth_descent_01.tmx |
 | ALI-1003 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_02.tmx` | `af646d608c715a108b4f7fabc4e9d878adb4ea43da44fa798e3c49ceb6641f79` | map XML / Burned Shrine layout for Hearth Descent floor 2 |
-| ALI-1004 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_03.tmx` | `e3c2a6d61215f7c4cd51891b4f005f93f97fae8018df13c9765b24c4e2f6bc47` | map XML / The Dig Crew layout for Hearth Descent floor 3 |
-| ALI-1005 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_04.tmx` | `8ba1663a6bf9c5ae7b923ad1bc3395b313f1cb6a7f115ac9589c095f97532452` | map XML / zone_10_hearth_descent_04.tmx |
+| ALI-1004 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_03.tmx` | `2f60e7612987193217b9e0cad59663fc91d7a6f39c343421fdfe7ddd734ee67a` | map XML / The Dig Crew layout for Hearth Descent floor 3 |
+| ALI-1005 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_04.tmx` | `b12b3597f28897ce9bf4d0877bf6cf74f9e59bba6d2a527823844fcfc32cef38` | map XML / zone_10_hearth_descent_04.tmx |
 | ALI-1006 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_05.tmx` | `955dbb6d90554436a4240a5f1d09daa0a38ee86b20f80e39213e93e02f8cf8cf` | map XML / zone_10_hearth_descent_05.tmx |
 | ALI-1007 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_06.tmx` | `f37b26dd6c86ccec04fa3b113adac59c4748ab03d120ea5193e2ea657c182616` | map XML / zone_10_hearth_descent_06.tmx |
 | ALI-0750 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/sprites/npc/archer_base.tsx` | `836b51de7921a023a3954e2b2808a76bb044c47962732a6bbe489ab6718bde4a` | tileset XML / archer_base.tsx |
@@ -1130,6 +1155,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-1036 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/stone_stairs_up_right_32x32.png` | `c8088d5a3aeee510ebc45192ff5a039fd313b0c512e367031597f374cb25b3ba` | stone_stairs_up_right_32x32.png |
 | ALI-0837 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v7.md` | `fd2c0d5a9c254af8bd6ba8214a1d5d027919e7e517778fc0eaaf69f635e280fe` | markdown / terrain-v7.md |
 | ALI-0010 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v7.tsx` | `f4e952fca0dc452a32044245dc0ce750b24c7927bc3b10751d8760d32afcec8a` | TSX / terrain-v7 Tiled tileset metadata; 48 Wang tile rules for the 56 moved ground tiles transferred to floor.tsx; source rules for cleared tiles removed; all 48 floor rules subsequently remapped to terrain IDs (46 added, two already present), with the final 27 rules and their color previews restored after the PNG restoration, 2026-10-20 |
+| ALI-2038 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v8.tsx` | `79f4b3f6e7e5b9561e9393110b3178ef014d3ee1278b494c8c9353b40c7bfa98` | TSX / terrain-v8 Tiled tileset metadata; copy of terrain-v7.tsx (same Wang rules) for the 2080-slot terrain-v8.png, 2026-12-06 |
 | ALI-1037 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/wood_stairs_up_right_32x32_v4.png` | `2cbf85487226abe5e048c1a7a00e19fb5adb85ba32c51131fce074060ba9769a` | wood_stairs_up_right_32x32_v4.png |
 | ALI-1016 | author / AI agents | `assets/scenarios/rusted_kingdoms/validation-baseline.txt` | `37a2c5f2c6ea575828d560a64f5933ca9c338860f6b79d75f5d88db321c05a62` | text / validation-baseline.txt |
 | ALI-0929 | author / AI agents | `assets/settings.yaml` | `d6de41269817a10c1d34ef922ae96a9cbfa81b7251cdc4c8f3421261ef482612` | scenario YAML / settings.yaml |
