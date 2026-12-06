@@ -20,8 +20,3 @@ error rusted_kingdoms:data/classes/sorcerer.yaml#abilities[5].unlock_flag [flag.
 error rusted_kingdoms:data/classes/sorcerer.yaml#abilities[10].unlock_flag [flag.undefined] flag `story_ultimate_water` is consumed but never produced
 error rusted_kingdoms:data/classes/sorcerer.yaml#abilities[15].unlock_flag [flag.undefined] flag `story_ultimate_wind` is consumed but never produced
 error rusted_kingdoms:data/classes/sorcerer.yaml#abilities[20].unlock_flag [flag.undefined] flag `story_ultimate_earth` is consumed but never produced
-
-# --- Burned Shrine proof of concept: not yet wired into the world ---
-# `poc-zone_10_hearth_descent_02.tmx` is a layout review for Hearth Descent floor 2. No portal
-# or region uses it yet; delete this line when it replaces the shipped floor 2 or is removed.
-error rusted_kingdoms:data/transport.yaml#regions [transport.region_missing] map `poc-zone_10_hearth_descent_02` belongs to no atlas region

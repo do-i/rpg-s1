@@ -1093,7 +1093,7 @@ mod tests {
                     .is_file()
             );
         }
-        assert_eq!(maps.len(), 92);
+        assert_eq!(maps.len(), 91);
         // Distinct tilesets include shrine props, collision, harbor docks and the snowbound lodge.
         // The interiors share one project-authored `interior/interior.tsx`, because the
         // third-party tileset pack it replaced forbids redistribution.

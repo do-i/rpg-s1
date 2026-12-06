@@ -113,8 +113,8 @@
         <object id="5" name="to_hearth_descent_02" x="1408" y="864" width="32" height="32">
           <properties>
             <property name="target_map" value="zone_10_hearth_descent_02" />
-            <property name="target_position_x" type="int" value="5" />
-            <property name="target_position_y" type="int" value="9" />
+            <property name="target_position_x" type="int" value="16" />
+            <property name="target_position_y" type="int" value="41" />
           </properties>
         </object>
       </objectgroup>

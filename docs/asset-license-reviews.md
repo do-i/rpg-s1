@@ -388,3 +388,15 @@ reciprocal stairs to both wings, the existing Stronghold, and the existing
 Floor 2 chamber. The shared cap atlas uses 14 pixel-distinct tiles with Tiled
 rotations and reflections. The Ashen Warden and Elise dialogue retain their
 existing identities.
+
+## Burned Shrine promotion
+
+The owner approved the 64×48 Hearth Descent Floor 2 layout on December 5,
+2026. ALI-1003 covers the installed map. ALI-2031 and ALI-2032 cover the
+procedurally drawn Burned Shrine atlas and its Tiled definitions. The masonry
+and stairs derive from the project's Wardens' Vaults atlas (ALI-2022). The
+tileset follows the repository's home-grown MIT policy. The packed tileset
+groups each object together. The hearth uses repurposed shrine masonry, one
+reusable translucent ash tile, and two unmodified transparent Terrain v7 tiles
+referenced directly from the existing CC BY-SA 3.0 tileset. The Terrain v7
+credits remain in the existing terrain credits file.

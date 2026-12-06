@@ -2306,7 +2306,7 @@ mod tests {
                 .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
         }
 
-        assert_eq!(files.len(), 92);
+        assert_eq!(files.len(), 91);
     }
 
     #[test]
@@ -2426,8 +2426,8 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 92);
-        assert_eq!(parsed_documents, 92);
+        assert_eq!(files.len(), 91);
+        assert_eq!(parsed_documents, 91);
         // Zero: every shipped map references its tilesets externally, so the parser's inline
         // branch has no production exercise; keep the count asserted so that reappearing is a decision rather than a surprise.
         assert_eq!(inline_tilesets, 0);
@@ -2435,7 +2435,7 @@ mod tests {
         // single project-authored `interior.tsx`; each map that listed several now lists one.
         // 207 since zone_01 gained a terrain-v7 ground layer on 2026-10-11.
         // Includes the Sunken Cave and Zone 08/09 expansions and the basalt prop sheet.
-        assert_eq!(reference_count, 584);
+        assert_eq!(reference_count, 580);
         assert_eq!(distinct_sources.len(), 30);
     }
 
@@ -2534,14 +2534,14 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 92);
+        assert_eq!(files.len(), 91);
         // Every map carries the empty Variation, Details and Shadows layers.
-        assert_eq!(layer_count, 848);
+        assert_eq!(layer_count, 839);
         // Includes the expanded Zone 02, 88x77 Sunken Cave and both 80x80 Zones 08/09.
-        assert_eq!(gid_count, 1126330);
+        assert_eq!(gid_count, 1124548);
         assert_eq!(
             flip_combination_counts,
-            [1118623, 5100, 1008, 1001, 331, 245, 14, 8]
+            [1116705, 5112, 1015, 1012, 429, 246, 21, 8]
         );
     }
 
@@ -2609,16 +2609,16 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 92);
-        assert_eq!(portal_groups, 91);
+        assert_eq!(files.len(), 91);
+        assert_eq!(portal_groups, 90);
         assert_eq!(boss_groups, 12);
         assert_eq!(box_groups, 20);
-        assert_eq!(objects, 265);
+        assert_eq!(objects, 263);
         assert_eq!(zero_sized_objects, 4);
-        assert_eq!(runtime_portals, 184);
-        assert_eq!(properties, 620);
-        assert_eq!(property_strings, 252);
-        assert_eq!(property_integers, 368);
+        assert_eq!(runtime_portals, 182);
+        assert_eq!(properties, 614);
+        assert_eq!(property_strings, 250);
+        assert_eq!(property_integers, 364);
         assert_eq!(property_floats, 0);
         assert_eq!(property_booleans, 0);
     }

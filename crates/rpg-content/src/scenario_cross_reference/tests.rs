@@ -1011,9 +1011,7 @@ fn the_shipped_scenario_matches_the_known_diagnostic_inventory() {
         .map(ToString::to_string)
         .collect::<Vec<_>>();
 
-    // The four accepted Sorcerer ultimate diagnostics and the unplaced Burned Shrine
-    // proof of concept, and nothing else.
-    assert_eq!(errors.len(), 5, "shipped errors changed:\n{errors:#?}");
+    assert_eq!(errors.len(), 4, "shipped errors changed:\n{errors:#?}");
     assert_eq!(
         report
             .errors()
@@ -1027,7 +1025,6 @@ fn the_shipped_scenario_matches_the_known_diagnostic_inventory() {
             .filter_map(|finding| finding.message.split('`').nth(1))
             .collect::<BTreeSet<_>>(),
         BTreeSet::from([
-            "poc-zone_10_hearth_descent_02",
             "story_ultimate_earth",
             "story_ultimate_fire",
             "story_ultimate_water",
@@ -1093,7 +1090,7 @@ fn audits_the_complete_shipped_scenario_with_the_production_validator() {
     // flags are consumed by `data/classes/sorcerer.yaml` and produced by nothing. Repairing
     // that is a content decision, so the count is asserted here and mirrored by
     // the package's own `validation-baseline.txt`, which CI gates against.
-    assert_eq!(errors.len(), 5, "shipped diagnostics changed:\n{errors:#?}");
+    assert_eq!(errors.len(), 4, "shipped diagnostics changed:\n{errors:#?}");
     assert_eq!(
         warnings.len(),
         0,
@@ -1105,7 +1102,7 @@ fn audits_the_complete_shipped_scenario_with_the_production_validator() {
             .filter(|finding| finding.code == "flag.undefined")
             .count(),
         4,
-        "every other remaining error should be an undefined flag"
+        "every remaining error should be an undefined flag"
     );
     let undefined_flags = report
         .errors()
