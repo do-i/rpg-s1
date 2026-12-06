@@ -2435,7 +2435,8 @@ mod tests {
         // single project-authored `interior.tsx`; each map that listed several now lists one.
         // 207 since zone_01 gained a terrain-v7 ground layer on 2026-10-11.
         // Includes the Sunken Cave and Zone 08/09 expansions and Jep's Shaft.
-        assert_eq!(reference_count, 583);
+        // 581 since 2026-12-06: the rebuilt Hearth Descent floor 4 lists three tilesets, not five.
+        assert_eq!(reference_count, 581);
         assert_eq!(distinct_sources.len(), 32);
     }
 
@@ -2535,12 +2536,12 @@ mod tests {
         }
 
         assert_eq!(files.len(), 91);
-        assert_eq!(layer_count, 838);
-        // Includes the 92x80 Dig Crew chamber.
-        assert_eq!(gid_count, 1181646);
+        assert_eq!(layer_count, 834);
+        // Includes the 92x80 Dig Crew chamber and the 48x32 rebuilt Hearth Descent floor 4.
+        assert_eq!(gid_count, 1187544);
         assert_eq!(
             flip_combination_counts,
-            [1173358, 5297, 1194, 1093, 429, 246, 21, 8]
+            [1179192, 5311, 1196, 1099, 471, 246, 21, 8]
         );
     }
 
