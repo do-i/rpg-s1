@@ -2439,7 +2439,8 @@ mod tests {
         // 585 and 33 since the same day: Hearth Descent maps gained terrain-v7/terrain-v8 floors.
         // 584 and 32 since the same day: Final Stronghold's flattened terrain-backing seams became
         // terrain-v7 Rock_Black floor plus Rock_Dark edge tiles.
-        assert_eq!(reference_count, 584);
+        // 585 since the same day: Final Stronghold props reuse wardens-vaults tiles.
+        assert_eq!(reference_count, 585);
         assert_eq!(distinct_sources.len(), 32);
     }
 
