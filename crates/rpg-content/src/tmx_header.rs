@@ -2437,8 +2437,10 @@ mod tests {
         // Includes the Sunken Cave and Zone 08/09 expansions and Jep's Shaft.
         // 581 since 2026-12-06: the rebuilt Hearth Descent floor 4 lists three tilesets, not five.
         // 585 and 33 since the same day: Hearth Descent maps gained terrain-v7/terrain-v8 floors.
-        assert_eq!(reference_count, 585);
-        assert_eq!(distinct_sources.len(), 33);
+        // 584 and 32 since the same day: Final Stronghold's flattened terrain-backing seams became
+        // terrain-v7 Rock_Black floor plus Rock_Dark edge tiles.
+        assert_eq!(reference_count, 584);
+        assert_eq!(distinct_sources.len(), 32);
     }
 
     #[test]
