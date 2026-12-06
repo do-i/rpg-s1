@@ -828,7 +828,7 @@ mod tests {
     };
 
     const ASSET_BASE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
-    const TERRAIN_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/terrain-v7.tsx");
+    const TERRAIN_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/terrain-v8.tsx");
     const FLOOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/floor.tsx");
     const FLOOR_IMAGE_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/floor.png");
     const WALL_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/wall.tsx");
@@ -1036,7 +1036,7 @@ mod tests {
                 .external_tilesets()
                 .iter()
                 .find(|reference| {
-                    reference.source().as_str() == "media/tilesets/shared/terrain-v7.tsx"
+                    reference.source().as_str() == "media/tilesets/shared/terrain-v8.tsx"
                 })
                 .unwrap()
                 .first_gid();
@@ -1091,7 +1091,7 @@ mod tests {
             assert_eq!(atlas.index, tile.local_id() as usize);
             assert_eq!(
                 sprite.image.path().unwrap().path().to_string_lossy(),
-                scenario_asset!("media/tilesets/shared/terrain-v7.png")
+                scenario_asset!("media/tilesets/shared/terrain-v8.png")
             );
         }
 
@@ -1099,7 +1099,7 @@ mod tests {
         let image_handle = query.iter(world).next().unwrap().1.image.clone();
         assert_eq!(
             images.get(&image_handle).unwrap().size(),
-            UVec2::new(1024, 2048)
+            UVec2::new(1024, 2080)
         );
         let bottom_right = query
             .iter(world)
@@ -1584,8 +1584,8 @@ mod tests {
             "media/tilesets/shared/windows.tsx",
             "media/tilesets/shared/windows.png",
             "media/tilesets/shared/CREDITS-floor.txt",
-            "media/tilesets/shared/terrain-v7.tsx",
-            "media/tilesets/shared/terrain-v7.png",
+            "media/tilesets/shared/terrain-v8.tsx",
+            "media/tilesets/shared/terrain-v8.png",
             "media/tilesets/shared/CREDITS-terrain.txt",
             "data/maps/town_01_ardel_house_01.yaml",
         ] {

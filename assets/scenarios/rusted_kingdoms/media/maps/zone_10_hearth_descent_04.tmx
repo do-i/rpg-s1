@@ -3,7 +3,7 @@
  <tileset firstgid="1" source="../tilesets/shared/collision.tsx"/>
  <tileset firstgid="2" source="../tilesets/wardens_vaults/wardens-vaults.tsx"/>
  <tileset firstgid="164" source="../tilesets/wardens_vaults/watch-vault-wall-top.tsx"/>
- <tileset firstgid="178" source="../tilesets/shared/terrain-v7.tsx"/>
+ <tileset firstgid="178" source="../tilesets/shared/terrain-v8.tsx"/>
  <group id="7" name="Game Logic">
   <group id="8" name="Triggers">
    <objectgroup id="4" name="portals">

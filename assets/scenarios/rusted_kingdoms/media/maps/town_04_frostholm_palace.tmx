@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="25" height="13" tilewidth="32" tileheight="32" infinite="0" nextlayerid="22" nextobjectid="6">
- <tileset firstgid="5000" source="../tilesets/shared/terrain-v7.tsx"/>
+ <tileset firstgid="5000" source="../tilesets/shared/terrain-v8.tsx"/>
  <tileset firstgid="7120" source="../tilesets/shared/collision.tsx"/>
  <tileset firstgid="7121" source="../tilesets/shared/windows.tsx"/>
  <tileset firstgid="7141" source="../tilesets/shared/interior.tsx"/>

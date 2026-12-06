@@ -287,7 +287,7 @@ approval is complete; in-game listening remains pending.
 The owner approved the 80×80 POC and explicitly requested promotion.
 `ALI-0340`, `media/maps/zone_08_corrupted_forest.tmx`, was replaced byte-for-byte
 with the approved `poc_zone_08_corrupted_forest.tmx`. The map uses existing
-terrain-v7 ground/edge families and existing outdoor, deadwood, marshland,
+terrain-v7 (now terrain-v8) ground/edge families and existing outdoor, deadwood, marshland,
 shrine, ruin-border and chest tilesets. No new third-party or generated image
 assets were introduced; their existing attribution and licenses remain in force.
 The layout and TMX authoring are author-directed work by Codex under the
@@ -315,7 +315,7 @@ overlay for production (SHA-256 `55d5ea8f27b9596182e8e006d9482d1cdc48b5969d6585c
 The original red-magma review hash and the owner-staged input hash are
 recorded separately in promotion.json; source backups preserve both versions.
 The composition and TMX authoring are author-directed work by Codex under MIT.
-Existing terrain-v7, outdoor, ancient-ruins, storage and chest artwork retain
+Existing terrain-v7 (now terrain-v8), outdoor, ancient-ruins, storage and chest artwork retain
 their existing attribution and licenses. The corrected deadwood includes the
 owner's southwest examples with repeated middle rows and solid root footprints.
 
@@ -360,7 +360,7 @@ forecourt props, readable atlas, and foreground placement. ALI-0927 promotes
 that composition. The only visible changes during gameplay integration are
 the three existing chest sprites. ALI-2018 and ALI-2019 cover the atlas and
 TSX. ALI-2020 and ALI-2021 cover the seam-backing PNG and TSX. The existing
-terrain-v7 tileset retains its attribution. The atlas uses original
+terrain-v7 (now terrain-v8) tileset retains its attribution. The atlas uses original
 author-directed OpenAI imagegen outputs. The gatehouse and props were
 generated separately, cropped, scaled proportionally, and packed onto a
 32×32 tile grid. These assets follow the repository's home-grown MIT policy.

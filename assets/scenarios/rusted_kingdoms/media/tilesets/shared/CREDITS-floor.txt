@@ -1,3 +1,6 @@
+Note, 2026-12-06: terrain-v7.png/.tsx were replaced by terrain-v8.png/.tsx, which keep
+tiles 0-2047 and every Wang rule unchanged; terrain-v7 mentions below are historical.
+
 Floor atlas consolidation, 2026-10-19
 
 floor.png now contains 81 project-authored 32x32 tiles from interior, town,

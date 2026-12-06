@@ -140,7 +140,7 @@ status. The required fields are intentionally repeated in each entry.
 | Group | License | Required notice | Status |
 | --- | --- | --- | --- |
 | LPC character sprites (party, NPC, enemy, object PNGs) | CC BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0, per layer | per-layer credits, e.g. `credits/01_aric_credits.txt` | approved by owner; missing party notices restored and full generator credits added, 2026-10-29 |
-| LPC terrain atlas (`terrain-v7.png`; derived `terrain-v8.png`) | CC BY-SA 3.0 | `media/tilesets/shared/CREDITS-terrain.txt` | approved |
+| LPC terrain atlas (`terrain-v8.png`, modified) | CC BY-SA 3.0 | `media/tilesets/shared/CREDITS-terrain.txt` | approved |
 | Philosopher font and retained font notices | SIL OFL 1.1 | `*-OFL.txt` beside each font | approved; current font and notice text reviewed 2026-10-29 |
 
 Their TSX metadata is home-grown and listed in the home-grown table. Sound
@@ -198,55 +198,30 @@ effects are home-grown too.
 | Related port task/wave | M4.15 |
 | Notes/blocker | The not-applicable fields are intentional because this file is a generated factual attribution notice. Its creators, layer paths, license choices, and source links are necessary evidence for the associated sprite and must not be removed. |
 
-### Asset entry: `ALI-0009` — LPC terrain atlas image
+### Asset entry: `ALI-0009` — LPC terrain atlas image (terrain-v8)
 
 | Field | Value |
 | --- | --- |
 | Stable entry ID | `ALI-0009` |
 | Source path | Imported at project inception |
-| Destination path | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v7.png` |
+| Destination path | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v8.png` |
 | Source SHA-256 | `d098d23fbe6bb51b53f5d719d05a8e620d393f9d831bb14d2ed201b650163b7b` |
-| Destination SHA-256 | `d098d23fbe6bb51b53f5d719d05a8e620d393f9d831bb14d2ed201b650163b7b` |
+| Destination SHA-256 | `0e68b6933d37aa9520bd9c3e11686dd4c8334dd162e7f8975dff6f5ae7782b2a` |
 | Asset kind | tileset image |
-| Title/name | `[LPC] Terrains` (`terrain-v7`) |
+| Title/name | `[LPC] Terrains` (`terrain-v8`, formerly `terrain-v7`) |
 | Creator/rightsholder | bluecarrot16; Lanea Zimmerman (Sharm); Daniel Eddeland (Daneeklu); Richard Kettering (Jetrel); Zachariah Husiar (Zabin); Hyptosis; Casper Nilsson; Buko Studios; Nushio; ZaPaper; billknye; William Thompson; caeles; Redshrike; Bertram; Rayane Félix (RayaneFLX), as recorded by the pinned terrain credit |
 | Source/evidence | Exact pinned source file and source LFS declaration; source import commit `cb425944cff27b5b25b632aa264be9c726d0c147` (`Add terrain packs`); pinned `rusted_kingdoms/assets/tilesets/ground/CREDITS-terrain.txt`, which identifies every component collection, creator, license choice, and OpenGameArt source URL; source README Credits and Attribution section; inspected 2026-08-10 |
 | License identifier/name | Creative Commons Attribution-ShareAlike 3.0 Unported (`CC-BY-SA-3.0`). The preserved source notice offers CC BY-SA 3.0 for every ShareAlike component and CC BY 3.0 for the two attribution-only components; CC BY-SA 3.0 is the selected distribution license for the combined atlas. |
 | License text/notice location | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); complete local attribution at `assets/scenarios/rusted_kingdoms/media/tilesets/shared/CREDITS-terrain.txt` |
 | Required attribution | Preserve the complete creator, component-title, license, and source-link record in `assets/scenarios/rusted_kingdoms/media/tilesets/shared/CREDITS-terrain.txt`; identify the combined terrain atlas as LPC artwork distributed under CC BY-SA 3.0; keep the notice reasonably discoverable in a shipped game. |
-| Modification status/details | Originally modified 2026-10-19 by moving 56 ground tiles to floor.png. Restored by the repository owner on 2026-10-20 to the original source image; destination SHA-256 now matches Source SHA-256. The restored image was left byte-identical while removing the final 31 terrain duplicates from floor.png and remapping their map references. |
+| Modification status/details | Originally modified 2026-10-19 by moving 56 ground tiles to floor.png. Restored by the repository owner on 2026-10-20 to the original source image; destination SHA-256 now matches Source SHA-256. The restored image was left byte-identical while removing the final 31 terrain duplicates from floor.png and remapping their map references. Modified 2026-12-06 and renamed terrain-v8.png: one 32 px row appended; tile 2048 is a brown furnace floor recoloured from tile 112 (greyscale, auto-level, `#4a2e2a`–`#8a5e52`); tiles 2049–2079 are empty; tiles 0–2047 are unchanged, so Destination SHA-256 no longer matches Source SHA-256. The change is identified in the shipped CREDITS-terrain.txt. Owner approved the tile 2026-12-06; the license terms are unchanged. |
 | Redistribution permission | yes, conditional on attribution, the CC BY-SA 3.0 notice, and ShareAlike terms |
 | Commercial-use permission | yes, conditional on CC BY-SA 3.0 compliance |
 | Derivative-work permission | yes, conditional on attribution, change identification, and ShareAlike terms |
 | Review status | `approved` |
 | Reviewer/date | Codex source-preservation and attribution review, 2026-10-19 |
 | Related port task/wave | M4.11 |
-| Notes/blocker | The permitted derivative preserves the complete original CREDITS-terrain.txt unchanged. CREDITS-floor.txt records the former mixed floor atlas and subsequent removal of all 56 LPC floor tiles; current floor.png is project-authored. Exact pixel and map-render comparisons verified preservation; Git LFS covers both PNGs. |
-
-### Asset entry: `ALI-2037` — LPC terrain atlas image, extended (terrain-v8)
-
-| Field | Value |
-| --- | --- |
-| Stable entry ID | `ALI-2037` |
-| Source path | Derived from `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v7.png` (`ALI-0009`) |
-| Destination path | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v8.png` |
-| Source SHA-256 | `d098d23fbe6bb51b53f5d719d05a8e620d393f9d831bb14d2ed201b650163b7b` |
-| Destination SHA-256 | `0e68b6933d37aa9520bd9c3e11686dd4c8334dd162e7f8975dff6f5ae7782b2a` |
-| Asset kind | tileset image |
-| Title/name | `[LPC] Terrains` with project additions (`terrain-v8`) |
-| Creator/rightsholder | the `ALI-0009` creators, as recorded by the pinned terrain credit; project additions by the repository author with Claude |
-| Source/evidence | `ALI-0009`; the first 2048 tiles are pixel-identical to terrain-v7.png |
-| License identifier/name | Creative Commons Attribution-ShareAlike 3.0 Unported (`CC-BY-SA-3.0`), inherited from `ALI-0009`; the additions are distributed under the same license |
-| License text/notice location | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); complete local attribution at `assets/scenarios/rusted_kingdoms/media/tilesets/shared/CREDITS-terrain.txt` |
-| Required attribution | Same as `ALI-0009`; identify terrain-v8 as a modified version of the LPC terrain atlas |
-| Modification status/details | Modified 2026-12-06: terrain-v7.png plus one appended 32 px row. Tile 2048 is a brown furnace floor made from terrain-v7 tile 112 (greyscale, auto-level, recoloured `#4a2e2a`–`#8a5e52`); tiles 2049–2079 are empty. Tiles 0–2047 are unchanged. |
-| Redistribution permission | yes, conditional on attribution, the CC BY-SA 3.0 notice, and ShareAlike terms |
-| Commercial-use permission | yes, conditional on CC BY-SA 3.0 compliance |
-| Derivative-work permission | yes, conditional on attribution, change identification, and ShareAlike terms |
-| Review status | `approved` |
-| Reviewer/date | repository owner approved the derived tile, 2026-12-06 |
-| Related port task/wave | wardens-vaults tileset cleanup |
-| Notes/blocker | Used by zone_10_hearth_descent_01_furnace_passage.tmx. New project additions to the LPC terrain atlas go here, not into terrain-v7.png. |
+| Notes/blocker | The permitted derivative preserves the complete original text of CREDITS-terrain.txt; a modifications section is appended after it. CREDITS-floor.txt records the former mixed floor atlas and subsequent removal of all 56 LPC floor tiles; current floor.png is project-authored. Exact pixel and map-render comparisons verified preservation; Git LFS covers both PNGs. terrain-v7.png/.tsx were deleted 2026-12-06 after every map moved to terrain-v8 with identical tile IDs. New project additions to the LPC terrain atlas go into terrain-v8.png and must be listed in CREDITS-terrain.txt. |
 
 ### Asset entry: `ALI-0011` — LPC terrain attribution record
 
@@ -256,7 +231,7 @@ effects are home-grown too.
 | Source path | Imported at project inception |
 | Destination path | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/CREDITS-terrain.txt` |
 | Source SHA-256 | `79c07c5b15b57a08bcf7c7fde6f56341c8055c587eb470468010ec04b2b38c7c` |
-| Destination SHA-256 | `79c07c5b15b57a08bcf7c7fde6f56341c8055c587eb470468010ec04b2b38c7c` |
+| Destination SHA-256 | `9ecb1d9df546bb7dc12259e299d0106fd7a33ac8f32fb034043b93947d464ade` |
 | Asset kind | license text |
 | Title/name | `[LPC] Terrains` component attribution record |
 | Creator/rightsholder | not-applicable; this factual notice identifies the creators and licenses for the associated terrain artwork |
@@ -264,7 +239,7 @@ effects are home-grown too.
 | License identifier/name | not-applicable; retained as the required attribution and license-choice record for `ALI-0009` and `ALI-0010` |
 | License text/notice location | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) applies to the combined associated atlas; this file is its local attribution notice |
 | Required attribution | Preserve this file unmodified and keep it reasonably discoverable in a shipped game. |
-| Modification status/details | Unmodified: source and destination are byte-for-byte identical. |
+| Modification status/details | 2026-12-06: original text kept byte-for-byte; a `Modifications in this project` section was appended to identify the terrain-v8 changes required by CC BY-SA 3.0. |
 | Redistribution permission | yes; redistribution preserves the associated asset's required attribution |
 | Commercial-use permission | yes; this is a required factual attribution record, not independently exploited artwork |
 | Derivative-work permission | not-applicable; preserve the factual attribution unmodified |
@@ -959,7 +934,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-2023 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/wardens_vaults/wardens-vaults.tsx` | `d718879a2dcedf883edb436fc854c6354853d24a41e1fbba85df46e38ab8370d` | Hearth Descent 32×32 Tiled atlas definitions |
 | ALI-2024 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/wardens_vaults/watch-vault-wall-top.png` | `f6030f81ae6789c14490baeb14bc3e3008388ac304c7224e5e85bfb0262b9921` | Procedurally drawn Hearth Descent masonry and props |
 | ALI-2025 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/wardens_vaults/watch-vault-wall-top.tsx` | `16b60aaa3801d3f6b1bd0b95c5a485798ca2cd37711df15b6681cc60b5bb1568` | Hearth Descent 32×32 Tiled atlas definitions |
-| ALI-2026 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01_watch_vault.tmx` | `751d057c78f3a3ecf527ddcdbc73129368f8d40cc4e9db3cdc92ea22670ddfbd` | Approved Watch Vault room |
+| ALI-2026 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01_watch_vault.tmx` | `791505ab6660ff554e70280ab265453960a39e5d382a7dfd2eee9cd43d6708ae` | Approved Watch Vault room |
 | ALI-2027 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01_furnace_passage.tmx` | `97d2faa9e37cd5f4a0969c21de948d8e2da3ccdeb9005bc6a5db7c361bd083fb` | Approved Furnace Passage room |
 | ALI-2028 | author / Codex | `assets/scenarios/rusted_kingdoms/data/maps/zone_10_hearth_descent_01_watch_vault.yaml` | `628ba89ae5da70895da9027d646d0faccda1d8a84f1d3f788eada16106037c84` | Scenario map metadata |
 | ALI-2029 | author / Codex | `assets/scenarios/rusted_kingdoms/data/maps/zone_10_hearth_descent_01_furnace_passage.yaml` | `2c261742a09d5b34480f8300e9e22d5362449e4644f8505b4602570c23b8c831` | Scenario map metadata |
@@ -1003,7 +978,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-0129 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/images/ui/ember_atlas.png` | `fedc104155fd24406064ef471417fbaf828070c968f8d6d83fa6d481a54aa659` | image / Ember Atlas parchment base map |
 | ALI-1033 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/images/ui/menu_icons.png` | `dff42183adf7aab93a38b669e0e0fac6c68623741cbdc95bc61a2cfd7b8be644` | image / menu_icons.png |
 | ALI-0318 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/rusted_kingdoms.tiled-project` | `7ff120b8a32974ec9a29c77a2972e85e5a6e8e9bd624b55287e634c8831d219f` | tiled project / rusted_kingdoms.tiled-project |
-| ALI-0008 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel.tmx` | `c4c9a2021cd0da1fe0b894aa94eef95a201896b78ac1aabc7656e9ca70d67cf9` | TMX / Ardel town map (`town_01_ardel`) |
+| ALI-0008 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel.tmx` | `088bea94db07dc6937e7746a7ec03001bef095bef0af4ea94db839ec9a92b58f` | TMX / Ardel town map (`town_01_ardel`) |
 | ALI-0994 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_epilogue.tmx` | `3a0101c7b5db47e62741d46f6aa51ad04c4e0faa63e4f182b3ec4efe27ac3f36` | map XML / town_01_ardel_epilogue.tmx |
 | ALI-0035 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_house_01.tmx` | `89407c7853ca9e830ac7f3bf5a82ac9e4cbbe008101e953ac8b19314811f658e` | Tiled map / town_01_ardel_house_01.tmx |
 | ALI-0319 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_inn_01.tmx` | `4990d3172ca1e5af6f3b13389f174ebbbde673b80a0557a0794750556ab61186` | map XML / town_01_ardel_inn_01.tmx |
@@ -1013,52 +988,52 @@ Everything not listed above. Shared fields for every row:
 | ALI-1043 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shop_item.tmx` | `4374fe372d9da7f496c7d5c41729144a6d69cebc06e1079513af141f12dcc7b9` | map XML / Ardel Item Shop |
 | ALI-1041 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shop_armor.tmx` | `dd0794058cc94bbd9d7911331382ef8eb15b0098e180a01fa1c864738c6903d7` | map XML / Ardel Armor Shop |
 | ALI-0321 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01_ardel_shrine.tmx` | `0dc009f385dc096e179d943f5df70d035e22bd598bc358d60c8e890f22efd73b` | map XML / town_01_ardel_shrine.tmx |
-| ALI-0322 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_02_millhaven.tmx` | `aa3abe49920c82f90b0615d5a2f6e7f20861282d3636c981551c79bbada78a8d` | map XML / town_02_millhaven.tmx |
+| ALI-0322 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_02_millhaven.tmx` | `0ea22589de0333c8251300a2af0c82b109346f2c5a18fefbbb0f2b5dfcf780dc` | map XML / town_02_millhaven.tmx |
 | ALI-0323 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_02_millhaven_inn.tmx` | `b586e4717a8c5ec1313a69ebf8db499e5ebc5e49de3e07aecdf35f371d69a734` | map XML / town_02_millhaven_inn.tmx |
 | ALI-0324 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_02_millhaven_mill.tmx` | `f89e1aed97dd0074cab0be790c79b374866898106317d8198739d6da5e762282` | map XML / town_02_millhaven_mill.tmx |
 | ALI-0325 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_02_millhaven_shop.tmx` | `4eb13bc2beb1ce168356bd649989b4fdfa94d518ca5654aa5284fa4dd2970849` | map XML / town_02_millhaven_shop.tmx |
-| ALI-0995 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_harborgate.tmx` | `c6ee1830352ee8efe39337b5f609a161623c1de0280c9d594f668d807ff1d714` | map XML / town_03_harborgate.tmx |
+| ALI-0995 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_harborgate.tmx` | `9e478fb8e3d9f929ec102eed22978312d5fba8ea9fe6797063d5641f56563c98` | map XML / town_03_harborgate.tmx |
 | ALI-0996 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_harborgate_harbormaster.tmx` | `2144e27939fcf6cf2e5739af39019117326a9fe4d6aaa7e45ed0c2cbd89e1f9e` | map XML / town_03_harborgate_harbormaster.tmx |
 | ALI-0997 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_harborgate_inn.tmx` | `d8016f05bceb773ba8f0b69352ded36b519e902cdb2c04258dea7ace22c5c05b` | map XML / town_03_harborgate_inn.tmx |
 | ALI-0998 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_harborgate_quarantine.tmx` | `fa931e202ceb03cdf2a217cefb75590efb41e23af98a453161dee7694e331e12` | map XML / town_03_harborgate_quarantine.tmx |
 | ALI-0999 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_harborgate_shop.tmx` | `f6baf5356bfdfd32f27db2c4f11a032ef4557610380a489cc5900d5ea0df88d5` | map XML / town_03_harborgate_shop.tmx |
-| ALI-0913 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch.tmx` | `c5cc2fdc6868c7f28b5aae5f4db996549e21aa7646318b84972b2dfb7aa14d5a` | map XML / town_03_ruinwatch.tmx |
+| ALI-0913 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch.tmx` | `4abc70843f5cc7603ef11bb3154e89c7768dd875af8f3a7af2aa71637931bb47` | map XML / town_03_ruinwatch.tmx |
 | ALI-0326 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch_inn.tmx` | `879690ff4c7d054f2e2e3467f7b067e93b44145ebe120074e33d340917604fa7` | map XML / town_03_ruinwatch_inn.tmx |
 | ALI-0914 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch_monastery_vaults.tmx` | `5383c5238d076c3c9904576279391d9708ee8516004b73b1fc55109368ec0b62` | map XML / town_03_ruinwatch_monastery_vaults.tmx |
 | ALI-0327 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch_shop.tmx` | `3460725e2956b84c4dfffca2218ca08c970e87a90a178cb8f19a32da9e38872b` | map XML / town_03_ruinwatch_shop.tmx |
-| ALI-0915 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm.tmx` | `4ec7fccddd22631428725ec50c74f107daa1583652b915430bd802c7287c0e67` | map XML / town_04_frostholm.tmx |
+| ALI-0915 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm.tmx` | `912c9834b80e64d6c0cae7656b9b079cc46da4bd5f8a5fa691fef57c5b1e4328` | map XML / town_04_frostholm.tmx |
 | ALI-0916 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_inn.tmx` | `49d4b4e7ad9a896ef9f95a903b310a9a3cee134f1cd5992aebee8968a66d25ab` | map XML / town_04_frostholm_inn.tmx |
-| ALI-0917 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_palace.tmx` | `5b2c6b06da829fcd5fa1826e7fee13e5dd1dc07ba2af2f1279a31b0a07ba02a0` | map XML / town_04_frostholm_palace.tmx |
+| ALI-0917 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_palace.tmx` | `b3cde86f355990424f28613a532385a0660ca9aba739f012e0131dba39f26795` | map XML / town_04_frostholm_palace.tmx |
 | ALI-0328 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_shop.tmx` | `a2f0ae352749805554119268cc8c8a947420771abc39b8ed78fd73aab91db018` | map XML / town_04_frostholm_shop.tmx |
-| ALI-0918 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_vault.tmx` | `dd9bd441a5aced7927e9eb4ea71909126efa4b8cde01b2711c6b6f0ddf688954` | map XML / town_04_frostholm_vault.tmx |
-| ALI-0919 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil.tmx` | `ee363a30b3872c2399eb7b67aedde1cd842a3c02f0033aea47c5b408aa117401` | map XML / town_05_ashenveil.tmx |
+| ALI-0918 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_04_frostholm_vault.tmx` | `3a080b2c794070addae7237daf99b1802038878055f6170f09d0eafa1672e022` | map XML / town_04_frostholm_vault.tmx |
+| ALI-0919 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil.tmx` | `3ab5146ce742f127494220eb256927ebfa68ef83f49577dfec378d21ddd92009` | map XML / town_05_ashenveil.tmx |
 | ALI-0329 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil_inn.tmx` | `d538d4b47c071201e6d4a1299c9466b4b722a8ff37cc3f27a1e332ced0d7ea39` | map XML / town_05_ashenveil_inn.tmx |
-| ALI-0920 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil_oracle_sanctum.tmx` | `5c7cb77a86f74d7b056c5a3eba4bcad8dbefab67df865f4976bda1e2014aefa9` | map XML / town_05_ashenveil_oracle_sanctum.tmx |
+| ALI-0920 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil_oracle_sanctum.tmx` | `48ad2f3bd82aeb861f4c457e752e8fed10aaafdd0f5807f1466371de7ae257e5` | map XML / town_05_ashenveil_oracle_sanctum.tmx |
 | ALI-0330 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_05_ashenveil_shop.tmx` | `2188742be4eda80da8ebcf3aebf0c470b31f5b0c51b9af6f4c2e70a6d038d880` | map XML / town_05_ashenveil_shop.tmx |
-| ALI-0036 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_01_starting_forest.tmx` | `00267b7ceba62cc001badfbea5126f8e6384f54e9d4c0dbe029a5058da33a8bc` | Tiled map / zone_01_starting_forest.tmx |
-| ALI-0331 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_02_open_plains.tmx` | `b016cbbd7fdf862154a5818b396e0384a5fd8c690b4a920c8819d6cb9893032d` | map XML / zone_02_open_plains.tmx |
-| ALI-0332 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_02_open_plains_cave_01.tmx` | `bb47401f2bc1fab6ea6e0080048959818ec7eadd0eed79c001dbe9ee16614f97` | map XML / zone_02_open_plains_cave_01.tmx |
-| ALI-0333 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_02_open_plains_cave_02.tmx` | `2679caa7e53225fd32b36ebd626ebe47bd0127d45d4b64b74b861f168c1b00c3` | map XML / zone_02_open_plains_cave_02.tmx |
-| ALI-0921 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_03_marshland.tmx` | `e86b4eef79ee9d17cad8228cf590a0f1cdef88d01efb2ad361104f8bc5353e29` | map XML / zone_03_marshland.tmx |
-| ALI-0334 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_04_ancient_ruins_01_gate.tmx` | `c4134bd41f951d96b0df2afe531d2ee57ea0aae73f3fe3543e00b72b26a55574` | map XML / zone_04_ancient_ruins_01_gate.tmx |
-| ALI-0335 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_04_ancient_ruins_02_courtyard.tmx` | `9c91b01832914a76b5d654319d431d4b61329abca9beb138311fecae26c7c897` | map XML / zone_04_ancient_ruins_02_courtyard.tmx |
-| ALI-0922 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_04_ancient_ruins_03_sanctum.tmx` | `61754c1f13cb04eafd3994786eb2b764f29f50da66a106f3f80f006cbf1eed26` | map XML / zone_04_ancient_ruins_03_sanctum.tmx |
-| ALI-0923 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_05_mountain_foothills_01.tmx` | `8a56e7fa279489af43bde77f3799f76aea458ce858d1e83e40d21791f21b7dd7` | map XML / zone_05_mountain_foothills_01.tmx |
-| ALI-0336 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_05_mountain_foothills_02.tmx` | `c16aafc1e551779d916ac6f4d37ad63bca3bfe5392f8e1eda174ac1f0083678d` | map XML / zone_05_mountain_foothills_02.tmx |
-| ALI-0924 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_05_mountain_foothills_03.tmx` | `99366ec58d263db88e0c6b0fb4e4d3732c3e8afd5a6fecbb0ea8b3ee57da6e4e` | map XML / zone_05_mountain_foothills_03.tmx |
-| ALI-0337 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_06_mountain_pass_01.tmx` | `8795f60631d5f75522d793695e166b874f41b934078835e27013161d922957d4` | map XML / zone_06_mountain_pass_01.tmx |
-| ALI-0338 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_06_mountain_pass_02.tmx` | `3285019687673823dbd02c7916be242647299b165a27d413c05f5f22f669f023` | map XML / zone_06_mountain_pass_02.tmx |
-| ALI-0925 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_06_mountain_pass_03.tmx` | `1a6d165bbb746d2f36c4313879c2ac2ee9dc26bf1b4eb82b6d49e0eacb3ea2d0` | map XML / zone_06_mountain_pass_03.tmx |
-| ALI-0339 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_07_sunken_cave.tmx` | `6c6bdc0694185e4ce4199b95263494a9a16e26579cd348470085f279b44e633f` | map XML / zone_07_sunken_cave.tmx |
-| ALI-0340 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_08_corrupted_forest.tmx` | `9d618d9396db25b182d5bb26c4c1cb9a9b7bef81f7727002785cb00ac43335b0` | map XML / zone_08_corrupted_forest.tmx; owner-approved 80x80 Corrupted Forest redesign, 2026-11-29; existing terrain-v7 and licensed object sheets; walkable dry grass, poisoned fen, canopy-hidden ruin entrance, preserved boss/chest identities |
-| ALI-1000 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_09_marshal_camp.tmx` | `7106535551b1657455161811968f38173e484db7bfb18ee82a0c16524613e299` | map XML / zone_09_marshal_camp.tmx |
-| ALI-0926 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_09_volcanic_region.tmx` | `9c119f62317e4c493919fa0c1c69636e9e25e2e0516f80b55f92e22b5773638a` | map XML / zone_09_volcanic_region.tmx; owner-approved 80x80 red-magma battlefield redesign, 2026-11-30; latest owner-staged POC with collision overlay hidden; basalt spires and concealed cache; preserved boss and chest identities |
-| ALI-0927 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_final_stronghold.tmx` | `223a994a1b51456dc1c7afaaaa30913f519083a2a7cdbced4ab7191c5c6e552a` | map XML / owner-approved 88x77 Final Stronghold. Generated Gothic gatehouse and props, 2026-12-01 |
+| ALI-0036 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_01_starting_forest.tmx` | `e988470690d01a50c75521ca482ce2f9ad850364a7506046af2a92ec863fcc15` | Tiled map / zone_01_starting_forest.tmx |
+| ALI-0331 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_02_open_plains.tmx` | `33c17299a353f71e25a764937a3b00f8163490c3fe3926ebddf99a7361f04a38` | map XML / zone_02_open_plains.tmx |
+| ALI-0332 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_02_open_plains_cave_01.tmx` | `fbcd628330d4c8ff61ee7e1aa39ccbdce199168b377b5d6039c584a0d2ed05a7` | map XML / zone_02_open_plains_cave_01.tmx |
+| ALI-0333 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_02_open_plains_cave_02.tmx` | `6cfde3a388b1fa4f79ef22118203cc6579f069beafaec56764a026cbfdffed72` | map XML / zone_02_open_plains_cave_02.tmx |
+| ALI-0921 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_03_marshland.tmx` | `c5b80af9c3d1830b85881fa548a41ab5d812fb62994940f7427dd7bf3eab18e1` | map XML / zone_03_marshland.tmx |
+| ALI-0334 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_04_ancient_ruins_01_gate.tmx` | `5a51240f15011f3ac3432c15b61f0d8ff5409e4ee57d98b83376b2ca3f91bee1` | map XML / zone_04_ancient_ruins_01_gate.tmx |
+| ALI-0335 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_04_ancient_ruins_02_courtyard.tmx` | `479e30b9441b8db5d036eb077efcc3fd10610abad3b52960f4cf3394ee4cd0b1` | map XML / zone_04_ancient_ruins_02_courtyard.tmx |
+| ALI-0922 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_04_ancient_ruins_03_sanctum.tmx` | `9c478c1d114f2069c8baeb8284fc0528976b2496f51be6a69e6798db5501fb42` | map XML / zone_04_ancient_ruins_03_sanctum.tmx |
+| ALI-0923 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_05_mountain_foothills_01.tmx` | `a39ec270944d023158aba93315df7ab1c4188a6502d7b018cc08b895e48ea6d2` | map XML / zone_05_mountain_foothills_01.tmx |
+| ALI-0336 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_05_mountain_foothills_02.tmx` | `8c9c361165b5e1256ba4cd81a68570eda8491eb53475a76316c73bdd0dfebd8d` | map XML / zone_05_mountain_foothills_02.tmx |
+| ALI-0924 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_05_mountain_foothills_03.tmx` | `6853ad3db801a1a2e4df6a31e3d22b66d4cb2af2e3be355d5f5f08900a09aa9b` | map XML / zone_05_mountain_foothills_03.tmx |
+| ALI-0337 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_06_mountain_pass_01.tmx` | `7235e0937d6b1a26198c7b163bacd41485ef9dd9a1c05611905161c6c2f8dcd2` | map XML / zone_06_mountain_pass_01.tmx |
+| ALI-0338 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_06_mountain_pass_02.tmx` | `bf328b5cab33ac172fe3503e9ad758c2756c0e05026bd739acc97f6c92726bc7` | map XML / zone_06_mountain_pass_02.tmx |
+| ALI-0925 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_06_mountain_pass_03.tmx` | `18d5c23415ce691c7c9010074c9fc30c71a57a50cc9e1678c102b06a113332f1` | map XML / zone_06_mountain_pass_03.tmx |
+| ALI-0339 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_07_sunken_cave.tmx` | `14e4701afa5a816eb0019541027d2887ba36d8accc55ce546f2a3665a9c851b2` | map XML / zone_07_sunken_cave.tmx |
+| ALI-0340 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_08_corrupted_forest.tmx` | `8b60942f8d11be54131f89728ef8d66cba7152dfe49a1e9f10c2e1643b7f314a` | map XML / zone_08_corrupted_forest.tmx; owner-approved 80x80 Corrupted Forest redesign, 2026-11-29; existing terrain-v7 and licensed object sheets; walkable dry grass, poisoned fen, canopy-hidden ruin entrance, preserved boss/chest identities |
+| ALI-1000 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_09_marshal_camp.tmx` | `613698526d2a0b1332514edc346022692acfa0c01ad0677865e3ace2fda347e8` | map XML / zone_09_marshal_camp.tmx |
+| ALI-0926 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_09_volcanic_region.tmx` | `731bb69013b4b580a3f5ee3f0603ab1692aefc7184add3132ed2c6cbdf7232c6` | map XML / zone_09_volcanic_region.tmx; owner-approved 80x80 red-magma battlefield redesign, 2026-11-30; latest owner-staged POC with collision overlay hidden; basalt spires and concealed cache; preserved boss and chest identities |
+| ALI-0927 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_final_stronghold.tmx` | `bf70591a6d20f27e215db562de32763d88b21c89d168d600d92fe2b1ea3d5144` | map XML / owner-approved 88x77 Final Stronghold. Generated Gothic gatehouse and props, 2026-12-01 |
 | ALI-1001 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_core.tmx` | `5154fba45ccb89729c8f1c699ad83fb87889102daeba81ace64b5544131f2e79` | map XML / zone_10_hearth_core.tmx |
-| ALI-1002 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01.tmx` | `a40944f55aa7f7444a9e1face8d687abf720c5f59d4e30f279ceee363a2ff638` | map XML / zone_10_hearth_descent_01.tmx |
-| ALI-1003 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_02.tmx` | `af646d608c715a108b4f7fabc4e9d878adb4ea43da44fa798e3c49ceb6641f79` | map XML / Burned Shrine layout for Hearth Descent floor 2 |
-| ALI-1004 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_03.tmx` | `2f60e7612987193217b9e0cad59663fc91d7a6f39c343421fdfe7ddd734ee67a` | map XML / The Dig Crew layout for Hearth Descent floor 3 |
-| ALI-1005 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_04.tmx` | `b12b3597f28897ce9bf4d0877bf6cf74f9e59bba6d2a527823844fcfc32cef38` | map XML / zone_10_hearth_descent_04.tmx |
+| ALI-1002 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_01.tmx` | `06c6e74e64870bc2d4396835f0a6ed17fe6db7687913b558fdce7dc932d38958` | map XML / zone_10_hearth_descent_01.tmx |
+| ALI-1003 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_02.tmx` | `fce91b81af248f88ecf36ed0ac82ef910afd0f7fe53615db6f6303e067086143` | map XML / Burned Shrine layout for Hearth Descent floor 2 |
+| ALI-1004 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_03.tmx` | `8d1a052f6cfe898b1346742d031e81128a5bb3294c7fb440aa0a550cef3bf8d1` | map XML / The Dig Crew layout for Hearth Descent floor 3 |
+| ALI-1005 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_04.tmx` | `ff59e474c02870908f7c79b83d868163379b26ec25845685f270b84182f3ab87` | map XML / zone_10_hearth_descent_04.tmx |
 | ALI-1006 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_05.tmx` | `955dbb6d90554436a4240a5f1d09daa0a38ee86b20f80e39213e93e02f8cf8cf` | map XML / zone_10_hearth_descent_05.tmx |
 | ALI-1007 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10_hearth_descent_06.tmx` | `f37b26dd6c86ccec04fa3b113adac59c4748ab03d120ea5193e2ea657c182616` | map XML / zone_10_hearth_descent_06.tmx |
 | ALI-0750 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/sprites/npc/archer_base.tsx` | `836b51de7921a023a3954e2b2808a76bb044c47962732a6bbe489ab6718bde4a` | tileset XML / archer_base.tsx |
@@ -1153,9 +1128,8 @@ Everything not listed above. Shared fields for every row:
 | ALI-1048 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/shrine_props.png` | `5711f26f31e6df3d2cc8f6efcf843d2a388fd19691663b2c9e0adcb0aa098d83` | image / shrine altar, candles, font, pews, fire debris and sun medallion; built-in imagegen, 2026-10-17; twelve flagstone tiles moved losslessly to floor.png, 2026-10-19; generation prompts in docs/ardel-shrine.md |
 | ALI-1049 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/shrine_props.tsx` | `f8dfc372758ff3bb0c73cc740abbb40452df4f01fdd0ff25e5adf44e8f4d05ab` | TSX / shrine props and floor tile atlas; 32x32 tiles |
 | ALI-1036 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/stone_stairs_up_right_32x32.png` | `c8088d5a3aeee510ebc45192ff5a039fd313b0c512e367031597f374cb25b3ba` | stone_stairs_up_right_32x32.png |
-| ALI-0837 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v7.md` | `fd2c0d5a9c254af8bd6ba8214a1d5d027919e7e517778fc0eaaf69f635e280fe` | markdown / terrain-v7.md |
-| ALI-0010 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v7.tsx` | `f4e952fca0dc452a32044245dc0ce750b24c7927bc3b10751d8760d32afcec8a` | TSX / terrain-v7 Tiled tileset metadata; 48 Wang tile rules for the 56 moved ground tiles transferred to floor.tsx; source rules for cleared tiles removed; all 48 floor rules subsequently remapped to terrain IDs (46 added, two already present), with the final 27 rules and their color previews restored after the PNG restoration, 2026-10-20 |
-| ALI-2038 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v8.tsx` | `79f4b3f6e7e5b9561e9393110b3178ef014d3ee1278b494c8c9353b40c7bfa98` | TSX / terrain-v8 Tiled tileset metadata; copy of terrain-v7.tsx (same Wang rules) for the 2080-slot terrain-v8.png, 2026-12-06 |
+| ALI-0837 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v8.md` | `fd2c0d5a9c254af8bd6ba8214a1d5d027919e7e517778fc0eaaf69f635e280fe` | markdown / terrain-v8.md |
+| ALI-0010 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/terrain-v8.tsx` | `79f4b3f6e7e5b9561e9393110b3178ef014d3ee1278b494c8c9353b40c7bfa98` | TSX / terrain-v7 Tiled tileset metadata; 48 Wang tile rules for the 56 moved ground tiles transferred to floor.tsx; source rules for cleared tiles removed; all 48 floor rules subsequently remapped to terrain IDs (46 added, two already present), with the final 27 rules and their color previews restored after the PNG restoration, 2026-10-20; renamed terrain-v8.tsx with tilecount 2080 for the extended atlas, Wang rules unchanged, 2026-12-06 |
 | ALI-1037 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/wood_stairs_up_right_32x32_v4.png` | `2cbf85487226abe5e048c1a7a00e19fb5adb85ba32c51131fce074060ba9769a` | wood_stairs_up_right_32x32_v4.png |
 | ALI-1016 | author / AI agents | `assets/scenarios/rusted_kingdoms/validation-baseline.txt` | `37a2c5f2c6ea575828d560a64f5933ca9c338860f6b79d75f5d88db321c05a62` | text / validation-baseline.txt |
 | ALI-0929 | author / AI agents | `assets/settings.yaml` | `d6de41269817a10c1d34ef922ae96a9cbfa81b7251cdc4c8f3421261ef482612` | scenario YAML / settings.yaml |
@@ -1219,7 +1193,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-1107 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_03_ruinwatch_shop_apothecary.yaml` | `9af1c2608b418538cfa4fe1247d3ce3d3557652c90323918e05c05c5c13710db` | Ruinwatch dedicated apothecary |
 | ALI-1108 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/maps/town_03_ruinwatch_shop_apothecary.tmx` | `c8ddb328fab070fce4807dcb72c13a1b98263d2474feed99782aa90e4b21e6e1` | Ruinwatch dedicated apothecary |
 | ALI-1110 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/floor.tsx` | `6a094959a8ed57216b4765231857266e97aa0957504c000b05cef61e4f5b227f` | tileset XML / floor.tsx; 16 columns, 192 slots, 81 visible tiles; tile 6 moved to outdoor tile 117; all 56 exact terrain duplicates cleared in two passes without shifting other IDs; associated tile metadata removed and all 48 Wang rules remapped to terrain-v7.tsx; all remaining tiles subsequently reordered into wood, stone, marks/bridge, cave and replacement-review groups; properties and IDs remapped to preserve appearance; former tiles 14/30 now 0/1 and former tiles 3/4/5/15 now 176-179; five generated rock-building tile properties added; unused IDs 92/93/176-178 subsequently cleared and their properties removed; sandy tile moved to 22, rubble to 131-133, and subsequent complete 3x4 object selection at 83-85/99-101/115-117/131-133, with top-corner alignment repaired and map placements remapped; layout documented in docs/authoring.md, 2026-10-20 |
-| ALI-1111 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/CREDITS-floor.txt` | `a2f784a01538f16d29c9c688b0361cb9f1934914f7e18cde112a7acca1baab7d` | text / floor atlas source, license and modification notice; supplements unchanged CREDITS-terrain.txt, 2026-10-19 |
+| ALI-1111 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/CREDITS-floor.txt` | `3de24f1548b58ca10f35b709ea6dda2040952809427845d4b4a8f1803d638bfa` | text / floor atlas source, license and modification notice; supplements unchanged CREDITS-terrain.txt, 2026-10-19 |
 | ALI-1112 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/roof.png` | `974f2e4c2e2c62bb2b36f6eaf289deaf660686aaed66d3f8d51a4cec2ea9a36a` | image / roof.png; 67 roof tiles in nine designs moved losslessly from town.png; complete moss/slate/terracotta roofs and snow, wood, tile and thatch strips grouped together; 384x224 atlas, 2026-10-19 |
 | ALI-1113 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/roof.tsx` | `633f900b1e8aa021e856282431f36fb7dfd4a7066eef876e61c8b963c52c5ea4` | tileset XML / roof.tsx; 12 columns, 84 slots; descriptions for all 67 roof tiles; map and stamp references remapped, 2026-10-19 |
 | ALI-1114 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/door.png` | `de4cf07db56b6d935ec8e24fb1748f8d6aa795382bd51e9d2c8f762c053dc2a8` | image / door.png; 18 door tiles; nine rope-bridge tiles moved losslessly to floor.png; empty bottom row removed; obsolete lintel tile 18 cleared and removed from maps/stamps; blue door enlarged with imagegen and normalized to exactly one dark pixel around all sides; rectangular door top and bottom gaps filled by extending their existing textures; short lower panel extended with imagegen and original wood texture; existing opaque pixels and arched silhouettes preserved, 256x128, 2026-10-19; red door tiles 6/14 stretched from 30 to 32 pixels wide and iron-banded door tiles 16/24 from 31 to 32 pixels wide with nearest-neighbor scaling to fill right-side transparency; round-window door tiles 7/15 framed in warm wood with imagegen, normalized to 32x64, original center pixels retained and all near-black outer trim replaced; plain wooden door tiles 0/8 framed in warm wood with imagegen, original planks and iron hardware retained and near-black outer trim replaced; arched door tiles 2/10 evenly expanded from 31x63 to 32x64 with nearest-neighbor scaling to fill right and bottom gaps; obsolete counter panels 17/25 cleared to transparent and their map/stamp uses retired in favor of shop counter tiles 48/49/50; surviving door IDs and pixels preserved |

@@ -60,3 +60,12 @@ RPG Terrains
 Rayane Félix (RayaneFLX)
 CC-BY-SA 3.0
 https://opengameart.org/content/rpg-terrains
+
+
+Modifications in this project
+
+terrain-v8.png is a modified version of the [LPC] Terrains atlas credited above
+(it was terrain-v7.png until 2026-12-06). Tiles 0-2047 are unchanged. On
+2026-12-06 one 32 px row was appended: tile 2048 is a brown floor recoloured from
+tile 112; tiles 2049-2079 are empty. The modified atlas is distributed under
+CC-BY-SA 3.0.

@@ -286,7 +286,7 @@ This list describes implemented systems, not final campaign acceptance.
 The source code, scripts, and build configurations of **rpg-s1** are licensed under the [MIT License](LICENSE).
 
 This project contains third-party assets that are governed by a separate license:
-* **Assets License:** The terrain tileset file (`assets/.../terrain-v7.png`) is licensed under the [Creative Commons Attribution-ShareAlike 3.0 Unported (CC-BY-SA 3.0)](https://creativecommons.org) license. Any direct modifications to this asset file must be shared under these same terms.
+* **Assets License:** The terrain tileset file (`assets/.../terrain-v8.png`, a modified version of the LPC terrain atlas: one recoloured floor tile was added, listed in its `CREDITS-terrain.txt`) is licensed under the [Creative Commons Attribution-ShareAlike 3.0 Unported (CC-BY-SA 3.0)](https://creativecommons.org) license. Any direct modifications to this asset file must be shared under these same terms.
 
 ## Credits
 
@@ -299,7 +299,7 @@ inventory and the [license reviews](docs/asset-license-reviews.md).
 
 ### Third-Party Assets
 
-* **[LPC] Terrains** (`assets/.../terrain-v7.png`): Created by bluecarrot16, Lanea Zimmerman (Sharm), Daniel Eddeland (Daneeklu), Richard Kettering (Jetrel), Zachariah Husiar (Zabin), Hyptosis, Casper Nilsson, Buko Studios, Nushio, ZaPaper, billknye, William Thompson, caeles, Redshrike, Bertram, and Rayane Félix (RayaneFLX). Available on [OpenGameArt](https://opengameart.org).
+* **[LPC] Terrains** (`assets/.../terrain-v8.png`, modified): Created by bluecarrot16, Lanea Zimmerman (Sharm), Daniel Eddeland (Daneeklu), Richard Kettering (Jetrel), Zachariah Husiar (Zabin), Hyptosis, Casper Nilsson, Buko Studios, Nushio, ZaPaper, billknye, William Thompson, caeles, Redshrike, Bertram, and Rayane Félix (RayaneFLX). Available on [OpenGameArt](https://opengameart.org).
 
 ### Development assistance
 

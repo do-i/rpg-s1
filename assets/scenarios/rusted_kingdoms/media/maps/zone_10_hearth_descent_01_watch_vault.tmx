@@ -3,7 +3,7 @@
   <tileset firstgid="1" source="../tilesets/wardens_vaults/wardens-vaults.tsx" />
   <tileset firstgid="221" source="../tilesets/shared/collision.tsx" />
   <tileset firstgid="458" source="../tilesets/wardens_vaults/watch-vault-wall-top.tsx" />
-  <tileset firstgid="472" source="../tilesets/shared/terrain-v7.tsx" />
+  <tileset firstgid="472" source="../tilesets/shared/terrain-v8.tsx" />
   <group id="8" name="Game Logic">
     <layer id="2" name="Collision" width="42" height="34" visible="0">
       <data encoding="csv">
