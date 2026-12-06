@@ -1094,9 +1094,9 @@ mod tests {
             );
         }
         assert_eq!(maps.len(), 91);
-        // Distinct tilesets include shrine props, collision, harbor docks and the snowbound lodge.
+        // Distinct tilesets include Jep's Shaft and the reusable wall shadows.
         // The interiors share one project-authored `interior/interior.tsx`, because the
         // third-party tileset pack it replaced forbids redistribution.
-        assert_eq!(targets.len(), 30);
+        assert_eq!(targets.len(), 32);
     }
 }

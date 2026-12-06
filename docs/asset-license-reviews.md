@@ -400,3 +400,16 @@ groups each object together. The hearth uses repurposed shrine masonry, one
 reusable translucent ash tile, and two unmodified transparent Terrain v7 tiles
 referenced directly from the existing CC BY-SA 3.0 tileset. The Terrain v7
 credits remain in the existing terrain credits file.
+
+## The Dig Crew promotion
+
+The owner approved the 92×80 Hearth Descent Floor 3 layout on December 6,
+2026. ALI-1004 covers the installed map and ALI-0989 its story metadata.
+ALI-2033 and ALI-2034 cover the 33-tile Jep’s Shaft atlas and Tiled definitions.
+The atlas combines in-house procedural wall caps, stairs, track and cracks,
+brick faces adapted from Wardens’ Vaults (ALI-2022), and author-directed
+ImageGen cart and hoist artwork. The cart uses Blender-rendered wheel details.
+ALI-2035 and ALI-2036 cover the three procedural wall shadows extracted into
+a reusable tileset with their original alpha. These additions follow the
+repository’s home-grown MIT policy. Existing scenario tilesets, including
+Terrain v7, are referenced directly and retain their existing credits.

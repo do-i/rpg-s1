@@ -2434,9 +2434,9 @@ mod tests {
         // 322 and 16 until 2026-10-09, when the eight Astral Pixels tilesets were replaced by the
         // single project-authored `interior.tsx`; each map that listed several now lists one.
         // 207 since zone_01 gained a terrain-v7 ground layer on 2026-10-11.
-        // Includes the Sunken Cave and Zone 08/09 expansions and the basalt prop sheet.
-        assert_eq!(reference_count, 580);
-        assert_eq!(distinct_sources.len(), 30);
+        // Includes the Sunken Cave and Zone 08/09 expansions and Jep's Shaft.
+        assert_eq!(reference_count, 583);
+        assert_eq!(distinct_sources.len(), 32);
     }
 
     #[test]
@@ -2535,13 +2535,12 @@ mod tests {
         }
 
         assert_eq!(files.len(), 91);
-        // Every map carries the empty Variation, Details and Shadows layers.
-        assert_eq!(layer_count, 839);
-        // Includes the expanded Zone 02, 88x77 Sunken Cave and both 80x80 Zones 08/09.
-        assert_eq!(gid_count, 1124548);
+        assert_eq!(layer_count, 838);
+        // Includes the 92x80 Dig Crew chamber.
+        assert_eq!(gid_count, 1181646);
         assert_eq!(
             flip_combination_counts,
-            [1116705, 5112, 1015, 1012, 429, 246, 21, 8]
+            [1173358, 5297, 1194, 1093, 429, 246, 21, 8]
         );
     }
 
