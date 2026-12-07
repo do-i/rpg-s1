@@ -2441,8 +2441,9 @@ mod tests {
         // terrain-v7 Rock_Black floor plus Rock_Dark edge tiles.
         // 585 since the same day: Final Stronghold props reuse wardens-vaults tiles.
         // 31 since the same day: terrain-v8 replaced terrain-v7 in every map.
-        assert_eq!(reference_count, 585);
-        assert_eq!(distinct_sources.len(), 31);
+        // 591 and 32 since 2026-12-07: six Hearth Descent maps use the shared stairs tileset.
+        assert_eq!(reference_count, 591);
+        assert_eq!(distinct_sources.len(), 32);
     }
 
     #[test]

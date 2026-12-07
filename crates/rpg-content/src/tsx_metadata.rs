@@ -1099,7 +1099,7 @@ mod tests {
         // third-party tileset pack it replaced forbids redistribution.
         // terrain-v8 (terrain-v7 plus project-made tiles) joined on 2026-12-06, and
         // Final Stronghold's terrain-backing left the same day, and terrain-v7 was retired
-        // once terrain-v8 replaced it everywhere.
-        assert_eq!(targets.len(), 31);
+        // once terrain-v8 replaced it everywhere. The shared stairs tileset joined on 2026-12-07.
+        assert_eq!(targets.len(), 32);
     }
 }
