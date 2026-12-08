@@ -1,6 +1,6 @@
 //! Versioned native save envelope and validated runtime-state conversion.
 
-use std::{error::Error, fmt};
+use std::{collections::BTreeMap, error::Error, fmt};
 
 use serde::{Deserialize, Serialize};
 
@@ -91,6 +91,10 @@ pub(crate) struct SaveMember {
     pub tactics: BattleTactics,
     pub equipment: SaveEquipment,
     pub status_effects: Vec<ItemStatus>,
+    /// Battle casts per class ability id, which decide ability ranks. Absent in saves written
+    /// before ranks existed (every ability loads at rank I) and left out while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ability_uses: BTreeMap<String, u32>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -571,6 +575,7 @@ impl From<&RuntimeMember> for SaveMember {
                     .map(str::to_owned),
             },
             status_effects: member.status_effects().collect(),
+            ability_uses: member.ability_uses().clone(),
         }
     }
 }
@@ -605,6 +610,7 @@ impl SaveMember {
                 self.equipment.accessory,
             ],
             status_effects: self.status_effects,
+            ability_uses: self.ability_uses,
         }
     }
 }
@@ -809,6 +815,61 @@ pub(crate) mod tests {
                 .unwrap();
 
         assert_eq!(restored.party().member("aric").unwrap().tactics(), tactics);
+    }
+
+    #[test]
+    fn ability_uses_round_trip_and_older_saves_load_at_rank_one() {
+        let game = fixture_game();
+        let plain = NativeSaveEnvelope::from_game_state(
+            &game,
+            "my_rpg_story",
+            "1.0.0",
+            1_700_000_000,
+            "Starting Forest",
+        )
+        .unwrap()
+        .encode()
+        .unwrap();
+        assert!(
+            !String::from_utf8_lossy(&plain).contains("ability_uses"),
+            "a member with no casts keeps the earlier save shape"
+        );
+
+        let mut game = fixture_game();
+        let aric = game.party_mut().member_mut("aric").unwrap();
+        aric.add_ability_uses("power_strike", 24);
+        aric.add_ability_uses("power_strike", 1);
+        let encoded = NativeSaveEnvelope::from_game_state(
+            &game,
+            "my_rpg_story",
+            "1.0.0",
+            1_700_000_000,
+            "Starting Forest",
+        )
+        .unwrap()
+        .encode()
+        .unwrap();
+        assert!(
+            String::from_utf8_lossy(&encoded).contains("ability_uses:\n      power_strike: 25")
+        );
+        let (_, restored) =
+            NativeSaveEnvelope::decode(&encoded, "my_rpg_story", "1.0.0", &fixture_balance())
+                .unwrap();
+        let aric = restored.party().member("aric").unwrap();
+        assert_eq!(aric.ability_use_count("power_strike"), 25);
+        assert_eq!(aric.ability_use_count("fire_bolt"), 0);
+
+        // The level-curve migration rebuilds stats but keeps the casts.
+        let old = String::from_utf8(encoded).unwrap().replacen(
+            "    level: 1\n    experience: 0\n",
+            "    level: 1\n    experience: 2500\n",
+            1,
+        );
+        let (game, migrated) = load_and_migrate(old.as_bytes());
+        assert_eq!(migrated, 1);
+        let aric = game.party().member("aric").unwrap();
+        assert!(aric.level() > 1);
+        assert_eq!(aric.ability_use_count("power_strike"), 25);
     }
 
     #[test]

@@ -551,6 +551,11 @@ pub(super) struct BattleState {
     pub(super) party_ai: rpg_content::scenario_balance::PartyAiBalance,
     /// Scenario tuning for damage-over-time statuses, copied the same way.
     pub(super) status_damage: rpg_content::scenario_balance::StatusDamageBalance,
+    /// Class-ability casts this battle, by party member id then ability id. One per resolved
+    /// cast, whatever the number of targets or hits; committed to the party when the battle
+    /// ends in victory, defeat or escape.
+    pub(super) ability_casts:
+        std::collections::BTreeMap<String, std::collections::BTreeMap<String, u32>>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]

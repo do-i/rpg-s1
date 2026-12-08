@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+mod ability_ranks;
 mod persistence_replay;
 mod timed_effects;
 
@@ -204,6 +205,7 @@ pub(super) fn state_with(combatants: Vec<BattleCombatant>) -> BattleState {
         auto_continue_at: None,
         party_ai: Default::default(),
         status_damage: Default::default(),
+        ability_casts: Default::default(),
     }
 }
 
@@ -1816,6 +1818,7 @@ fn damage_clamps_to_zero_and_turn_advance_skips_ko_actors() {
         auto_continue_at: None,
         party_ai: Default::default(),
         status_damage: Default::default(),
+        ability_casts: Default::default(),
     };
     state.skip_knocked_out();
     assert_eq!(state.active_key(), Some(CombatantKey::party(1)));
@@ -1851,6 +1854,7 @@ fn victory_and_defeat_require_every_member_of_one_side_to_be_ko() {
         auto_continue_at: None,
         party_ai: Default::default(),
         status_damage: Default::default(),
+        ability_casts: Default::default(),
     };
     state.assess_result();
     assert_eq!(state.phase, BattlePhase::Advance);
@@ -1893,6 +1897,7 @@ fn deterministic_basic_battle_transcript_is_stable() {
             auto_continue_at: None,
             party_ai: Default::default(),
             status_damage: Default::default(),
+            ability_casts: Default::default(),
         };
         state.combatants[0].attack = 14;
         state.combatants[1].defense = 2;

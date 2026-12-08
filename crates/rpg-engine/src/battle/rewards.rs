@@ -7,9 +7,11 @@ use crate::{
     gameplay_rng::GameplayRng,
     runtime_member::RuntimeLevelUp,
     runtime_repository::RepositoryError,
-    scenario_balance::{BalanceData, BattleBalance},
+    scenario_balance::{AbilityRankBalance, BalanceData, BattleBalance},
     scenario_enemy::{EnemyLootEntry, MagicCoreSize},
 };
+
+use rpg_content::ability_rank::rank_numeral;
 
 use super::model::BattleState;
 
@@ -36,6 +38,8 @@ pub(super) struct MemberReward {
     pub(super) experience_next: u32,
     pub(super) level_ups: Vec<RuntimeLevelUp>,
     pub(super) learned_abilities: Vec<String>,
+    /// Abilities whose rank rose with this battle's casts, e.g. "Fireball reached Rank III".
+    pub(super) rank_ups: Vec<String>,
 }
 
 /// One stat line on a level-up card: what was gained and where it landed.
@@ -58,6 +62,7 @@ pub(super) struct RewardMemberRow {
     pub(super) level_to: u32,
     pub(super) stats: Vec<RewardStatDelta>,
     pub(super) learned_abilities: Vec<String>,
+    pub(super) rank_ups: Vec<String>,
 }
 
 impl RewardMemberRow {
@@ -116,6 +121,7 @@ pub(super) fn calculate_rewards(
                 experience_next: 0,
                 level_ups: Vec::new(),
                 learned_abilities: Vec::new(),
+                rank_ups: Vec::new(),
             }
         })
         .collect();
@@ -154,6 +160,12 @@ pub(super) fn apply_rewards(
             .member_mut(&result.member_id)
             .ok_or_else(|| RewardError::MissingPartyMember(result.member_id.clone()))?;
         member.sync_battle_pools(battle_actor.health, battle_actor.mana);
+        result.rank_ups = add_member_casts(
+            member,
+            state.ability_casts.get(&result.member_id),
+            battle_actor,
+            &balance.ability_ranks,
+        );
         let class = catalog
             .class(member.class_id())
             .ok_or_else(|| RewardError::MissingClass(member.class_id().to_owned()))?;
@@ -221,8 +233,45 @@ pub(super) fn apply_rewards(
         actor.max_mana = member.max_mana();
     }
     *game = staged;
+    state.ability_casts.clear();
     state.rewards = Some(rewards.clone());
     Ok(rewards)
+}
+
+/// Adds one member's casts from this battle to their counts and describes each rank they cross.
+fn add_member_casts(
+    member: &mut crate::runtime_member::RuntimeMember,
+    casts: Option<&BTreeMap<String, u32>>,
+    battle_actor: &super::model::BattleCombatant,
+    tuning: &AbilityRankBalance,
+) -> Vec<String> {
+    let mut rank_ups = Vec::new();
+    for (ability_id, &count) in casts.into_iter().flatten() {
+        let before = tuning.rank_for_uses(member.ability_use_count(ability_id));
+        member.add_ability_uses(ability_id, count);
+        let after = tuning.rank_for_uses(member.ability_use_count(ability_id));
+        if after > before {
+            let name = battle_actor
+                .abilities
+                .iter()
+                .find(|ability| &ability.id == ability_id)
+                .map_or(ability_id.as_str(), |ability| ability.name.as_str());
+            rank_ups.push(format!("{name} reached Rank {}", rank_numeral(after)));
+        }
+    }
+    rank_ups
+}
+
+/// Adds this battle's class-ability casts to the party after a defeat or an escape, and empties
+/// the tally so a second call changes nothing. Victory commits them in [`apply_rewards`].
+pub(super) fn commit_ability_casts(state: &mut BattleState, game: &mut GameState) {
+    for (member_id, casts) in std::mem::take(&mut state.ability_casts) {
+        if let Some(member) = game.party_mut().member_mut(&member_id) {
+            for (ability_id, count) in casts {
+                member.add_ability_uses(&ability_id, count);
+            }
+        }
+    }
 }
 
 impl BattleRewards {
@@ -261,6 +310,7 @@ impl BattleRewards {
                     row.learned_abilities.join(", ")
                 ));
             }
+            lines.extend(row.rank_ups.iter().map(|line| format!("{line}!")));
         }
         lines.extend(
             self.loot
@@ -328,6 +378,7 @@ impl BattleRewards {
                     level_to,
                     stats,
                     learned_abilities: member.learned_abilities.clone(),
+                    rank_ups: member.rank_ups.clone(),
                 }
             })
             .collect()

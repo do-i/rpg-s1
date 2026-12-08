@@ -38,7 +38,7 @@ use super::{
         TargetGroup, TargetSelector,
     },
     party_ai::{AutoAction, plan_auto_action},
-    rewards::apply_rewards,
+    rewards::{apply_rewards, commit_ability_casts},
     rules::{flee_chance, phase_after_flee_confirmation, roll_flee, wrap_index},
 };
 

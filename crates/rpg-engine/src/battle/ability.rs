@@ -263,6 +263,14 @@ pub(super) fn resolve_ability(
             .collect::<Vec<_>>()
             .join(",")
     ));
+    if caster_key.side == BattleSide::Party {
+        *state
+            .ability_casts
+            .entry(caster.id.clone())
+            .or_default()
+            .entry(ability.id.clone())
+            .or_insert(0) += 1;
+    }
     state.phase = BattlePhase::Resolve;
     Ok(events)
 }

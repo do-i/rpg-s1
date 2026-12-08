@@ -60,6 +60,7 @@ impl BattleState {
             auto_continue_at: None,
             party_ai: Default::default(),
             status_damage: Default::default(),
+            ability_casts: Default::default(),
         }
     }
 

@@ -281,6 +281,7 @@ mod tests {
             tactics: crate::battle_tactics::BattleTactics::default(),
             equipment: Default::default(),
             status_effects: Vec::new(),
+            ability_uses: Default::default(),
         };
         RuntimeMember::try_from_saved(parts, &BalanceData::default().progression)
             .expect("valid member")

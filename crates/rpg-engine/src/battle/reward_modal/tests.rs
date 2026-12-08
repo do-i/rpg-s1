@@ -67,6 +67,7 @@ fn level_up_replaces_loot_only_after_continue_and_plays_its_own_cue() {
         experience_next: 1000,
         level_ups: vec![level_up(1, 2)],
         learned_abilities: Vec::new(),
+        rank_ups: Vec::new(),
     }]);
     let mut app = reward_reveal_app(rewards.clone());
     app.update();
@@ -156,6 +157,7 @@ fn rewards_without_a_level_up_wait_for_the_victory_sting() {
         experience_next: 1000,
         level_ups: Vec::new(),
         learned_abilities: Vec::new(),
+        rank_ups: Vec::new(),
     }]);
     let mut app = reward_reveal_app(rewards);
 
@@ -202,6 +204,7 @@ fn member_rows_carry_level_range_and_stat_totals_for_a_level_up() {
         experience_next: 1000,
         level_ups: vec![level_up(1, 2)],
         learned_abilities: vec!["Power Strike".to_owned()],
+        rank_ups: Vec::new(),
     }]);
     let rows = rewards.member_rows();
     assert_eq!(rows.len(), 1);
@@ -231,6 +234,7 @@ fn multi_level_gains_sum_while_totals_track_the_final_level() {
         experience_next: 1000,
         level_ups: vec![level_up(1, 2), level_up(2, 3)],
         learned_abilities: Vec::new(),
+        rank_ups: Vec::new(),
     }]);
     let row = &rewards.member_rows()[0];
     assert_eq!((row.level_from, row.level_to), (1, 3));
@@ -249,6 +253,7 @@ fn a_member_without_a_level_up_reports_no_stat_lines() {
         experience_next: 1000,
         level_ups: Vec::new(),
         learned_abilities: Vec::new(),
+        rank_ups: Vec::new(),
     }]);
     let row = &rewards.member_rows()[0];
     assert!(!row.leveled());
@@ -301,6 +306,7 @@ fn loot_and_level_up_screens_show_their_own_reward_details() {
             experience_next: 1000,
             level_ups: vec![level_up(1, 2)],
             learned_abilities: vec!["Power Strike".to_owned()],
+            rank_ups: Vec::new(),
         },
         MemberReward {
             member_id: "elise".to_owned(),
@@ -311,6 +317,7 @@ fn loot_and_level_up_screens_show_their_own_reward_details() {
             experience_next: 1000,
             level_ups: Vec::new(),
             learned_abilities: Vec::new(),
+            rank_ups: Vec::new(),
         },
     ]);
     rewards.loot = vec![LootReward {
@@ -362,6 +369,7 @@ fn a_full_five_member_sweep_still_renders_the_loot_and_the_prompt() {
                 experience_next: 1000,
                 level_ups: vec![level_up(1, 2)],
                 learned_abilities: vec!["Second Wind".to_owned()],
+                rank_ups: Vec::new(),
             })
             .collect(),
     );
@@ -442,6 +450,7 @@ fn full_reward_fixture() -> BattleRewards {
                 experience_next: 1000,
                 level_ups: vec![level_up(1, 3)],
                 learned_abilities: vec!["Radiant Strike".to_owned(), "Kindred Light".to_owned()],
+                rank_ups: Vec::new(),
             })
             .collect(),
     );
@@ -702,6 +711,7 @@ fn experience_label_reveals_the_earned_amount_only_when_capped() {
         experience_next: 1000,
         level_ups: Vec::new(),
         learned_abilities: Vec::new(),
+        rank_ups: Vec::new(),
     }]);
     let row = &rewards.member_rows()[0];
     assert_eq!(experience_label(row), "+30 EXP  (90 earned)");
@@ -730,6 +740,7 @@ fn the_modal_uses_only_ascii_text_supported_by_the_scenario_font() {
         experience_next: 1000,
         level_ups: vec![level_up(1, 2)],
         learned_abilities: vec!["Power Strike".to_owned()],
+        rank_ups: Vec::new(),
     }]);
 
     for line in rendered_text(&rewards) {
@@ -752,6 +763,7 @@ fn the_battle_log_spells_out_the_spoils() {
             experience_next: 1000,
             level_ups: vec![level_up(1, 2)],
             learned_abilities: vec!["Power Strike".to_owned()],
+            rank_ups: Vec::new(),
         },
         MemberReward {
             member_id: "jep".to_owned(),
@@ -762,6 +774,7 @@ fn the_battle_log_spells_out_the_spoils() {
             experience_next: 1000,
             level_ups: Vec::new(),
             learned_abilities: Vec::new(),
+            rank_ups: Vec::new(),
         },
     ]);
     rewards.loot.push(LootReward {
@@ -1086,6 +1099,7 @@ fn plain_rewards() -> BattleRewards {
         experience_next: 1000,
         level_ups: Vec::new(),
         learned_abilities: Vec::new(),
+        rank_ups: Vec::new(),
     }])
 }
 
@@ -1149,6 +1163,7 @@ fn the_continue_button_names_the_bound_confirm_key() {
         experience_next: 1000,
         level_ups: vec![level_up(1, 2)],
         learned_abilities: Vec::new(),
+        rank_ups: Vec::new(),
     }]);
     for index in [None, Some(0)] {
         let mut world = World::new();

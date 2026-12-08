@@ -10,7 +10,11 @@
 //! validated rather than silently clamped. Later mutations clamp HP, MP, and EXP at their source
 //! bounds. Level thresholds/growth and serialization remain later systems.
 
-use std::{collections::BTreeSet, error::Error, fmt};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    error::Error,
+    fmt,
+};
 
 use crate::{
     battle_tactics::BattleTactics,
@@ -41,6 +45,8 @@ pub struct RuntimeMember {
     tactics: BattleTactics,
     equipment: RuntimeEquipment,
     status_effects: BTreeSet<crate::scenario_item::ItemStatus>,
+    /// Battle casts per class ability id; decides each ability's rank. Field casts don't count.
+    ability_uses: BTreeMap<String, u32>,
 }
 
 impl RuntimeMember {
@@ -118,6 +124,7 @@ impl RuntimeMember {
             tactics: BattleTactics::default(),
             equipment: RuntimeEquipment::from(&data.equipped),
             status_effects: BTreeSet::new(),
+            ability_uses: BTreeMap::new(),
         })
     }
 
@@ -195,6 +202,7 @@ impl RuntimeMember {
                 accessory: parts.equipment[4].clone(),
             },
             status_effects,
+            ability_uses: parts.ability_uses,
         })
     }
 
@@ -262,6 +270,24 @@ impl RuntimeMember {
 
     pub(crate) fn set_tactics(&mut self, tactics: BattleTactics) {
         self.tactics = tactics;
+    }
+
+    /// Battle casts per class ability id, in id order.
+    pub(crate) fn ability_uses(&self) -> &BTreeMap<String, u32> {
+        &self.ability_uses
+    }
+
+    /// How many times `ability_id` was cast in battle.
+    pub(crate) fn ability_use_count(&self, ability_id: &str) -> u32 {
+        self.ability_uses.get(ability_id).copied().unwrap_or(0)
+    }
+
+    /// Records `casts` more battle casts of `ability_id`.
+    pub(crate) fn add_ability_uses(&mut self, ability_id: &str, casts: u32) {
+        if casts > 0 {
+            let uses = self.ability_uses.entry(ability_id.to_owned()).or_insert(0);
+            *uses = uses.saturating_add(casts);
+        }
     }
 
     /// Moves this member to a battle row and returns the previous row.
@@ -641,6 +667,7 @@ pub(crate) struct RuntimeMemberParts {
     pub tactics: BattleTactics,
     pub equipment: [Option<String>; 5],
     pub status_effects: Vec<crate::scenario_item::ItemStatus>,
+    pub ability_uses: BTreeMap<String, u32>,
 }
 
 #[expect(

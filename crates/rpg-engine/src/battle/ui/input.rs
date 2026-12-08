@@ -145,6 +145,7 @@ pub(super) fn handle_battle_input(
             );
         }
         BattlePhase::Defeat => {
+            commit_ability_casts(state, game);
             transitions.write(AppStateTransitionRequest::new(AppState::GameOver));
         }
         BattlePhase::Flee if actions.just_pressed(AppAction::Confirm) || input.auto_continue => {
@@ -488,6 +489,7 @@ fn flee_phase(
     state.auto_continue_at = None;
     let outcome = state.flee_outcome.unwrap_or(FleeOutcome::Failed);
     if phase_after_flee_confirmation(outcome).is_none() {
+        commit_ability_casts(state, game);
         restore_world(commands, game, entry);
         transitions.write(AppStateTransitionRequest::new(AppState::World));
     } else {

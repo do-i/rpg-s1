@@ -51,6 +51,17 @@ pub fn effective_ability(ability: &Ability, rank: u8, tuning: &AbilityRankBalanc
     ability
 }
 
+/// The rank as a Roman numeral, `I` to `V`.
+pub fn rank_numeral(rank: u8) -> &'static str {
+    match rank {
+        0 | 1 => "I",
+        2 => "II",
+        3 => "III",
+        4 => "IV",
+        _ => "V",
+    }
+}
+
 /// The MP an ability costs at `rank`: one less from the discount rank, never below 1 (a free
 /// ability stays free).
 pub fn effective_mp_cost(mp_cost: u32, rank: u8, tuning: &AbilityRankBalance) -> u32 {

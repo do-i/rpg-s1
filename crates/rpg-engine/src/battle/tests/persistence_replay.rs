@@ -29,19 +29,31 @@ fn battle_step(actions: Res<ActionState>, mut game: ResMut<GameState>) {
     aric.class_id = "hero".into();
     aric.mana = member.mana();
     aric.attack = 100;
+    aric.abilities = vec![ability("power_strike")];
     let mut enemy = reward_enemy(enemy_id, 0);
     enemy.health = 12;
     let mut battle = state_with(vec![aric, enemy]);
+    // One class-ability cast per press: the recorded run crosses rank II (7 + 3 uses), and the
+    // replay must land on the same count.
+    resolve_ability(
+        &mut battle,
+        CombatantKey::party(0),
+        0,
+        &[CombatantKey::enemy(0)],
+        game.rng_mut(),
+    )
+    .unwrap();
+    battle.assess_result();
     for _ in 0..64 {
+        if battle.phase == BattlePhase::Victory {
+            break;
+        }
         battle.resolve_physical(
             CombatantKey::party(0),
             CombatantKey::enemy(0),
             game.rng_mut(),
         );
         battle.assess_result();
-        if battle.phase == BattlePhase::Victory {
-            break;
-        }
     }
     assert_eq!(battle.phase, BattlePhase::Victory);
     let rewards = apply_rewards(
@@ -74,6 +86,10 @@ fn battle_step(actions: Res<ActionState>, mut game: ResMut<GameState>) {
 fn app(automation: InputAutomation, seed: u64) -> App {
     let mut game = fresh_game();
     *game.rng_mut() = GameplayRng::from_seed(seed);
+    game.party_mut()
+        .member_mut("aric")
+        .unwrap()
+        .add_ability_uses("power_strike", 7);
     let mut app = App::new();
     app.add_plugins(MinimalPlugins)
         .add_plugins(StatesPlugin)
@@ -123,6 +139,9 @@ fn seeded_gameplay_record_replay_and_corrupted_copy_across_processes() {
         recorded,
         SavePayload::from_game_state(&load(&store, 4)).unwrap()
     );
+    let aric = &recorded.party[0];
+    assert_eq!(aric.id, "aric");
+    assert_eq!(aric.ability_uses.get("power_strike"), Some(&10));
     let mut different_game = SavePayload::from_game_state(&load(&store, 3)).unwrap();
     assert_ne!(recorded.rng_state, different_game.rng_state);
     // A different seed must alter gameplay, not merely the saved RNG cursor.
