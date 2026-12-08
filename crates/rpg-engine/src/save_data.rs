@@ -15,9 +15,10 @@ use crate::{
     runtime_opened_boxes::{OpenedBoxKey, RuntimeOpenedBoxes},
     runtime_party::RuntimeParty,
     runtime_repository::{RuntimeRepository, RuntimeRepositoryItemParts},
-    scenario_balance::BalanceData,
+    scenario_balance::{BalanceData, ProgressionBalance},
+    scenario_class::ClassDefinition,
     scenario_item::ItemStatus,
-    scenario_party::PartyRow,
+    scenario_party::{PartyCatalog, PartyRow},
     scenario_spatial::{CardinalDirection, Position},
 };
 
@@ -295,6 +296,44 @@ impl NativeSaveEnvelope {
         }
         self.payload.repository.items = merged;
     }
+}
+
+/// Load-time migration for a changed level curve (the 2026-12 stretch roughly halved
+/// `exp_base`). A member whose stored EXP reaches a higher level on its class's current curve is
+/// rebuilt from its authored start with class growth up to that level, keeping EXP and its
+/// HP/MP fraction. It runs after [`NativeSaveEnvelope::decode`] because it needs the party
+/// catalog and class definitions, which the decoder does not receive.
+///
+/// Play never leaves a member below its EXP level, so this is idempotent: a migrated save, or
+/// any save written by the current build, loads unchanged. `format_version` stays 1 because no
+/// field changes shape. Members without a catalog entry or class are left as saved. Returns the
+/// number of members rebuilt.
+pub(crate) fn migrate_levels_to_current_curve<'a>(
+    game: &mut GameState,
+    party: &PartyCatalog,
+    class_of: impl Fn(&str) -> Option<&'a ClassDefinition>,
+    progression: &ProgressionBalance,
+) -> Result<usize, NativeSaveError> {
+    let mut migrated = 0;
+    for member in game.party_mut().members_mut() {
+        let Some(catalog) = party
+            .party
+            .iter()
+            .find(|catalog| catalog.data().id == member.id())
+        else {
+            continue;
+        };
+        let Some(class) = class_of(member.class_id()) else {
+            continue;
+        };
+        if member
+            .migrate_to_experience_level(catalog, class, progression)
+            .map_err(invalid)?
+        {
+            migrated += 1;
+        }
+    }
+    Ok(migrated)
 }
 
 /// Rusted Kingdoms recruits and the flag their join dialogue sets (`party.yaml` `joined_flag`).
@@ -1132,6 +1171,113 @@ pub(crate) mod tests {
                 Err(NativeSaveError::InvalidState(_))
             ));
         }
+    }
+
+    /// Decodes a save, then runs the title load's level migration with the shipped catalog.
+    fn load_and_migrate(bytes: &[u8]) -> (GameState, usize) {
+        let party: PartyCatalog =
+            scenario_yaml::from_str(include_str!(scenario_file!("data/party.yaml"))).unwrap();
+        let classes = ["hero", "cleric", "sorcerer", "rogue", "warrior"].map(test_class);
+        let balance = fixture_balance();
+        let (_, mut game) =
+            NativeSaveEnvelope::decode(bytes, "my_rpg_story", "1.0.0", &balance).unwrap();
+        let migrated = migrate_levels_to_current_curve(
+            &mut game,
+            &party,
+            |id| classes.iter().find(|class| class.class_id == id),
+            &balance.progression,
+        )
+        .unwrap();
+        (game, migrated)
+    }
+
+    #[test]
+    fn a_pre_stretch_save_is_rebuilt_to_its_exp_level_once_and_keeps_its_hp_fraction() {
+        // Aric as the pre-stretch curve left him: L5 on 2,500 EXP (old hero exp_base 100), with
+        // the old growth (STR 38, DEX 25, CON 38, INT 10, 78 HP, 69 MP) and half his HP.
+        let current = String::from_utf8(fixture_envelope().encode().unwrap()).unwrap();
+        let old = current
+            .replacen("  protagonist_level: 1\n", "  protagonist_level: 5\n", 1)
+            .replacen(
+                "    level: 1\n    experience: 0\n    experience_next: 204\n    health: 22\n    \
+                 max_health: 22\n    mana: 12\n    max_mana: 12\n    stats:\n      strength: 28\n      \
+                 dexterity: 17\n      constitution: 28\n      intelligence: 5\n",
+                "    level: 5\n    experience: 2500\n    experience_next: 3600\n    health: 39\n    \
+                 max_health: 78\n    mana: 69\n    max_mana: 69\n    stats:\n      strength: 38\n      \
+                 dexterity: 25\n      constitution: 38\n      intelligence: 10\n",
+                1,
+            );
+        assert_ne!(
+            old, current,
+            "the fixture member block should have been replaced"
+        );
+
+        let (game, migrated) = load_and_migrate(old.as_bytes());
+        assert_eq!(migrated, 1);
+        let aric = game.party().member("aric").unwrap();
+        // 2,500 EXP is L7 on the new hero curve (51 * 7^2 = 2,499); the stats are the shipped
+        // growth from L1 to L7 and match what a member levelled there normally would have.
+        assert_eq!((aric.level(), aric.experience()), (7, 2_500));
+        assert_eq!(aric.experience_next(), 51 * 64);
+        let stats = aric.stats();
+        assert_eq!(
+            (
+                stats.strength(),
+                stats.dexterity(),
+                stats.constitution(),
+                stats.intelligence()
+            ),
+            (39, 25, 38, 10)
+        );
+        assert_eq!((aric.max_health(), aric.max_mana()), (81, 72));
+        // 39 / 78 of 81 rounds to 41; full MP stays full.
+        assert_eq!((aric.health(), aric.mana()), (41, 72));
+        assert_eq!(aric.name(), "Golden Aric");
+        assert!(aric.has_status(ItemStatus::Poison));
+        let fresh = test_member_at_level("aric", 7);
+        assert_eq!(aric.stats(), fresh.stats());
+        assert_eq!(
+            (aric.max_health(), aric.max_mana()),
+            (fresh.max_health(), fresh.max_mana())
+        );
+
+        // Idempotent: a save written after the migration loads unchanged.
+        let resaved = NativeSaveEnvelope::from_game_state(
+            &game,
+            "my_rpg_story",
+            "1.0.0",
+            1_700_000_000,
+            "Starting Forest",
+        )
+        .unwrap()
+        .encode()
+        .unwrap();
+        let (again, migrated) = load_and_migrate(&resaved);
+        assert_eq!(migrated, 0);
+        assert_eq!(again.party(), game.party());
+    }
+
+    #[test]
+    fn a_save_from_the_current_curve_needs_no_level_migration() {
+        let (game, migrated) = load_and_migrate(&fixture_envelope().encode().unwrap());
+        assert_eq!(migrated, 0);
+        assert_eq!(game.party(), fixture_game().party());
+    }
+
+    /// A shipped member levelled normally from its authored start.
+    fn test_member_at_level(id: &str, level: u32) -> RuntimeMember {
+        let party: PartyCatalog =
+            scenario_yaml::from_str(include_str!(scenario_file!("data/party.yaml"))).unwrap();
+        let catalog = party
+            .party
+            .iter()
+            .find(|member| member.data().id == id)
+            .unwrap();
+        let class = crate::runtime_member::test_class_of(catalog);
+        let progression = fixture_balance().progression;
+        let mut member = RuntimeMember::try_from_catalog(catalog, &class, &progression).unwrap();
+        member.rebuild_to_level(level, &class, &progression);
+        member
     }
 
     #[test]

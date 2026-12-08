@@ -411,6 +411,37 @@ impl RuntimeMember {
         result
     }
 
+    /// Save migration for a changed level curve: when the stored EXP reaches a higher level on
+    /// `class`'s current curve than the stored level, rebuilds level, stats and max HP/MP from
+    /// `catalog` (the member's authored start) with normal class growth up to that level. EXP
+    /// itself is kept, and current HP/MP keep their fraction of the maximum (a KO stays a KO,
+    /// a living member keeps at least 1 HP). Returns whether anything changed.
+    ///
+    /// Play never leaves a member below its EXP level (every award levels through all crossed
+    /// thresholds), so a migrated member loads unchanged the next time: no marker is needed.
+    pub(crate) fn migrate_to_experience_level(
+        &mut self,
+        catalog: &PartyMember,
+        class: &ClassDefinition,
+        progression: &ProgressionBalance,
+    ) -> Result<bool, RuntimeMemberError> {
+        let target = level_for_experience(class, self.experience, progression);
+        if target <= self.level {
+            return Ok(false);
+        }
+        let mut rebuilt = Self::try_from_catalog(catalog, class, progression)?;
+        rebuilt.rebuild_to_level(target, class, progression);
+        self.health = keep_ratio(self.health, self.max_health, rebuilt.max_health);
+        self.mana = keep_ratio(self.mana, self.max_mana, rebuilt.max_mana);
+        self.level = rebuilt.level;
+        self.experience_next = rebuilt.experience_next;
+        self.max_health = rebuilt.max_health;
+        self.max_mana = rebuilt.max_mana;
+        self.mana_regen_hundredths = 0;
+        self.stats = rebuilt.stats;
+        Ok(true)
+    }
+
     pub(crate) fn apply_experience_progression(
         &mut self,
         amount: u32,
@@ -526,6 +557,35 @@ pub(crate) fn test_class(class_id: &str) -> ClassDefinition {
 #[cfg(test)]
 pub(crate) fn test_class_of(member: &PartyMember) -> ClassDefinition {
     test_class(&member.data().class_id)
+}
+
+/// The level `experience` reaches on `class`'s curve, at most the level cap.
+pub(crate) fn level_for_experience(
+    class: &ClassDefinition,
+    experience: u32,
+    progression: &ProgressionBalance,
+) -> u32 {
+    let mut level = 1;
+    while level < progression.level_cap.get()
+        && experience >= experience_required(class, level.saturating_add(1))
+    {
+        level += 1;
+    }
+    level
+}
+
+/// `current` scaled from `old_max` to `new_max`, rounded. Zero stays zero and a non-zero value
+/// stays at least one; an empty old pool (`old_max` 0) counts as full.
+fn keep_ratio(current: u32, old_max: u32, new_max: u32) -> u32 {
+    if old_max == 0 {
+        return new_max;
+    }
+    if current == 0 || new_max == 0 {
+        return 0;
+    }
+    let scaled = (u64::from(current.min(old_max)) * u64::from(new_max) + u64::from(old_max) / 2)
+        / u64::from(old_max);
+    u32::try_from(scaled).unwrap_or(new_max).clamp(1, new_max)
 }
 
 /// One level's HP or MP gain: `floor(stat / divisor + flat)`. With the default integer divisor
@@ -1039,6 +1099,16 @@ mod tests {
         assert_eq!((member.max_health(), member.max_mana()), (35, 24));
         assert_eq!((member.health(), member.mana()), (35, 24));
         assert_eq!(member.experience_next(), 459);
+    }
+
+    #[test]
+    fn level_migration_keeps_the_pool_fraction_a_knockout_and_a_sliver_of_health() {
+        assert_eq!(keep_ratio(39, 78, 81), 41);
+        assert_eq!(keep_ratio(78, 78, 81), 81);
+        assert_eq!(keep_ratio(0, 78, 81), 0);
+        assert_eq!(keep_ratio(1, 1_000, 10), 1);
+        assert_eq!(keep_ratio(0, 0, 7), 7);
+        assert_eq!(keep_ratio(5, 10, 0), 0);
     }
 
     #[test]

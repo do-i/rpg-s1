@@ -8,6 +8,7 @@ use bevy::{
 use crate::{
     action_input::{ActionState, AppAction},
     app_state::{AppState, AppStateTransitionRequest},
+    field_menu_domain::{CatalogStatus, FieldMenuCatalog},
     gameplay_rng::GameplayRng,
     input_bindings::InputBindings,
     key_hints::{FIELD_MENU_HINTS, HintKey, key_hint},
@@ -20,6 +21,7 @@ use crate::{
     options_domain::Device,
     options_store::PlayerOptions,
     playtime::Playtime,
+    save_data::migrate_levels_to_current_curve,
     save_store::{SAVE_SLOT_COUNT, SaveSlot, SaveSlotState, SaveStore},
     scenario_balance::BalanceData,
     scenario_dialogue::CutsceneDialogue,
@@ -232,6 +234,8 @@ struct SaveInputs<'w> {
     parties: Res<'w, Assets<PartyCatalog>>,
     balances: Res<'w, Assets<BalanceData>>,
     intros: Res<'w, Assets<CutsceneDialogue>>,
+    /// Class curves for the load-time level migration.
+    classes: Res<'w, FieldMenuCatalog>,
 }
 
 impl<'w> SaveInputs<'w> {
@@ -392,14 +396,28 @@ fn handle_title_load_input(
             menu_sfx.blocked();
         }
         SaveSlotState::Valid => {
-            let Some(current) = inputs.inputs() else {
+            let (Some(current), CatalogStatus::Ready) = (inputs.inputs(), inputs.classes.status())
+            else {
                 load_menu.message = "Scenario data is still loading.".to_owned();
                 menu_sfx.blocked();
                 return;
             };
             let manifest = current.manifest;
-            match store.load(slot.index, &manifest.id, &manifest.version, current.balance) {
-                Ok((_, mut game)) => {
+            let loaded = store
+                .load(slot.index, &manifest.id, &manifest.version, current.balance)
+                .map_err(|error| error.to_string())
+                .and_then(|(_, mut game)| {
+                    migrate_levels_to_current_curve(
+                        &mut game,
+                        current.party,
+                        |class_id| inputs.classes.class(class_id),
+                        &current.balance.progression,
+                    )
+                    .map_err(|error| error.to_string())?;
+                    Ok(game)
+                });
+            match loaded {
+                Ok(mut game) => {
                     // Saves keep recruit order, which differs between playthroughs.
                     game.party_mut().arrange_in_authored_order(
                         current
@@ -419,7 +437,7 @@ fn handle_title_load_input(
                     menu_sfx.confirm();
                 }
                 Err(error) => {
-                    load_menu.message = error.to_string();
+                    load_menu.message = error;
                     menu_sfx.blocked();
                 }
             }
