@@ -1953,8 +1953,8 @@ pub(crate) mod tests {
     fn the_spellbook_lists_every_learned_ability_and_only_field_magic_is_castable() {
         let catalog = catalog();
         let game = game([]);
-        // A level-10 cleric: what learned_abilities returns once Elise has grown.
-        let learned = catalog.unlocked_abilities("cleric", 10, game.flags());
+        // A fully grown cleric: what learned_abilities returns once Elise has levelled up.
+        let learned = catalog.unlocked_abilities("cleric", 46, game.flags());
         // Earth Spike is an attack spell: listed, but only castable in battle.
         let castable = |id: &str| {
             learned

@@ -1281,7 +1281,7 @@ mod tests {
         }
 
         assert_eq!(files.len(), 5);
-        assert_eq!(ability_count, 57);
+        assert_eq!(ability_count, 61);
     }
 
     fn ability<'a>(class: &'a ClassDefinition, id: &str) -> &'a Ability {

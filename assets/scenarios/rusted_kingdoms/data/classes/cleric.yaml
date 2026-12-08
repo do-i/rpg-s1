@@ -48,7 +48,7 @@ abilities:
 
   - id: earth_spike
     name: Earth Spike
-    unlock_level: 4
+    unlock_level: 6
     type: spell
     element: earth
     description: "Drives a spike of earth through one enemy."
@@ -58,7 +58,7 @@ abilities:
 
   - id: heal_all
     name: Heal All
-    unlock_level: 6
+    unlock_level: 13
     type: heal
     element: holy
     description: "Restores HP to all allies."
@@ -68,7 +68,7 @@ abilities:
 
   - id: barrier
     name: Barrier
-    unlock_level: 8
+    unlock_level: 17
     type: buff
     element: holy
     description: "Raises the entire party's magic resistance by 25% for 3 turns."
@@ -81,7 +81,7 @@ abilities:
 
   - id: revive
     name: Revive
-    unlock_level: 10
+    unlock_level: 21
     type: heal
     element: holy
     description: "Brings a fallen ally back with 50% HP."
@@ -91,7 +91,7 @@ abilities:
 
   - id: regen
     name: Regen
-    unlock_level: 5
+    unlock_level: 9
     type: buff
     battle_only: true
     description: "Restores 5% of one ally's maximum HP at the end of each of their next 3 turns. Cannot revive."
@@ -100,3 +100,46 @@ abilities:
       target: single_ally
       regen_hp_pct: 0.05
       duration_turns: 3
+
+  - id: hallowed_spire
+    name: Hallowed Spire
+    unlock_level: 26
+    type: spell
+    element: earth
+    description: "Raises a spire of hallowed stone through one enemy."
+    mp_cost: 40
+    spell_coeff: 1.6
+    target: single_enemy
+    side_effects: []
+
+  - id: purify_all
+    name: Purify All
+    unlock_level: 31
+    type: utility
+    description: "A cleansing chime removes all status effects from every ally."
+    mp_cost: 50
+    effect:
+      remove_status: all
+    target: all_allies
+
+  - id: greater_heal
+    name: Greater Heal
+    unlock_level: 36
+    type: heal
+    element: holy
+    description: "A surge of grace restoring 60% of one ally's max HP."
+    mp_cost: 60
+    heal_coeff: 3.0
+    heal_pct: 0.60
+    target: single_ally
+
+  - id: hearthlight
+    name: Hearthlight
+    unlock_level: 41
+    type: heal
+    element: holy
+    description: "The light of the hearth restores every ally to full HP."
+    mp_cost: 200
+    heal_coeff: 5.0
+    heal_pct: 1.0
+    target: all_allies
