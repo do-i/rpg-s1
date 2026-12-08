@@ -53,7 +53,7 @@ abilities:
 
   - id: shadow_salve
     name: Shadow Salve
-    unlock_level: 4
+    unlock_level: 6
     type: heal
     description: "Slips a back-alley salve to one ally, restoring 20% of their max HP. Battle only."
     mp_cost: 3
@@ -64,7 +64,7 @@ abilities:
 
   - id: smoke_screen
     name: Shadow Veil
-    unlock_level: 5
+    unlock_level: 13
     type: debuff
     description: "A veil of shadow blinds all enemies, reducing their hit chance by 30% for 2 turns."
     mp_cost: 4
@@ -76,7 +76,7 @@ abilities:
 
   - id: shadow_step
     name: Shadow Step
-    unlock_level: 7
+    unlock_level: 17
     type: physical
     attack_range: melee
     description: "Melts into shadow and strikes from behind for a guaranteed critical hit at 180% damage."
@@ -87,7 +87,7 @@ abilities:
 
   - id: assassinate
     name: Nightshade
-    unlock_level: 10
+    unlock_level: 21
     type: physical
     attack_range: melee
     description: "A cursed blade dealing 200% damage with a 20% chance to fell the target outright. No effect on bosses."
@@ -99,7 +99,7 @@ abilities:
 
   - id: haste
     name: Haste
-    unlock_level: 4
+    unlock_level: 9
     type: buff
     battle_only: true
     description: "Raises one ally's turn-priority speed by 50% for 3 rounds, starting next round. Replaces Slow."
@@ -109,3 +109,49 @@ abilities:
       stat: speed
       modifier: 1.50
       duration_turns: 3
+
+  - id: gloom_flurry
+    name: Gloom Flurry
+    unlock_level: 26
+    type: physical
+    attack_range: melee
+    description: "A blur of shadow-blades striking one enemy four times at 65% damage each."
+    mp_cost: 28
+    hits: 4
+    damage_coeff: 0.65
+    target: single_enemy
+
+  - id: dusk_mantle
+    name: Dusk Mantle
+    unlock_level: 31
+    type: buff
+    description: "Wraps the party in dusk, raising every ally's turn-priority speed by 30% for 3 rounds."
+    mp_cost: 36
+    effect:
+      target: party
+      stat: speed
+      modifier: 1.30
+      duration_turns: 3
+
+  - id: deathmark
+    name: Deathmark
+    unlock_level: 36
+    type: physical
+    attack_range: melee
+    description: "Marks a weak point and strikes it for a guaranteed critical hit at 300% damage."
+    mp_cost: 50
+    damage_coeff: 3.00
+    guaranteed_crit: true
+    target: single_enemy
+
+  - id: vanishing_act
+    name: Vanishing Act
+    unlock_level: 41
+    type: physical
+    attack_range: melee
+    description: "Vanishes from sight and strikes twice from the dark, each a guaranteed critical hit at 250% damage."
+    mp_cost: 90
+    hits: 2
+    damage_coeff: 2.50
+    guaranteed_crit: true
+    target: single_enemy

@@ -576,7 +576,7 @@ mod tests {
             BTreeMap::from([
                 (CatalogNamespace::Party, 5),
                 (CatalogNamespace::Classes, 5),
-                (CatalogNamespace::Abilities, 61),
+                (CatalogNamespace::Abilities, 65),
                 (CatalogNamespace::Items, 287),
                 (CatalogNamespace::FieldUseItems, 14),
                 (CatalogNamespace::Maps, 91),
