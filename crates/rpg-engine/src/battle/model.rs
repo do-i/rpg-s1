@@ -164,6 +164,11 @@ impl BattleCombatant {
         }
     }
 
+    /// The rank of the ability at `index`: 1 (I) unless the battle applied a higher one.
+    pub(super) fn ability_rank(&self, index: usize) -> u8 {
+        self.ability_ranks.get(index).copied().unwrap_or(1)
+    }
+
     pub(super) fn mark_rough_kill(&mut self) {
         if !self.is_alive() {
             self.rough_kill = true;

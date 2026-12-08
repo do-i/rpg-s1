@@ -592,13 +592,14 @@ pub(super) fn sync_picker(
             spawn_scroll_list(panel, window, scroll_list_node(6.0), |list| {
                 for index in window.indices() {
                     if abilities {
-                        if let Some(ability) = choices
-                            .get(index)
-                            .and_then(|&i| state.active()?.abilities.get(i))
-                        {
+                        if let Some((ability, rank)) = choices.get(index).and_then(|&i| {
+                            let actor = state.active()?;
+                            Some((actor.abilities.get(i)?, actor.ability_rank(i)))
+                        }) {
                             spawn_ability_row(
                                 list,
                                 ability,
+                                rank,
                                 index,
                                 selected == index && deck.list_focused,
                                 state
@@ -688,16 +689,20 @@ fn picker_icon_node(size: f32) -> Node {
 fn spawn_ability_row(
     parent: &mut ChildSpawnerCommands<'_>,
     ability: &Ability,
+    rank: u8,
     index: usize,
     selected: bool,
     affordable: bool,
     font: &Handle<Font>,
 ) {
     spawn_picker_row(parent, index, selected).with_children(|row| {
-        row.spawn((
-            SpellIcon::new(&ability.id),
-            picker_icon_node(ABILITY_ICON_SIZE),
-        ));
+        crate::spell_images::spawn_ranked_spell_icon(
+            row,
+            &ability.id,
+            rank,
+            ABILITY_ICON_SIZE,
+            font,
+        );
         row.spawn(Node {
             flex_grow: 1.0,
             flex_basis: px(0),

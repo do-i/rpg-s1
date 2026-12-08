@@ -1,5 +1,9 @@
 use super::*;
-use crate::{scenario_class::AbilityElement, spell_images::spawn_spell_image};
+use crate::{
+    field_menu_domain::ability_rank,
+    scenario_class::AbilityElement,
+    spell_images::{spawn_rank_badge, spawn_spell_image},
+};
 
 #[expect(
     clippy::too_many_arguments,
@@ -104,7 +108,14 @@ pub(in crate::field_menu) fn spawn_spells_page(
                 } else if let Some(member) = member_at(game, state.member_index) {
                     let abilities = learned_abilities(member, game, catalog);
                     let selected = selected_spell_index(state, &abilities);
-                    spawn_spell_detail(columns, font, member, abilities.get(selected), bindings);
+                    spawn_spell_detail(
+                        columns,
+                        font,
+                        member,
+                        abilities.get(selected),
+                        catalog,
+                        bindings,
+                    );
                 }
             });
             spawn_status_text(
@@ -234,7 +245,14 @@ pub(in crate::field_menu) fn spawn_spellbook_column(
         font,
         focused,
         |panel| {
-            spawn_spell_list(panel, font, state, member, &abilities, selected, focused);
+            let ranked = abilities
+                .into_iter()
+                .map(|ability| {
+                    let rank = ability_rank(member, &ability.id, catalog);
+                    (ability, rank)
+                })
+                .collect::<Vec<_>>();
+            spawn_spell_list(panel, font, state, member, &ranked, selected, focused);
         },
     );
 }
@@ -244,7 +262,7 @@ pub(in crate::field_menu) fn spawn_spell_list(
     font: &Handle<Font>,
     state: &FieldMenuState,
     member: &crate::runtime_member::RuntimeMember,
-    abilities: &[Ability],
+    abilities: &[(Ability, u8)],
     selected_index: usize,
     focused: bool,
 ) {
@@ -294,12 +312,13 @@ pub(in crate::field_menu) fn spawn_spell_list(
                     .with_children(|row| {
                         for column in 0..2 {
                             let index = grid_row * 2 + column;
-                            if let Some(ability) = abilities.get(index) {
+                            if let Some((ability, rank)) = abilities.get(index) {
                                 spawn_spell_card(
                                     row,
                                     font,
                                     member,
                                     ability,
+                                    *rank,
                                     focused && index == selected_index,
                                 );
                             } else {
@@ -321,6 +340,7 @@ fn spawn_spell_card(
     font: &Handle<Font>,
     member: &crate::runtime_member::RuntimeMember,
     ability: &Ability,
+    rank: u8,
     selected: bool,
 ) {
     let affordable = member.mana() >= ability.mp_cost;
@@ -383,7 +403,18 @@ fn spawn_spell_card(
                 justify_content: JustifyContent::Center,
                 ..default()
             })
-            .with_children(|art| spawn_spell_image(art, &ability.id, 88.0));
+            .with_children(|art| {
+                art.spawn(Node {
+                    width: px(88),
+                    height: px(88),
+                    flex_shrink: 0.0,
+                    ..default()
+                })
+                .with_children(|frame| {
+                    spawn_spell_image(frame, &ability.id, 88.0);
+                    spawn_rank_badge(frame, rank, font, 88.0);
+                });
+            });
             body.spawn(Node {
                 width: percent(45),
                 height: percent(100),
@@ -507,6 +538,7 @@ pub(in crate::field_menu) fn spawn_spell_detail(
     font: &Handle<Font>,
     member: &crate::runtime_member::RuntimeMember,
     ability: Option<&Ability>,
+    catalog: &FieldMenuCatalog,
     bindings: &InputBindings,
 ) {
     spawn_status_panel(
@@ -545,7 +577,22 @@ pub(in crate::field_menu) fn spawn_spell_detail(
                     ..default()
                 })
                 .with_children(|header| {
-                    spawn_spell_image(header, &ability.id, 128.0);
+                    header
+                        .spawn(Node {
+                            width: px(128),
+                            height: px(128),
+                            flex_shrink: 0.0,
+                            ..default()
+                        })
+                        .with_children(|frame| {
+                            spawn_spell_image(frame, &ability.id, 128.0);
+                            spawn_rank_badge(
+                                frame,
+                                ability_rank(member, &ability.id, catalog),
+                                font,
+                                128.0,
+                            );
+                        });
                     header
                         .spawn(Node {
                             flex_basis: px(0),
@@ -573,6 +620,13 @@ pub(in crate::field_menu) fn spawn_spell_detail(
                 });
             spawn_section_rule(detail);
             spawn_status_text(detail, &ability.description, font, 16.0, status_ink());
+            spawn_status_text(
+                detail,
+                rank_progress(member, &ability.id, catalog),
+                font,
+                13.0,
+                status_muted(),
+            );
             spawn_section_rule(detail);
             spawn_status_text(
                 detail,
@@ -613,6 +667,23 @@ pub(in crate::field_menu) fn spawn_spell_detail(
             );
         },
     );
+}
+
+/// "Rank II · 12 / 25 uses", or "Rank V · Mastered" once there is no next rank.
+pub(in crate::field_menu) fn rank_progress(
+    member: &crate::runtime_member::RuntimeMember,
+    ability_id: &str,
+    catalog: &FieldMenuCatalog,
+) -> String {
+    let rank = ability_rank(member, ability_id, catalog);
+    let numeral = rpg_content::ability_rank::rank_numeral(rank);
+    match catalog.ability_rank_tuning().uses_for_next_rank(rank) {
+        Some(next) => format!(
+            "Rank {numeral} · {} / {next} battle uses",
+            member.ability_use_count(ability_id)
+        ),
+        None => format!("Rank {numeral} · Mastered"),
+    }
 }
 
 pub(in crate::field_menu) fn spawn_spell_overlay(

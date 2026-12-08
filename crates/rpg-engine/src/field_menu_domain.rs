@@ -123,6 +123,10 @@ impl FieldMenuCatalog {
     pub(crate) const fn status(&self) -> CatalogStatus {
         self.status
     }
+    /// The scenario's ability-rank tuning (built-in defaults until the balance loads).
+    pub(crate) fn ability_rank_tuning(&self) -> &rpg_content::scenario_balance::AbilityRankBalance {
+        &self.ability_ranks
+    }
     pub(crate) fn failure(&self) -> Option<&str> {
         self.failure.as_deref()
     }

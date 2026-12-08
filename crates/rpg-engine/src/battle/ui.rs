@@ -24,7 +24,6 @@ use crate::{
     scenario_path::ScenarioRelativePath,
     scenario_root::ScenarioRoot,
     sfx_cue::{MenuSfx, PlaySfx, cue},
-    spell_images::SpellIcon,
     tsx_atlas_asset::TsxAtlasAsset,
     world_audio::WorldBgmFadeInRequest,
     world_encounter::{BattleBgmFadeOut, WorldEncounterRestore},

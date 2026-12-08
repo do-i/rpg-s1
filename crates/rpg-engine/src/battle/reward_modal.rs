@@ -695,6 +695,26 @@ fn spawn_loot_section(
     rewards: &BattleRewards,
     font: &Handle<Font>,
 ) {
+    // Ability rank-ups lead the list: they are this battle's other lasting gain.
+    for member in &rewards.members {
+        for line in &member.rank_ups {
+            spawn_battle_text(
+                parent,
+                format!("{}: {line}!", member.member_name),
+                font,
+                16.0,
+                battle_gold(),
+                Justify::Left,
+            )
+            .insert((
+                Node {
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+                Name::new(format!("Reward rank-up: {line}")),
+            ));
+        }
+    }
     if rewards.loot.is_empty() {
         spawn_battle_text(parent, "No loot", font, 20.0, reward_muted(), Justify::Left);
     }

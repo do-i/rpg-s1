@@ -2371,6 +2371,32 @@ fn the_item_list_cursor_highlights_the_item_it_is_on_without_opening_a_modal() {
 }
 
 #[test]
+fn the_spell_detail_shows_battle_uses_toward_the_next_rank() {
+    let catalog = crate::field_menu_domain::tests::catalog();
+    let mut game = fixture_game_with_recruit();
+    let member = super::member_at(&game, 1).unwrap();
+    let id = learned_abilities(member, &game, &catalog)[0].id.clone();
+    assert_eq!(
+        rank_progress(member, &id, &catalog),
+        "Rank I · 0 / 8 battle uses"
+    );
+    let member_id = member.id().to_owned();
+    let runtime = game.party_mut().member_mut(&member_id).unwrap();
+    runtime.add_ability_uses(&id, 25);
+    let member = super::member_at(&game, 1).unwrap();
+    assert_eq!(
+        rank_progress(member, &id, &catalog),
+        "Rank III · 25 / 50 battle uses"
+    );
+    game.party_mut()
+        .member_mut(&member_id)
+        .unwrap()
+        .add_ability_uses(&id, 65);
+    let member = super::member_at(&game, 1).unwrap();
+    assert_eq!(rank_progress(member, &id, &catalog), "Rank V · Mastered");
+}
+
+#[test]
 fn the_spellbook_cursor_follows_the_list_until_a_modal_takes_it() {
     let catalog = crate::field_menu_domain::tests::catalog();
     let class = catalog.class("cleric").expect("the cleric ships");

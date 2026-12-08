@@ -68,6 +68,87 @@ pub(crate) fn spawn_spell_image_with_fallback(
     });
 }
 
+/// Marks an ability rank badge; holds the rank (2 = II to 5 = V).
+#[derive(Component, Debug, PartialEq, Eq)]
+pub(crate) struct RankBadge(pub(crate) u8);
+
+/// Spawns a spell icon of `size` with its rank badge (II-V) on the bottom-right corner; rank I
+/// shows the plain icon. The badge is a sibling of the icon inside a same-sized frame, because
+/// [`resolve_spell_icons`] clears the icon's own children when its artwork arrives.
+pub(crate) fn spawn_ranked_spell_icon(
+    parent: &mut ChildSpawnerCommands<'_>,
+    id: &str,
+    rank: u8,
+    size: f32,
+    font: &Handle<Font>,
+) {
+    parent
+        .spawn((
+            Node {
+                width: px(size),
+                height: px(size),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Name::new("Ranked spell icon"),
+        ))
+        .with_children(|frame| {
+            frame.spawn((
+                SpellIcon::new(id),
+                Node {
+                    width: px(size),
+                    height: px(size),
+                    ..default()
+                },
+            ));
+            spawn_rank_badge(frame, rank, font, size);
+        });
+}
+
+/// The rank badge itself: a small Roman numeral in the game font. Placeholder until badge art
+/// exists; swapping in the four images changes only this function.
+pub(crate) fn spawn_rank_badge(
+    parent: &mut ChildSpawnerCommands<'_>,
+    rank: u8,
+    font: &Handle<Font>,
+    icon_size: f32,
+) {
+    if rank <= 1 {
+        return;
+    }
+    let gold = Color::srgb_u8(240, 202, 110);
+    parent
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                right: px(-2),
+                bottom: px(-2),
+                padding: UiRect::axes(px(2), px(0)),
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(3)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba_u8(24, 18, 12, 230)),
+            BorderColor::all(gold),
+            // Plain ZIndex: a GlobalZIndex would hoist the badge out of its menu frame.
+            ZIndex(1),
+            RankBadge(rank),
+            Name::new("Rank badge"),
+        ))
+        .with_children(|badge| {
+            badge.spawn((
+                Text::new(rpg_content::ability_rank::rank_numeral(rank)),
+                TextFont {
+                    font: font.clone().into(),
+                    font_size: FontSize::Px((icon_size * 0.3).max(10.0)),
+                    ..default()
+                },
+                TextColor(gold),
+                TextLayout::new(Justify::Center, LineBreak::NoWrap),
+            ));
+        });
+}
+
 pub(crate) fn resolve_spell_icons(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
@@ -102,6 +183,48 @@ pub(crate) fn resolve_spell_icons(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rank_badges_show_roman_numerals_from_rank_two_and_survive_icon_resolution() {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+        ))
+        .insert_resource(ScenarioRoot::default())
+        .insert_resource(ScenarioInventory::default())
+        .add_systems(Update, resolve_spell_icons);
+        let mut queue = bevy::ecs::world::CommandQueue::default();
+        Commands::new(&mut queue, app.world())
+            .spawn(Node::default())
+            .with_children(|parent| {
+                for rank in 1..=5 {
+                    spawn_ranked_spell_icon(parent, "fireball", rank, 40.0, &Handle::default());
+                }
+            });
+        queue.apply(app.world_mut());
+        app.update();
+        let world = app.world_mut();
+        let mut badges = world
+            .query::<(&RankBadge, &Children, Has<GlobalZIndex>)>()
+            .iter(world)
+            .map(|(badge, children, global)| {
+                assert!(
+                    !global,
+                    "a GlobalZIndex would hoist the badge out of its frame"
+                );
+                (badge.0, children[0])
+            })
+            .collect::<Vec<_>>();
+        badges.sort();
+        let numerals = badges
+            .iter()
+            .map(|(_, text)| world.get::<Text>(*text).unwrap().0.clone())
+            .collect::<Vec<_>>();
+        assert_eq!(numerals, ["II", "III", "IV", "V"]);
+        assert_eq!(world.query::<&SpellIcon>().iter(world).count(), 5);
+    }
 
     #[test]
     fn missing_spell_art_uses_the_provided_fallback_image() {

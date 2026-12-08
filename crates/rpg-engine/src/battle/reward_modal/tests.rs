@@ -356,6 +356,22 @@ fn loot_and_level_up_screens_show_their_own_reward_details() {
 }
 
 #[test]
+fn the_loot_screen_lists_each_ability_rank_up() {
+    let rewards = rewards_with(vec![MemberReward {
+        member_id: "reiya".to_owned(),
+        member_name: "Reiya".to_owned(),
+        experience_gained: 60,
+        experience_applied: 60,
+        experience_now: 450,
+        experience_next: 1000,
+        level_ups: Vec::new(),
+        learned_abilities: Vec::new(),
+        rank_ups: vec!["Fireball reached Rank III".to_owned()],
+    }]);
+    assert!(rendered_text(&rewards).contains(&"Reiya: Fireball reached Rank III!".to_owned()));
+}
+
+#[test]
 fn a_full_five_member_sweep_still_renders_the_loot_and_the_prompt() {
     let mut rewards = rewards_with(
         ["Aric", "Elise", "Reiya", "Jep", "Kael"]
