@@ -38,7 +38,7 @@ abilities:
 
   - id: kindred_light
     name: Kindred Light
-    unlock_level: 3
+    unlock_level: 5
     type: heal
     element: holy
     description: "Shares the Hero's resolve with one ally, restoring 20% of their max HP. Battle only."
@@ -50,7 +50,7 @@ abilities:
 
   - id: rally
     name: Aegis Hymn
-    unlock_level: 4
+    unlock_level: 9
     type: buff
     description: "A warding hymn that raises the entire party's DEF by 20% for 3 turns."
     mp_cost: 6
@@ -62,7 +62,7 @@ abilities:
 
   - id: war_cry
     name: Sapping Word
-    unlock_level: 6
+    unlock_level: 13
     type: debuff
     description: "A word of power that saps all enemies' ATK by 15% for 2 turns."
     mp_cost: 5
@@ -74,7 +74,7 @@ abilities:
 
   - id: second_wind
     name: Second Wind
-    unlock_level: 8
+    unlock_level: 17
     type: heal
     description: "Restores 25% of own max HP. Battle only."
     mp_cost: 6
@@ -85,7 +85,7 @@ abilities:
 
   - id: limit_slash
     name: Starfall Slash
-    unlock_level: 10
+    unlock_level: 22
     type: physical
     attack_range: melee
     description: "Calls starlight down through the blade, dealing 200% damage to one enemy."
@@ -109,3 +109,49 @@ abilities:
     # Spells screen (spell_scene) intercepts it and opens a destination picker
     # listing the visited overworld locations (see engine/world/warp_logic.py).
     warp: select
+
+  - id: gemini_edge
+    name: Gemini Edge
+    unlock_level: 27
+    type: physical
+    attack_range: melee
+    description: "The blade leaves a twin of light behind it, striking one enemy twice at 120% damage each."
+    mp_cost: 22
+    hits: 2
+    damage_coeff: 1.20
+    target: single_enemy
+
+  - id: kindred_flame
+    name: Kindred Flame
+    unlock_level: 32
+    type: buff
+    description: "Kindles a shared flame that raises the entire party's ATK by 25% for 3 turns."
+    mp_cost: 30
+    effect:
+      target: party
+      stat: atk
+      modifier: 1.25
+      duration_turns: 3
+
+  - id: kindred_dawn
+    name: Kindred Dawn
+    unlock_level: 37
+    type: heal
+    element: holy
+    description: "A warm dawn washes over the party, restoring 25% of every ally's max HP. Battle only."
+    mp_cost: 45
+    battle_only: true
+    heal_coeff: 1.0
+    heal_pct: 0.25
+    target: all_allies
+
+  - id: last_flame
+    name: Last Flame
+    unlock_level: 42
+    type: physical
+    attack_range: melee
+    description: "Burns the last of the Hero's ember into one terrible blow: a guaranteed critical hit at 350% damage."
+    mp_cost: 90
+    damage_coeff: 3.50
+    guaranteed_crit: true
+    target: single_enemy
