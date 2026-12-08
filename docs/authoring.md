@@ -475,3 +475,33 @@ background opacity; `DIAMOND_OPACITY` calibrates the neutral 50% diamond fills.
 For a session-only full-party UI review with all learned-class spells and Reiya
 acting first, run `scripts/run.sh -- play --seed 23 --battle-fixture spell-groups`.
 This fixture does not change saves or the authored ability catalog.
+
+## Ability ranks
+
+Class abilities rank up from I to V as the member casts them in battle. Every cast
+counts once, however many targets or hits it has, and whether the battle is won,
+lost or fled. Field casts never count. An ability that cannot be cast in battle,
+such as Teleport, stays at rank I. Casts are saved per member as `ability_uses`, and
+a save without them loads with every ability at rank I.
+
+A rank takes effect at the start of the next battle. The battle deck and the field
+spellbook show ranks II-V as a badge on the spell icon. The spellbook's detail panel
+shows the battle uses toward the next rank, and the victory screen lists every
+rank reached.
+
+The rank bonus is the same for every ability and is set in `data/balance.yaml`. The
+group is optional, and each missing key falls back to the default shown here:
+
+```yaml
+ability_ranks:
+  uses_per_rank:        [8, 25, 50, 90]  # cumulative casts for ranks II, III, IV, V
+  power_bonus_per_rank: 0.10   # added per rank above I to damage and heal power (V = 1.4x)
+  mp_discount_rank:     3      # from this rank, MP cost is 1 lower (never below 1)
+  status_chance_rank:   4      # from this rank, every side-effect chance rises...
+  status_chance_bonus:  0.15   # ...by this much, up to 1.0
+```
+
+Power scales `damage_coeff`, `spell_coeff` and `heal_coeff`. A `heal_pct` heal scales
+too, up to 1.0. Buff and debuff strength, durations, revive HP and target shapes do
+not change. `uses_per_rank` must list four strictly increasing positive numbers. Both
+rank keys must be from 2 to 5.
