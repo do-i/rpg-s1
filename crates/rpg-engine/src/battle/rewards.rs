@@ -11,7 +11,7 @@ use crate::{
     scenario_enemy::{EnemyLootEntry, MagicCoreSize},
 };
 
-use super::model::{BattleState, CombatantKey};
+use super::model::BattleState;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct BattleRewards {
@@ -74,36 +74,8 @@ pub(super) struct LootReward {
     pub(super) magic_core: bool,
 }
 
-/// Extra EXP weight per level a member trails the party's highest living level, in quarters.
-const CATCH_UP_QUARTERS_PER_LEVEL: u64 = 1;
-/// Weight ceiling in quarters: a trailing member draws at most three times an even share.
-const MAX_WEIGHT_QUARTERS: u64 = 12;
-
-/// A living member's share weight in quarters: 4 at the party's top level, one more per level
-/// behind it, capped at 12.
-///
-/// So a level 6 member beside two level 10s weighs 8 to their 4 and takes half the pot instead of
-/// a third. Equal levels weigh the same, which keeps an even party's split exactly as it was.
-/// `levels` maps member id to level; a member missing from it counts as top level.
-fn experience_weights(living: &[(CombatantKey, &str)], levels: &BTreeMap<String, u32>) -> Vec<u64> {
-    let level = |id: &str| levels.get(id).copied();
-    let top = living
-        .iter()
-        .filter_map(|(_, id)| level(id))
-        .max()
-        .unwrap_or(1);
-    living
-        .iter()
-        .map(|(_, id)| {
-            let behind = u64::from(top.saturating_sub(level(id).unwrap_or(top)));
-            (4 + behind * CATCH_UP_QUARTERS_PER_LEVEL).min(MAX_WEIGHT_QUARTERS)
-        })
-        .collect()
-}
-
 pub(super) fn calculate_rewards(
     state: &BattleState,
-    levels: &BTreeMap<String, u32>,
     battle_balance: &BattleBalance,
     rng: &mut GameplayRng,
 ) -> BattleRewards {
@@ -126,48 +98,12 @@ pub(super) fn calculate_rewards(
         .iter()
         .filter(|actor| actor.key.side == BattleSide::Party)
         .collect::<Vec<_>>();
-    let living_members = party
-        .iter()
-        .filter(|actor| actor.is_alive())
-        .map(|actor| (actor.key, actor.id.as_str()))
-        .collect::<Vec<_>>();
-    let living = living_members
-        .iter()
-        .map(|(key, _)| *key)
-        .collect::<Vec<_>>();
-    let weights = experience_weights(&living_members, levels);
-    let weight_total = weights.iter().sum::<u64>().max(1);
-    let shares = living
-        .iter()
-        .zip(&weights)
-        .map(|(key, weight)| {
-            let share = u64::from(total_experience) * weight / weight_total;
-            (*key, u32::try_from(share).unwrap_or(u32::MAX))
-        })
-        .collect::<Vec<_>>();
-    let mut bonus_pool = living.clone();
-    let mut bonuses = Vec::new();
-    let remainder = total_experience.saturating_sub(
-        shares
-            .iter()
-            .fold(0_u32, |sum, (_, share)| sum.saturating_add(*share)),
-    );
-    for _ in 0..remainder {
-        if bonus_pool.is_empty() {
-            break;
-        }
-        let index = (rng.below(bonus_pool.len() as u64)) as usize;
-        bonuses.push(bonus_pool.remove(index));
-    }
     let members = party
         .into_iter()
         .map(|actor| {
+            // No split: every living member earns the battle's full total.
             let experience_gained = if actor.is_alive() {
-                shares
-                    .iter()
-                    .find(|(key, _)| *key == actor.key)
-                    .map_or(0, |(_, share)| *share)
-                    + u32::from(bonuses.contains(&actor.key))
+                total_experience
             } else {
                 0
             };
@@ -205,12 +141,7 @@ pub(super) fn apply_rewards(
         return Err(RewardError::AlreadyApplied);
     }
     let mut staged = game.clone();
-    let levels = staged
-        .party()
-        .members()
-        .map(|member| (member.id().to_owned(), member.level()))
-        .collect::<BTreeMap<_, _>>();
-    let mut rewards = calculate_rewards(state, &levels, &balance.battle, staged.rng_mut());
+    let mut rewards = calculate_rewards(state, &balance.battle, staged.rng_mut());
     let flags = staged.flags().clone();
     for result in &mut rewards.members {
         let battle_actor = state

@@ -954,8 +954,12 @@ fn apply_dialogue_actions(
     let class = catalog
         .class(class_id)
         .ok_or_else(|| DialogueActionError::UnknownClass(class_id.clone()))?;
-    let runtime = RuntimeMember::try_from_catalog(source, class, &balance.progression)
+    let mut runtime = RuntimeMember::try_from_catalog(source, class, &balance.progression)
         .map_err(|error| DialogueActionError::PartyMember(error.to_string()))?;
+    // Recruits enter at the hero's current level instead of trailing behind it.
+    if let Some(hero_level) = game.party().protagonist().map(RuntimeMember::level) {
+        runtime.rebuild_to_level(hero_level, class, &balance.progression);
+    }
     game.party_mut()
         .try_add(runtime)
         .map_err(|error| DialogueActionError::PartyMember(error.to_string()))?;
@@ -1242,6 +1246,61 @@ mod tests {
             shopkeeper_source_position,
             2.5 * 32.0
         ));
+    }
+
+    #[test]
+    fn a_recruit_joins_at_the_heros_level_with_the_stats_of_a_normal_climb() {
+        let manifest: Manifest =
+            scenario_yaml::from_str(include_str!(scenario_file!("manifest.yaml"))).unwrap();
+        let party: PartyCatalog =
+            scenario_yaml::from_str(include_str!(scenario_file!("data/party.yaml"))).unwrap();
+        let balance: BalanceData =
+            scenario_yaml::from_str(include_str!(scenario_file!("data/balance.yaml"))).unwrap();
+        let catalog = FieldMenuCatalog::production_class_fixture();
+        let hero_class = crate::runtime_member::test_class(&manifest.protagonist.class);
+        let mut game = build_new_game_state(
+            NewGameScenario {
+                manifest: &manifest,
+                party: &party,
+                balance: &balance,
+                protagonist_class: &hero_class,
+            },
+            Duration::ZERO,
+        )
+        .unwrap();
+        let hero_id = game.party().protagonist().unwrap().id().to_owned();
+        let hero_exp = crate::runtime_member::experience_required(&hero_class, 9);
+        game.party_mut()
+            .member_mut(&hero_id)
+            .unwrap()
+            .apply_experience_progression(hero_exp, &hero_class, &balance.progression);
+        assert_eq!(game.party().member(&hero_id).unwrap().level(), 9);
+
+        let actions: DialogueActions = scenario_yaml::from_str("join_party: jep\n").unwrap();
+        apply_dialogue_actions(&actions, &mut game, Some(&party), Some(&balance), &catalog)
+            .unwrap();
+
+        let source = party
+            .party
+            .iter()
+            .find(|member| member.data().id == "jep")
+            .unwrap();
+        let class = catalog.class(&source.data().class_id).unwrap();
+        let mut expected =
+            RuntimeMember::try_from_catalog(source, class, &balance.progression).unwrap();
+        for level in 2..=9 {
+            let needed = crate::runtime_member::experience_required(class, level)
+                .saturating_sub(expected.experience());
+            expected.apply_experience_progression(needed, class, &balance.progression);
+        }
+        assert_eq!(expected.level(), 9);
+        let jep = game.party().member("jep").unwrap();
+        assert_eq!(jep.level(), 9);
+        assert_eq!(
+            jep.experience(),
+            crate::runtime_member::experience_required(class, 9)
+        );
+        assert_eq!(jep, &expected);
     }
 
     #[test]

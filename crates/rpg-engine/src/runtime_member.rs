@@ -389,6 +389,28 @@ impl RuntimeMember {
         self.experience.saturating_sub(before)
     }
 
+    /// Levels a freshly built level-1 member up to `target_level` as if it had earned each level
+    /// normally: class growth per level, full HP/MP, and EXP set to `target_level`'s threshold
+    /// so the next-level bar starts empty. A target at or below the current level is a no-op, and
+    /// a target past the level or EXP cap stops at the cap.
+    pub(crate) fn rebuild_to_level(
+        &mut self,
+        target_level: u32,
+        class: &ClassDefinition,
+        progression: &ProgressionBalance,
+    ) -> ExperienceProgression {
+        if target_level <= self.level {
+            return ExperienceProgression {
+                added: 0,
+                level_ups: Vec::new(),
+            };
+        }
+        self.experience = experience_required(class, target_level).min(progression.exp_cap.get());
+        let mut result = self.apply_experience_progression(0, class, progression);
+        result.added = self.experience;
+        result
+    }
+
     pub(crate) fn apply_experience_progression(
         &mut self,
         amount: u32,

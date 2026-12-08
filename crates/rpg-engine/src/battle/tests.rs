@@ -1198,7 +1198,7 @@ fn battle_round_counter_increments_only_when_turn_order_wraps() {
 }
 
 #[test]
-fn rewards_split_all_exp_only_across_living_members_with_seeded_remainder() {
+fn rewards_give_every_living_member_the_full_exp_and_the_fallen_none() {
     let mut first = actor(BattleSide::Party, 0, 10, 100);
     first.id = "first".to_owned();
     let mut second = actor(BattleSide::Party, 1, 9, 100);
@@ -1214,21 +1214,19 @@ fn rewards_split_all_exp_only_across_living_members_with_seeded_remainder() {
     enemy_b.health = 0;
     let state = state_with(vec![first, second, ko, enemy_a, enemy_b]);
 
-    let rewards = calculate_rewards(
-        &state,
-        &BTreeMap::new(),
-        &no_break(),
-        &mut GameplayRng::from_seed(17),
-    );
+    let rewards = calculate_rewards(&state, &no_break(), &mut GameplayRng::from_seed(17));
     assert_eq!(rewards.total_experience, 7);
-    assert_eq!(
-        rewards
-            .members
-            .iter()
-            .map(|member| member.experience_gained)
-            .sum::<u32>(),
-        7
-    );
+    for living in ["first", "second"] {
+        assert_eq!(
+            rewards
+                .members
+                .iter()
+                .find(|member| member.member_id == living)
+                .unwrap()
+                .experience_gained,
+            7
+        );
+    }
     assert_eq!(
         rewards
             .members
@@ -1240,12 +1238,7 @@ fn rewards_split_all_exp_only_across_living_members_with_seeded_remainder() {
     );
     assert_eq!(
         rewards,
-        calculate_rewards(
-            &state,
-            &BTreeMap::new(),
-            &no_break(),
-            &mut GameplayRng::from_seed(17)
-        )
+        calculate_rewards(&state, &no_break(), &mut GameplayRng::from_seed(17))
     );
 }
 
@@ -1256,12 +1249,7 @@ fn multi_enemy_loot_aggregates_guaranteed_cores_and_seeded_pool_rolls() {
         reward_enemy("goblin", 0),
         reward_enemy("grik_the_grin", 1),
     ]);
-    let rewards = calculate_rewards(
-        &state,
-        &BTreeMap::new(),
-        &no_break(),
-        &mut GameplayRng::from_seed(31),
-    );
+    let rewards = calculate_rewards(&state, &no_break(), &mut GameplayRng::from_seed(31));
     let quantity = |id: &str| {
         rewards
             .loot
@@ -1282,12 +1270,7 @@ fn multi_enemy_loot_aggregates_guaranteed_cores_and_seeded_pool_rolls() {
     );
     assert_eq!(
         rewards,
-        calculate_rewards(
-            &state,
-            &BTreeMap::new(),
-            &no_break(),
-            &mut GameplayRng::from_seed(31)
-        )
+        calculate_rewards(&state, &no_break(), &mut GameplayRng::from_seed(31))
     );
 }
 
@@ -1498,12 +1481,7 @@ fn full_battle_parity_transcript() -> Vec<String> {
         .unwrap(),
     );
     let reward_state = state_with(vec![first, second, ko, enemy]);
-    let rewards = calculate_rewards(
-        &reward_state,
-        &BTreeMap::new(),
-        &no_break(),
-        &mut GameplayRng::from_seed(17),
-    );
+    let rewards = calculate_rewards(&reward_state, &no_break(), &mut GameplayRng::from_seed(17));
     let mut awards = rewards
         .members
         .iter()
@@ -1556,7 +1534,7 @@ fn full_battle_parity_transcript_is_pinned_without_python_installed() {
             "ITEM potion hp=150 qty=4",
             "STATUS burn damage=4 hp=3 active=false",
             "BOSS flee=Blocked",
-            "REWARD exp=7 awards=0,3,4 loot=mc_xs:2,rat_tail:1",
+            "REWARD exp=7 awards=0,7,7 loot=mc_xs:2,rat_tail:1",
         ]
     );
 }
@@ -2134,14 +2112,14 @@ mod party_ai_tests {
     }
 }
 
-mod experience_split_tests {
+mod experience_share_tests {
     use super::*;
 
-    fn split(levels: &[(u32, bool)], total: u32) -> Vec<u32> {
-        let mut combatants = levels
+    fn gained(alive: &[bool], total: u32) -> Vec<u32> {
+        let mut combatants = alive
             .iter()
             .enumerate()
-            .map(|(index, (_, alive))| {
+            .map(|(index, alive)| {
                 let mut member = actor(BattleSide::Party, index, 5, 20);
                 if !alive {
                     member.health = 0;
@@ -2153,53 +2131,21 @@ mod experience_split_tests {
         enemy.experience_yield = total;
         combatants.push(enemy);
         let state = state_with(combatants);
-        let level_map = levels
+        calculate_rewards(&state, &no_break(), &mut GameplayRng::from_seed(3))
+            .members
             .iter()
-            .enumerate()
-            .map(|(index, (level, _))| (format!("{:?}-{index}", BattleSide::Party), *level))
-            .collect::<BTreeMap<_, _>>();
-        calculate_rewards(
-            &state,
-            &level_map,
-            &no_break(),
-            &mut GameplayRng::from_seed(3),
-        )
-        .members
-        .iter()
-        .map(|member| member.experience_gained)
-        .collect()
+            .map(|member| member.experience_gained)
+            .collect()
     }
 
     #[test]
-    fn an_even_party_splits_evenly() {
-        assert_eq!(split(&[(7, true), (7, true)], 100), [50, 50]);
+    fn every_living_member_gets_the_full_total() {
+        assert_eq!(gained(&[true, true, true], 1001), [1001, 1001, 1001]);
     }
 
     #[test]
-    fn a_trailing_member_takes_a_bigger_share() {
-        assert_eq!(
-            split(&[(10, true), (10, true), (6, true)], 1000),
-            [250, 250, 500]
-        );
-    }
-
-    #[test]
-    fn the_catch_up_weight_is_capped_at_three_shares() {
-        assert_eq!(split(&[(20, true), (1, true)], 1000), [250, 750]);
-    }
-
-    #[test]
-    fn the_fallen_earn_nothing_and_do_not_set_the_top_level() {
-        assert_eq!(
-            split(&[(30, false), (10, true), (6, true)], 1000),
-            [0, 333, 667]
-        );
-    }
-
-    #[test]
-    fn every_point_is_handed_out() {
-        let shares = split(&[(9, true), (4, true), (2, true)], 1001);
-        assert_eq!(shares.iter().sum::<u32>(), 1001);
+    fn the_fallen_earn_nothing_and_do_not_reduce_the_others() {
+        assert_eq!(gained(&[false, true, true], 1000), [0, 1000, 1000]);
     }
 }
 
@@ -2217,21 +2163,11 @@ fn magic_core_break_is_certain_at_full_odds_and_never_for_bosses() {
         reward_enemy("goblin", 0),
         boss,
     ]);
-    let rewards = calculate_rewards(
-        &state,
-        &BTreeMap::new(),
-        &always,
-        &mut GameplayRng::from_seed(5),
-    );
+    let rewards = calculate_rewards(&state, &always, &mut GameplayRng::from_seed(5));
     assert_eq!(rewards.shattered_cores, 1);
     let cores = rewards.loot.iter().filter(|loot| loot.magic_core);
     assert_eq!(cores.map(|loot| loot.quantity).sum::<u32>(), 1);
-    let none = calculate_rewards(
-        &state,
-        &BTreeMap::new(),
-        &no_break(),
-        &mut GameplayRng::from_seed(5),
-    );
+    let none = calculate_rewards(&state, &no_break(), &mut GameplayRng::from_seed(5));
     assert_eq!(none.shattered_cores, 0);
 }
 
@@ -2249,12 +2185,7 @@ fn rough_kills_use_the_higher_break_chance() {
         rough,
         reward_enemy("goblin", 1),
     ]);
-    let rewards = calculate_rewards(
-        &state,
-        &BTreeMap::new(),
-        &balance,
-        &mut GameplayRng::from_seed(9),
-    );
+    let rewards = calculate_rewards(&state, &balance, &mut GameplayRng::from_seed(9));
     assert_eq!(rewards.shattered_cores, 1);
 }
 
@@ -2424,7 +2355,7 @@ fn burn_damage_follows_the_authored_attack_divisor() {
 }
 
 #[test]
-fn reward_shares_sum_without_overflow_at_maximum_experience() {
+fn maximum_experience_saturates_and_is_paid_in_full_to_each_member() {
     let members = vec![
         actor(BattleSide::Party, 0, 10, 50),
         actor(BattleSide::Party, 1, 9, 50),
@@ -2439,17 +2370,12 @@ fn reward_shares_sum_without_overflow_at_maximum_experience() {
     let mut combatants = members;
     combatants.extend([enemy_a, enemy_b]);
     let state = state_with(combatants);
-    let rewards = calculate_rewards(
-        &state,
-        &BTreeMap::new(),
-        &no_break(),
-        &mut GameplayRng::from_seed(3),
-    );
+    let rewards = calculate_rewards(&state, &no_break(), &mut GameplayRng::from_seed(3));
     assert_eq!(rewards.total_experience, u32::MAX);
-    let gained = rewards
-        .members
-        .iter()
-        .map(|member| u64::from(member.experience_gained))
-        .sum::<u64>();
-    assert_eq!(gained, u64::from(u32::MAX));
+    assert!(
+        rewards
+            .members
+            .iter()
+            .all(|member| member.experience_gained == u32::MAX)
+    );
 }
