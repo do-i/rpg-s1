@@ -99,8 +99,7 @@ abilities:
 
   - id: meteor
     name: Meteor
-    unlock_level: 46
-    unlock_flag: story_ultimate_fire
+    unlock_level: 38
     type: spell
     element: fire
     description: "Calls down a meteor for massive damage to all enemies. Burns guaranteed. 50% chance to stun."
@@ -173,8 +172,7 @@ abilities:
 
   - id: absolute_zero
     name: Absolute Zero
-    unlock_level: 48
-    unlock_flag: story_ultimate_water
+    unlock_level: 41
     type: spell
     element: water
     description: "Drops temperature to absolute zero. Massive damage to all enemies. Freeze guaranteed. 70% chance to silence."
@@ -248,8 +246,7 @@ abilities:
 
   - id: tornado
     name: Tornado
-    unlock_level: 50
-    unlock_flag: story_ultimate_wind
+    unlock_level: 44
     type: spell
     element: wind
     description: "Summons a catastrophic tornado. Massive damage to all enemies. Knockback guaranteed. 50% chance to stun."
@@ -321,8 +318,7 @@ abilities:
 
   - id: terra_break
     name: Terra Break
-    unlock_level: 52
-    unlock_flag: story_ultimate_earth
+    unlock_level: 46
     type: spell
     element: earth
     description: "Shatters the earth beneath all enemies. Massive damage. Stun guaranteed. 30% chance to burn."

@@ -998,8 +998,7 @@ fn offensive_spell_requires_its_element_sfx_key() {
     assert_eq!(missing.message, "unknown SFX id `spell_fire`");
 }
 
-/// Pins the shipped scenario's exact diagnostics rather than asserting zero: four Sorcerer
-/// ultimate flags are accepted inherited debt. A new or vanished diagnostic fails CI.
+/// Pins the shipped scenario's exact diagnostics: none. A new diagnostic fails CI.
 #[test]
 fn the_shipped_scenario_matches_the_known_diagnostic_inventory() {
     let physical_root = crate::test_support::scenario_package_dir();
@@ -1011,26 +1010,7 @@ fn the_shipped_scenario_matches_the_known_diagnostic_inventory() {
         .map(ToString::to_string)
         .collect::<Vec<_>>();
 
-    assert_eq!(errors.len(), 4, "shipped errors changed:\n{errors:#?}");
-    assert_eq!(
-        report
-            .errors()
-            .filter(|finding| finding.code == "flag.undefined")
-            .count(),
-        4
-    );
-    assert_eq!(
-        report
-            .errors()
-            .filter_map(|finding| finding.message.split('`').nth(1))
-            .collect::<BTreeSet<_>>(),
-        BTreeSet::from([
-            "story_ultimate_earth",
-            "story_ultimate_fire",
-            "story_ultimate_water",
-            "story_ultimate_wind",
-        ])
-    );
+    assert!(errors.is_empty(), "shipped errors changed:\n{errors:#?}");
 
     // B4.1 consumes the Sky Crystal's Fly unlock through the manifest-selected transport
     // catalog, so the former orphan warning is intentionally gone.
@@ -1086,37 +1066,14 @@ fn audits_the_complete_shipped_scenario_with_the_production_validator() {
         .warnings()
         .map(ToString::to_string)
         .collect::<Vec<_>>();
-    // Four known errors remain: the Sorcerer's four ultimate-ability unlock
-    // flags are consumed by `data/classes/sorcerer.yaml` and produced by nothing. Repairing
-    // that is a content decision, so the count is asserted here and mirrored by
-    // the package's own `validation-baseline.txt`, which CI gates against.
-    assert_eq!(errors.len(), 4, "shipped diagnostics changed:\n{errors:#?}");
+    assert!(
+        errors.is_empty(),
+        "shipped diagnostics changed:\n{errors:#?}"
+    );
     assert_eq!(
         warnings.len(),
         0,
         "shipped warnings changed:\n{warnings:#?}"
-    );
-    assert_eq!(
-        report
-            .errors()
-            .filter(|finding| finding.code == "flag.undefined")
-            .count(),
-        4,
-        "every remaining error should be an undefined flag"
-    );
-    let undefined_flags = report
-        .errors()
-        .filter(|finding| finding.code == "flag.undefined")
-        .filter_map(|finding| finding.message.split('`').nth(1))
-        .collect::<BTreeSet<_>>();
-    assert_eq!(
-        undefined_flags,
-        BTreeSet::from([
-            "story_ultimate_earth",
-            "story_ultimate_fire",
-            "story_ultimate_water",
-            "story_ultimate_wind",
-        ])
     );
 }
 
