@@ -165,6 +165,7 @@ pub(super) fn actor(side: BattleSide, index: usize, dex: i64, health: u32) -> Ba
         magic_resistance: 2,
         dexterity: dex,
         abilities: Vec::new(),
+        ability_ranks: Vec::new(),
         status_effects: Vec::new(),
         accessory: None,
         wields_sword: false,

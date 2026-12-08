@@ -104,13 +104,7 @@ pub(in crate::field_menu) fn spawn_spells_page(
                 } else if let Some(member) = member_at(game, state.member_index) {
                     let abilities = learned_abilities(member, game, catalog);
                     let selected = selected_spell_index(state, &abilities);
-                    spawn_spell_detail(
-                        columns,
-                        font,
-                        member,
-                        abilities.get(selected).copied(),
-                        bindings,
-                    );
+                    spawn_spell_detail(columns, font, member, abilities.get(selected), bindings);
                 }
             });
             spawn_status_text(
@@ -250,7 +244,7 @@ pub(in crate::field_menu) fn spawn_spell_list(
     font: &Handle<Font>,
     state: &FieldMenuState,
     member: &crate::runtime_member::RuntimeMember,
-    abilities: &[&Ability],
+    abilities: &[Ability],
     selected_index: usize,
     focused: bool,
 ) {
@@ -638,7 +632,7 @@ pub(in crate::field_menu) fn spawn_spell_overlay(
             member_at(game, state.member_index)
                 .and_then(|member| ability_by_id(game, catalog, member.id(), id))
         })
-        .map_or("CAST SPELL", |ability| ability.name.as_str());
+        .map_or_else(|| "CAST SPELL".to_owned(), |ability| ability.name);
     parent
         .spawn((
             Node {
@@ -695,7 +689,7 @@ pub(in crate::field_menu) fn spawn_spell_overlay(
 
 pub(in crate::field_menu) fn selected_spell_index(
     state: &FieldMenuState,
-    abilities: &[&Ability],
+    abilities: &[Ability],
 ) -> usize {
     if abilities.is_empty() {
         return 0;

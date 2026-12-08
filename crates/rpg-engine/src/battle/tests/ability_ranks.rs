@@ -181,3 +181,112 @@ fn the_tally_is_a_pure_function_of_the_resolved_casts() {
     assert_eq!(first["aric"]["fire_bolt"], 8);
     assert_eq!(first["aric"]["flame_wall"], 4);
 }
+
+/// A one-member party whose Aric has `uses` casts of each listed ability.
+fn ranked_state(abilities: &[&str], uses: u32, mana: u32) -> BattleState {
+    let (mut game, balance) = reward_game();
+    let member = game.party_mut().member_mut("aric").unwrap();
+    for id in abilities {
+        member.add_ability_uses(id, uses);
+    }
+    let mut caster = caster_with("aric", abilities);
+    caster.mana = mana;
+    let mut enemy = actor(BattleSide::Enemy, 0, 1, 500);
+    enemy.magic_resistance = 3;
+    let mut state = state_with(vec![caster, enemy]);
+    state.apply_ability_ranks(game.party(), &balance.ability_ranks);
+    state
+}
+
+#[test]
+fn battle_entry_ranks_party_abilities_from_saved_casts_and_leaves_enemies_alone() {
+    let state = ranked_state(&["power_strike", "fire_bolt"], 25, 50);
+    let aric = state.actor(CombatantKey::party(0)).unwrap();
+    assert_eq!(aric.ability_ranks, [3, 3]);
+    assert_eq!(
+        aric.abilities[0].mp_cost,
+        ability("power_strike").mp_cost - 1
+    );
+    assert_eq!(aric.abilities[1].mp_cost, 3);
+    let crate::scenario_class::AbilityKind::Physical(physical) = &aric.abilities[0].kind else {
+        panic!("power_strike is physical");
+    };
+    assert!((physical.damage_coeff.get() - 1.5 * 1.2).abs() < 1e-9);
+    assert!(
+        state
+            .actor(CombatantKey::enemy(0))
+            .unwrap()
+            .ability_ranks
+            .is_empty()
+    );
+
+    let fresh = ranked_state(&["fire_bolt"], 7, 50);
+    let aric = fresh.actor(CombatantKey::party(0)).unwrap();
+    assert_eq!(aric.ability_ranks, [1]);
+    assert_eq!(aric.abilities[0], ability("fire_bolt"));
+}
+
+#[test]
+fn a_ranked_spell_hits_harder_and_charges_less_mp() {
+    let cast = |uses: u32| {
+        let mut state = ranked_state(&["fire_bolt"], uses, 30);
+        let events = resolve_ability(
+            &mut state,
+            CombatantKey::party(0),
+            0,
+            &[CombatantKey::enemy(0)],
+            &mut GameplayRng::from_seed(2),
+        )
+        .unwrap();
+        let [BattleEvent::MagicDamage { amount, .. }] = events.as_slice() else {
+            panic!("one magic hit");
+        };
+        (*amount, state.actor(CombatantKey::party(0)).unwrap().mana)
+    };
+    // INT 15 x coefficient, less the target's 3 magic resistance.
+    assert_eq!(cast(0), (12, 26));
+    assert_eq!(cast(8), (13, 26));
+    assert_eq!(cast(25), (15, 27));
+    assert_eq!(cast(90), (18, 27));
+}
+
+#[test]
+fn a_higher_status_chance_draws_the_same_random_numbers() {
+    let rng_after = |uses: u32| {
+        let mut state = ranked_state(&["fireball"], uses, 50);
+        let mut rng = GameplayRng::from_seed(9);
+        resolve_ability(
+            &mut state,
+            CombatantKey::party(0),
+            0,
+            &[CombatantKey::enemy(0)],
+            &mut rng,
+        )
+        .unwrap();
+        rng.state()
+    };
+    assert_eq!(rng_after(0), rng_after(90));
+}
+
+#[test]
+fn auto_battle_plans_with_the_ranked_mp_cost() {
+    use crate::battle::party_ai::{AutoAction, plan_auto_action};
+    use crate::battle_tactics::AutoCommand;
+
+    // Fire Bolt costs 4 at rank I and 3 from rank III; Aric has 3 MP.
+    let plan = |uses: u32| {
+        let state = ranked_state(&["fire_bolt"], uses, 3);
+        plan_auto_action(
+            &state,
+            CombatantKey::party(0),
+            AutoCommand::Spell,
+            &[],
+            &mut GameplayRng::from_seed(1),
+        )
+    };
+    assert!(matches!(plan(0), Some(AutoAction::Attack(_))));
+    assert!(matches!(
+        plan(25),
+        Some(AutoAction::Ability { index: 0, .. })
+    ));
+}

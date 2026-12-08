@@ -860,7 +860,7 @@ fn spell_details_follow_spellbook_focus_and_remain_visible_while_targeting() {
         let game = fixture_game_with_recruit();
         let catalog = crate::field_menu_domain::tests::catalog();
         let member = super::member_at(&game, 1).unwrap();
-        let ability = learned_abilities(member, &game, &catalog)[0];
+        let ability = learned_abilities(member, &game, &catalog)[0].clone();
         let description = ability.description.clone();
         let pending_id = Some(ability.id.clone());
         let mut app = App::new();
@@ -2374,7 +2374,7 @@ fn the_item_list_cursor_highlights_the_item_it_is_on_without_opening_a_modal() {
 fn the_spellbook_cursor_follows_the_list_until_a_modal_takes_it() {
     let catalog = crate::field_menu_domain::tests::catalog();
     let class = catalog.class("cleric").expect("the cleric ships");
-    let abilities = class.abilities.iter().take(2).collect::<Vec<_>>();
+    let abilities = class.abilities.iter().take(2).cloned().collect::<Vec<_>>();
     assert_eq!(abilities.len(), 2);
     let mut state = FieldMenuState {
         open: true,

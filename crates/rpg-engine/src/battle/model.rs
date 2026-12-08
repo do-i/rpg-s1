@@ -106,6 +106,8 @@ pub(super) struct BattleCombatant {
     pub(super) magic_resistance: i64,
     pub(super) dexterity: i64,
     pub(super) abilities: Vec<crate::scenario_class::Ability>,
+    /// Each ability's rank (1 = I), parallel to `abilities`; empty means all rank I.
+    pub(super) ability_ranks: Vec<u8>,
     pub(super) status_effects: Vec<ActiveStatus>,
     pub(super) accessory: Option<String>,
     pub(super) wields_sword: bool,
@@ -140,6 +142,7 @@ impl BattleCombatant {
             magic_resistance: participant.magic_resistance,
             dexterity: participant.dexterity,
             abilities: participant.abilities.clone(),
+            ability_ranks: Vec::new(),
             status_effects: participant
                 .status_effects
                 .iter()
@@ -621,6 +624,33 @@ impl BattleState {
             self.message_tag.0
         } else {
             crate::battle_log::LogKind::Info
+        }
+    }
+
+    /// Replaces each party member's abilities with their ranked versions for this battle, so the
+    /// resolver, auto-battle and the deck all read the same damage, heal, MP and status numbers.
+    /// Ranks come from the casts saved before the battle; this battle's casts count afterwards.
+    pub(super) fn apply_ability_ranks(
+        &mut self,
+        party: &crate::runtime_party::RuntimeParty,
+        tuning: &rpg_content::scenario_balance::AbilityRankBalance,
+    ) {
+        for actor in self
+            .combatants
+            .iter_mut()
+            .filter(|actor| actor.key.side == BattleSide::Party)
+        {
+            let Some(member) = party.member(&actor.id) else {
+                continue;
+            };
+            actor.ability_ranks = actor
+                .abilities
+                .iter()
+                .map(|ability| tuning.rank_for_uses(member.ability_use_count(&ability.id)))
+                .collect();
+            for (ability, &rank) in actor.abilities.iter_mut().zip(&actor.ability_ranks) {
+                *ability = rpg_content::ability_rank::effective_ability(ability, rank, tuning);
+            }
         }
     }
 

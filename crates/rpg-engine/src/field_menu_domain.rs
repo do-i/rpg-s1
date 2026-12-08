@@ -70,7 +70,25 @@ impl Plugin for FieldMenuDomainPlugin {
             // scenario-global catalog only after entering World creates a Boot -> catalog ->
             // World dependency cycle whose sole visible symptom is a permanently blank window.
             .add_systems(Startup, begin_catalog_load)
-            .add_systems(Update, track_catalog_load);
+            .add_systems(Update, (track_catalog_load, sync_ability_rank_tuning));
+    }
+}
+
+/// Copies the balance's ability-rank tuning into the catalog, so the spellbook shows and charges
+/// the same ranked costs as battle. Only writes when the value differs.
+fn sync_ability_rank_tuning(
+    active: Option<Res<crate::scenario_new_game_assets::ActiveNewGameInputs>>,
+    balances: Option<Res<Assets<crate::scenario_balance::BalanceData>>>,
+    mut catalog: ResMut<FieldMenuCatalog>,
+) {
+    let (Some(active), Some(balances)) = (active, balances) else {
+        return;
+    };
+    let Some(balance) = active.balance(&balances) else {
+        return;
+    };
+    if catalog.ability_ranks != balance.ability_ranks {
+        catalog.ability_ranks = balance.ability_ranks.clone();
     }
 }
 
@@ -97,6 +115,8 @@ pub(crate) struct FieldMenuCatalog {
     recipes: Vec<RecipeDefinition>,
     quests: Vec<QuestDefinition>,
     failure: Option<String>,
+    /// The scenario's ability-rank tuning, copied from the balance once it loads.
+    ability_ranks: rpg_content::scenario_balance::AbilityRankBalance,
 }
 
 impl FieldMenuCatalog {
@@ -745,14 +765,37 @@ pub(crate) fn unequip_item(
     Ok(Some(removed))
 }
 
-/// Everything a member has learned, in class order. The spellbook lists all of it and marks
-/// what [`field_castable`] refuses as battle-only, so attack spells never look forgotten.
-pub(crate) fn learned_abilities<'a>(
+/// Everything a member has learned, in class order, at each ability's rank (see
+/// [`ability_rank`]): the MP and heal amounts the spellbook shows and charges. The spellbook
+/// lists all of it and marks what [`field_castable`] refuses as battle-only, so attack spells
+/// never look forgotten.
+pub(crate) fn learned_abilities(
     member: &RuntimeMember,
     game: &GameState,
-    catalog: &'a FieldMenuCatalog,
-) -> Vec<&'a Ability> {
-    catalog.unlocked_abilities(member.class_id(), member.level(), game.flags())
+    catalog: &FieldMenuCatalog,
+) -> Vec<Ability> {
+    catalog
+        .unlocked_abilities(member.class_id(), member.level(), game.flags())
+        .into_iter()
+        .map(|ability| {
+            rpg_content::ability_rank::effective_ability(
+                ability,
+                ability_rank(member, &ability.id, catalog),
+                &catalog.ability_ranks,
+            )
+        })
+        .collect()
+}
+
+/// The rank (1 = I) `member` has reached with `ability_id` through battle casts.
+pub(crate) fn ability_rank(
+    member: &RuntimeMember,
+    ability_id: &str,
+    catalog: &FieldMenuCatalog,
+) -> u8 {
+    catalog
+        .ability_ranks
+        .rank_for_uses(member.ability_use_count(ability_id))
 }
 
 /// True when the field menu can cast this ability: heals and travel charms not flagged
@@ -1878,6 +1921,50 @@ pub(crate) mod tests {
                 .equipment()
                 .get(EquipmentSlot::Weapon),
             Some("steel_axe")
+        );
+    }
+
+    #[test]
+    fn the_spellbook_shows_and_charges_the_ranked_cost_and_heal() {
+        let catalog = catalog();
+        let mut game = game(["aric_teleport_unlocked"]);
+        let elise = game.party().member("elise").unwrap();
+        let base = learned_abilities(elise, &game, &catalog)[0].clone();
+        assert_eq!(ability_rank(elise, "heal", &catalog), 1);
+        game.party_mut()
+            .member_mut("elise")
+            .unwrap()
+            .add_ability_uses("heal", 25);
+        let elise = game.party().member("elise").unwrap();
+        assert_eq!(ability_rank(elise, "heal", &catalog), 3);
+        let ranked = learned_abilities(elise, &game, &catalog)[0].clone();
+        assert_eq!(ranked.mp_cost, base.mp_cost - 1);
+        assert_eq!(
+            ranked,
+            rpg_content::ability_rank::effective_ability(
+                &base,
+                3,
+                &rpg_content::scenario_balance::AbilityRankBalance::default()
+            )
+        );
+
+        let mana = elise.mana();
+        game.party_mut()
+            .member_mut("aric")
+            .unwrap()
+            .apply_damage(10);
+        assert!(cast_heal(&mut game, &ranked, "elise", "aric").is_ok());
+        assert_eq!(
+            game.party().member("elise").unwrap().mana(),
+            mana - ranked.mp_cost
+        );
+        // Field casts never count toward a rank.
+        assert_eq!(
+            game.party()
+                .member("elise")
+                .unwrap()
+                .ability_use_count("heal"),
+            25
         );
     }
 

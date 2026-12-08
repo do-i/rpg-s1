@@ -352,10 +352,15 @@ fn enter_battle(
         return;
     };
     let mut state = BattleState::from_entry(&entry);
-    if let Some(balance) = active.balance(&balances) {
+    let balance = active.balance(&balances);
+    if let Some(balance) = balance {
         state.party_ai = balance.party_ai;
         state.status_damage = balance.status_damage;
     }
+    state.apply_ability_ranks(
+        game.party(),
+        &balance.map_or_else(Default::default, |balance| balance.ability_ranks.clone()),
+    );
     apply_layout_review_statuses(
         &mut state,
         debug.as_ref().and_then(|debug| debug.battle_fixture),

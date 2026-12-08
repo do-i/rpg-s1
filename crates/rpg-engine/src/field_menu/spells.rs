@@ -53,7 +53,7 @@ pub(super) fn handle_input(
                 }
             }
             if input.confirm {
-                let Some(ability) = abilities.get(state.selected).cloned().cloned() else {
+                let Some(ability) = abilities.get(state.selected).cloned() else {
                     state.message = "No learned field abilities.".to_owned();
                     return;
                 };
@@ -124,8 +124,7 @@ pub(super) fn handle_input(
                         .pending_id
                         .as_deref()
                         .expect("this mode is only entered after pending_id is set (ItemList/SpellList confirm)"),
-                )
-                .cloned() else {
+                ) else {
                     return;
                 };
                 match cast_heal(game, &ability, &caster_id, &target_id) {
@@ -149,12 +148,12 @@ fn spell_grid_vertical(selected: usize, len: usize, delta: isize) -> usize {
     (row * 2 + selected % 2).min(len - 1)
 }
 
-pub(super) fn ability_by_id<'a>(
+pub(super) fn ability_by_id(
     game: &GameState,
-    catalog: &'a FieldMenuCatalog,
+    catalog: &FieldMenuCatalog,
     member_id: &str,
     ability_id: &str,
-) -> Option<&'a Ability> {
+) -> Option<Ability> {
     let member = game.party().member(member_id)?;
     learned_abilities(member, game, catalog)
         .into_iter()
