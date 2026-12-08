@@ -43,7 +43,7 @@ abilities:
 
   - id: taunt
     name: Lodestone Call
-    unlock_level: 4
+    unlock_level: 5
     type: buff
     description: "A lodestone hex that draws every enemy's attacks to the Warrior for 2 turns."
     mp_cost: 3
@@ -54,7 +54,7 @@ abilities:
 
   - id: iron_wall
     name: Ironskin
-    unlock_level: 6
+    unlock_level: 13
     type: buff
     description: "Enchants own skin into living iron, raising DEF by 40% for 3 turns."
     mp_cost: 4
@@ -66,7 +66,7 @@ abilities:
 
   - id: warbalm
     name: Warbalm
-    unlock_level: 5
+    unlock_level: 9
     type: heal
     description: "Kindles an inner ember, restoring 15% of own max HP. Battle only."
     mp_cost: 3
@@ -77,7 +77,7 @@ abilities:
 
   - id: cover
     name: Spirit Tether
-    unlock_level: 8
+    unlock_level: 17
     type: buff
     description: "Binds a spirit tether to one ally, taking the hits aimed at them this turn."
     mp_cost: 3
@@ -88,7 +88,7 @@ abilities:
 
   - id: fortress_stance
     name: Stoneform
-    unlock_level: 10
+    unlock_level: 22
     type: buff
     description: "Becomes living stone: all damage taken is reduced by 50% for 2 turns. Cannot act while active."
     mp_cost: 6
@@ -97,3 +97,47 @@ abilities:
       damage_reduction: 0.50
       duration_turns: 2
       restrict_actions: true
+
+  - id: rune_cleave
+    name: Rune Cleave
+    unlock_level: 27
+    type: physical
+    attack_range: melee
+    description: "A sweeping rune-forged arc that deals 100% damage to every enemy."
+    mp_cost: 20
+    damage_coeff: 1.00
+    target: group_enemies
+
+  - id: bulwark_rune
+    name: Bulwark Rune
+    unlock_level: 32
+    type: buff
+    description: "Carves a bulwark rune that reduces all damage taken by 30% for 3 turns. Can still act."
+    mp_cost: 24
+    effect:
+      target: self
+      damage_reduction: 0.30
+      duration_turns: 3
+      restrict_actions: false
+
+  - id: quakebreaker
+    name: Quakebreaker
+    unlock_level: 37
+    type: physical
+    attack_range: melee
+    description: "Hammers the ground with rune-heavy force, dealing 150% damage to every enemy."
+    mp_cost: 45
+    damage_coeff: 1.50
+    target: all_enemies
+
+  - id: unbroken_vow
+    name: Unbroken Vow
+    unlock_level: 42
+    type: buff
+    description: "Swears a vow that cannot be broken: all damage taken is reduced by 70% for 3 turns. Can still act."
+    mp_cost: 80
+    effect:
+      target: self
+      damage_reduction: 0.70
+      duration_turns: 3
+      restrict_actions: false
