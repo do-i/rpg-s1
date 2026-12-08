@@ -1300,8 +1300,8 @@ fn reward_application_is_atomic_one_time_and_sets_only_a_defeated_boss_flag() {
     .unwrap();
     let member = game.party().member("aric").unwrap();
     assert_eq!((member.level(), member.experience()), (2, 400));
-    // 35, not 59: the per-level HP gain divides post-growth CON.
-    assert_eq!((member.health(), member.mana()), (35, 24));
+    // 22 + floor(30 / 5 + 3.5) = 31: the per-level HP gain divides post-growth CON.
+    assert_eq!((member.health(), member.mana()), (31, 20));
     assert_eq!(
         (
             state.actor(CombatantKey::party(0)).unwrap().health,
@@ -1309,7 +1309,7 @@ fn reward_application_is_atomic_one_time_and_sets_only_a_defeated_boss_flag() {
             state.actor(CombatantKey::party(0)).unwrap().mana,
             state.actor(CombatantKey::party(0)).unwrap().max_mana,
         ),
-        (35, 35, 24, 24)
+        (31, 31, 20, 20)
     );
     assert_eq!(rewards.members[0].learned_abilities, ["Radiant Strike"]);
     assert!(game.flags().is_set("boss_zone01_defeated"));

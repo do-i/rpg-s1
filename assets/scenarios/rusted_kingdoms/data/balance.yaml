@@ -7,9 +7,15 @@
 progression:
   level_cap: 100
   exp_cap:   1_000_000
-  # B3.1: per-level HP gain is con / divisor + 6. The source added raw CON, which
-  # ran level-22 HP to ~1,280 while the strongest enemy hits for 88.
-  hp_growth_con_divisor: 4
+  # Per-level gains: HP floor(CON / hp_growth_con_divisor + hp_growth_flat), MP
+  # floor(INT / mp_growth_int_divisor + mp_growth_flat). B3.1 divided CON because raw CON
+  # ran level-22 HP to ~1,280 while the strongest enemy hits for 88. The 2026-12 level
+  # stretch (k = 1.4, final level ~46) spreads the old CON / 4 + 6 and INT + 6 over 1.4x
+  # as many levels, so HP and MP at each story point stay within 5% of before.
+  hp_growth_con_divisor: 5
+  hp_growth_flat: 3.5
+  mp_growth_int_divisor: 1.45
+  mp_growth_flat: 4.8
 
 economy:
   gp_cap:            8_000_000

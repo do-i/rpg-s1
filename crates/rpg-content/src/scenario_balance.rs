@@ -571,6 +571,10 @@ mod tests {
 
         assert_eq!(balance.progression.level_cap.get(), 100);
         assert_eq!(balance.progression.exp_cap.get(), 1_000_000);
+        assert_eq!(balance.progression.hp_growth_con_divisor.get(), 5);
+        assert_eq!(balance.progression.hp_growth_flat.get(), 3.5);
+        assert_eq!(balance.progression.mp_growth_int_divisor.get(), 1.45);
+        assert_eq!(balance.progression.mp_growth_flat.get(), 4.8);
         assert_eq!(balance.economy.gp_cap.get(), 8_000_000);
         assert_eq!(balance.economy.item_qty_cap.get(), 100);
         assert_eq!(balance.economy.max_tags_per_item, 5);

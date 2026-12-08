@@ -941,8 +941,8 @@ mod tests {
 
         assert_eq!(runtime.level(), 1);
         assert_eq!(runtime.experience(), 0);
-        // cleric.yaml: exp_base 95, exp_factor 2.0 -> 95 * 2^2.
-        assert_eq!(runtime.experience_next(), 380);
+        // cleric.yaml: exp_base 48, exp_factor 2.0 -> 48 * 2^2.
+        assert_eq!(runtime.experience_next(), 192);
     }
 
     #[test]
@@ -1003,9 +1003,9 @@ mod tests {
     #[test]
     fn class_threshold_and_one_level_growth_follow_the_stat_and_rescaled_hp_formulas() {
         let class = hero_class();
-        assert_eq!(experience_required(&class, 2), 400);
-        assert_eq!(experience_required(&class, 3), 900);
-        assert_eq!(experience_required(&class, 10), 10_000);
+        assert_eq!(experience_required(&class, 2), 204);
+        assert_eq!(experience_required(&class, 3), 459);
+        assert_eq!(experience_required(&class, 10), 5_100);
 
         let source: PartyCatalog =
             scenario_yaml::from_str(include_str!(scenario_file!("data/party.yaml"))).unwrap();
@@ -1017,9 +1017,9 @@ mod tests {
         .unwrap();
         member.apply_damage(10);
         member.spend_mana(10);
-        let result = member.apply_experience_progression(400, &class, &progression(100, 1_000_000));
+        let result = member.apply_experience_progression(204, &class, &progression(100, 1_000_000));
 
-        assert_eq!(result.added, 400);
+        assert_eq!(result.added, 204);
         assert_eq!(result.level_ups.len(), 1);
         let level = &result.level_ups[0];
         assert_eq!((level.old_level, level.new_level), (1, 2));
@@ -1030,15 +1030,15 @@ mod tests {
                 level.constitution,
                 level.intelligence,
             ),
-            (2, 2, 3, 1)
+            (2, 1, 2, 1)
         );
-        // The MP gain is `int + 6`. The HP gain divides post-growth CON, so this is
-        // `31 / 4 + 6 = 13` rather than `con + 6 = 37`: raw CON would inflate level-22 HP to
-        // ~1,280 against an 88-ATK final boss.
+        // With the default knobs the MP gain is `int + 6`. The HP gain divides post-growth CON,
+        // so this is `30 / 4 + 6 = 13` rather than `con + 6 = 36`: raw CON would inflate
+        // level-22 HP to ~1,280 against an 88-ATK final boss.
         assert_eq!((level.health, level.mana), (13, 12));
         assert_eq!((member.max_health(), member.max_mana()), (35, 24));
         assert_eq!((member.health(), member.mana()), (35, 24));
-        assert_eq!(member.experience_next(), 900);
+        assert_eq!(member.experience_next(), 459);
     }
 
     #[test]
@@ -1093,28 +1093,130 @@ mod tests {
         assert_eq!((level.health, level.mana), (expected_health, expected_mana));
     }
 
+    /// Level-curve stretch factor (Phase 0b): the shipped curve reaches each story point at
+    /// `round(STRETCH * L)` where the pre-stretch curve was at level `L`.
+    const STRETCH: f64 = 1.4;
+
+    /// One pinned (level, [STR, DEX, CON, INT, max HP, max MP]) row.
+    type PinnedLevel = (u32, [u32; 6]);
+
+    /// Innate (STR, DEX, CON, INT, max HP, max MP) of each shipped member at levels 5, 10, 15
+    /// and 20 under the pre-stretch data (`exp_base` 90-110, the old growth cycles, HP
+    /// `CON / 4 + 6` and MP `INT + 6` per level). Pinned because that data no longer ships.
+    const PRE_STRETCH: [(&str, [PinnedLevel; 4]); 5] = [
+        (
+            "aric",
+            [
+                (5, [38, 25, 38, 10, 78, 69]),
+                (10, [52, 35, 49, 17, 162, 171]),
+                (15, [65, 45, 61, 23, 260, 304]),
+                (20, [79, 55, 72, 30, 373, 471]),
+            ],
+        ),
+        (
+            "elise",
+            [
+                (5, [31, 32, 36, 34, 73, 160]),
+                (10, [38, 38, 48, 49, 155, 405]),
+                (15, [44, 45, 60, 64, 252, 725]),
+                (20, [51, 51, 72, 79, 364, 1120]),
+            ],
+        ),
+        (
+            "reiya",
+            [
+                (5, [22, 25, 23, 38, 65, 174]),
+                (10, [27, 35, 29, 55, 127, 445]),
+                (15, [32, 45, 35, 73, 195, 804]),
+                (20, [37, 55, 41, 90, 272, 1250]),
+            ],
+        ),
+        (
+            "jep",
+            [
+                (5, [26, 41, 24, 9, 67, 64]),
+                (10, [36, 58, 32, 14, 131, 154]),
+                (15, [46, 76, 39, 19, 204, 269]),
+                (20, [56, 93, 47, 24, 287, 409]),
+            ],
+        ),
+        (
+            "kael",
+            [
+                (5, [49, 12, 50, 9, 90, 64]),
+                (10, [63, 18, 65, 14, 192, 154]),
+                (15, [77, 24, 80, 19, 313, 269]),
+                (20, [91, 30, 95, 24, 452, 409]),
+            ],
+        ),
+    ];
+
+    #[test]
+    fn the_stretched_curve_keeps_stats_hp_and_mp_within_five_percent_per_story_point() {
+        let source: PartyCatalog =
+            scenario_yaml::from_str(include_str!(scenario_file!("data/party.yaml"))).unwrap();
+        let balance: crate::scenario_balance::BalanceData =
+            scenario_yaml::from_str(include_str!(scenario_file!("data/balance.yaml"))).unwrap();
+        let progression = &balance.progression;
+        for (member_id, rows) in PRE_STRETCH {
+            let catalog = source
+                .party
+                .iter()
+                .find(|member| member.data().id == member_id)
+                .expect("pinned member ships");
+            let class = test_class_of(catalog);
+            for (old_level, old) in rows {
+                let level = (STRETCH * f64::from(old_level)).round() as u32;
+                let mut member =
+                    RuntimeMember::try_from_catalog(catalog, &class, progression).unwrap();
+                member.rebuild_to_level(level, &class, progression);
+                assert_eq!(member.level(), level);
+                let stats = member.stats();
+                let new = [
+                    stats.strength(),
+                    stats.dexterity(),
+                    stats.constitution(),
+                    stats.intelligence(),
+                    member.max_health(),
+                    member.max_mana(),
+                ];
+                for ((name, old), new) in ["STR", "DEX", "CON", "INT", "HP", "MP"]
+                    .into_iter()
+                    .zip(old)
+                    .zip(new)
+                {
+                    let drift = (f64::from(new) - f64::from(old)).abs() / f64::from(old);
+                    assert!(
+                        drift <= 0.05,
+                        "{member_id} {name} at L{level} is {new}; L{old_level} was {old}"
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn every_production_class_threshold_curve_matches_the_source_values() {
         let fixtures = [
             (
                 include_str!(scenario_file!("data/classes/cleric.yaml")),
-                [380, 855, 9_500],
+                [192, 432, 4_800],
             ),
             (
                 include_str!(scenario_file!("data/classes/hero.yaml")),
-                [400, 900, 10_000],
+                [204, 459, 5_100],
             ),
             (
                 include_str!(scenario_file!("data/classes/rogue.yaml")),
-                [360, 810, 9_000],
+                [184, 414, 4_600],
             ),
             (
                 include_str!(scenario_file!("data/classes/sorcerer.yaml")),
-                [380, 855, 9_500],
+                [192, 432, 4_800],
             ),
             (
                 include_str!(scenario_file!("data/classes/warrior.yaml")),
-                [440, 990, 11_000],
+                [224, 504, 5_600],
             ),
         ];
         for (document, expected) in fixtures {
@@ -1144,8 +1246,7 @@ mod tests {
         )
         .unwrap();
 
-        let result =
-            member.apply_experience_progression(1_600, &class, &progression(100, 1_000_000));
+        let result = member.apply_experience_progression(816, &class, &progression(100, 1_000_000));
 
         assert_eq!(member.level(), 4);
         assert_eq!(
@@ -1156,7 +1257,7 @@ mod tests {
                 .collect::<Vec<_>>(),
             [(1, 2), (2, 3), (3, 4)]
         );
-        assert_eq!(member.experience_next(), 2_500);
+        assert_eq!(member.experience_next(), 1_275);
     }
 
     #[test]

@@ -9,13 +9,13 @@ base_mp: 6
 default_row: back  # user-swappable; Rogue can be moved to front via status menu
 
 stat_growth:
-  str: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
-  dex: [4, 3, 4, 3, 4, 3, 4, 3, 4, 3]
-  con: [1, 2, 1, 2, 1, 2, 1, 2, 1, 2]
-  int: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  str: [2, 1, 2, 1, 1, 2, 1, 2, 1, 1]
+  dex: [3, 2, 3, 2, 3, 2, 3, 2, 3, 2]
+  con: [2, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  int: [1, 0, 1, 1, 1, 0, 1, 1, 0, 1]
 
 exp_curve: quadratic
-exp_base: 90
+exp_base: 46
 exp_factor: 2.0
 
 equipment_slots:

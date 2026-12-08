@@ -9,13 +9,13 @@ base_mp: 18
 default_row: back
 
 stat_growth:
-  str: [1, 1, 2, 1, 1, 2, 1, 1, 2, 1]
-  dex: [1, 2, 1, 1, 2, 1, 1, 2, 1, 1]
-  con: [3, 2, 2, 3, 2, 2, 3, 2, 2, 3]
-  int: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+  str: [1, 1, 1, 1, 1, 0, 1, 1, 1, 1]
+  dex: [0, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  con: [2, 1, 2, 2, 2, 1, 2, 2, 1, 2]
+  int: [2, 2, 2, 2, 2, 2, 2, 3, 2, 2]
 
 exp_curve: quadratic
-exp_base: 95
+exp_base: 48
 exp_factor: 2.0
 
 equipment_slots:
