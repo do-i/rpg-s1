@@ -1,5 +1,5 @@
 use super::{report::*, *};
-use std::{collections::BTreeSet, fs, path::PathBuf};
+use std::{fs, path::PathBuf};
 
 use crate::test_support::scenario_package_dir;
 use crate::{
@@ -1166,6 +1166,99 @@ fn portal_rules_require_one_matching_property_bearing_object_name() {
             assert!(diagnostics[0].message.contains("exit_gate"));
         } else {
             assert!(report.is_valid(), "{:?}", report.diagnostics);
+        }
+    }
+}
+
+/// The level at which the shipped story ends (Phase 0b measurement: about 46-47 on the stretched
+/// level curve). Class-ability guard tests below measure unlock levels against this one number.
+const L_FINAL: u32 = 46;
+
+/// Largest allowed number of levels between two consecutive ability unlocks of one class.
+const MAX_UNLOCK_GAP: u32 = 5;
+
+fn shipped_classes() -> Vec<crate::scenario_class::ClassDefinition> {
+    let mut paths = fs::read_dir(scenario_package_dir().join("data/classes"))
+        .expect("shipped classes directory should be readable")
+        .map(|entry| {
+            entry
+                .expect("class directory entry should be readable")
+                .path()
+        })
+        .filter(|path| path.extension().is_some_and(|ext| ext == "yaml"))
+        .collect::<Vec<_>>();
+    paths.sort();
+    paths
+        .iter()
+        .map(|path| {
+            crate::scenario_yaml::from_str(&fs::read_to_string(path).expect("class is readable"))
+                .unwrap_or_else(|error| panic!("{} should load: {error}", path.display()))
+        })
+        .collect()
+}
+
+/// Every flag that gates a class ability must be set by some dialogue, encounter or quest.
+/// The validator reports a consumed-but-never-produced flag as `flag.undefined`; this is the
+/// check that would have caught the four dead Sorcerer ultimates.
+#[test]
+fn every_class_ability_unlock_flag_is_produced_by_the_story() {
+    let report = validate_scenario_directory(&ScenarioRoot::default(), scenario_package_dir());
+    let dead = report
+        .errors()
+        .filter(|finding| {
+            finding.code == "flag.undefined" && finding.location.path.as_str().contains("/classes/")
+        })
+        .map(ToString::to_string)
+        .collect::<Vec<_>>();
+    assert!(
+        dead.is_empty(),
+        "class ability flags nothing sets:\n{dead:#?}"
+    );
+}
+
+/// Each class keeps learning: no gap above `MAX_UNLOCK_GAP` levels between consecutive
+/// level-only unlocks up to `L_FINAL`. Several unlocks at one level are fine.
+#[test]
+fn class_abilities_unlock_without_long_gaps_up_to_the_final_level() {
+    for class in shipped_classes() {
+        let mut levels = class
+            .abilities
+            .iter()
+            .filter(|ability| ability.unlock_flag.is_none())
+            .map(|ability| ability.unlock_level.get())
+            .collect::<Vec<_>>();
+        levels.sort_unstable();
+        for pair in levels.windows(2) {
+            assert!(
+                pair[1] - pair[0] <= MAX_UNLOCK_GAP,
+                "{}: no unlock between levels {} and {} (levels {levels:?})",
+                class.class_id,
+                pair[0],
+                pair[1]
+            );
+        }
+        assert!(
+            levels
+                .last()
+                .is_some_and(|last| *last + MAX_UNLOCK_GAP > L_FINAL - 1),
+            "{}: nothing new is learned in the last {MAX_UNLOCK_GAP} levels: {levels:?}",
+            class.class_id
+        );
+    }
+}
+
+/// An ability without a story flag must be reachable before the story ends.
+#[test]
+fn level_only_abilities_unlock_by_the_final_level() {
+    for class in shipped_classes() {
+        for ability in class.abilities.iter().filter(|a| a.unlock_flag.is_none()) {
+            assert!(
+                ability.unlock_level.get() <= L_FINAL,
+                "{}: `{}` unlocks at level {} (final level {L_FINAL})",
+                class.class_id,
+                ability.id,
+                ability.unlock_level
+            );
         }
     }
 }
