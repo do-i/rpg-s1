@@ -25,6 +25,9 @@ pub(crate) const CUE_VARIANT: &str = "RPG_S1_CUE_VARIANT";
 /// UAT-only: seconds the World holds still between the contact cue and the battle flash, clamped
 /// to 0..=1.5; `0` hands off at once. Anything that is not a number keeps the 0.5 default.
 pub(crate) const CUE_BEAT: &str = "RPG_S1_CUE_BEAT";
+/// UAT-only: directory holding `rank_2.png`..`rank_5.png` to show as ability rank badges instead
+/// of the placeholder numerals, while the owner compares candidate art. Read as a path.
+pub(crate) const RANK_BADGES: &str = "RPG_S1_RANK_BADGES";
 
 /// Test-only: directory that receives a copy of the persistence fixture YAML for the persistence export checklist.
 #[cfg(test)]

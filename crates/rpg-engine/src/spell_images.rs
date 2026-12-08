@@ -21,9 +21,9 @@ pub(crate) struct SpellIconFallback(Handle<Image>);
 pub(crate) struct SpellImagesPlugin;
 impl Plugin for SpellImagesPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
+        app.add_systems(Startup, load_uat_rank_badges).add_systems(
             PostUpdate,
-            resolve_spell_icons.before(bevy::ui::UiSystems::Prepare),
+            (resolve_spell_icons, swap_in_uat_rank_badges).before(bevy::ui::UiSystems::Prepare),
         );
     }
 }
@@ -147,6 +147,72 @@ pub(crate) fn spawn_rank_badge(
                 TextLayout::new(Justify::Center, LineBreak::NoWrap),
             ));
         });
+}
+
+/// UAT-only badge art from `RPG_S1_RANK_BADGES` (index 0 = rank II). Read straight from disk so
+/// the candidate sets can stay in `temp/`, outside the asset root.
+#[derive(Resource)]
+struct UatRankBadges([Handle<Image>; 4]);
+
+fn load_uat_rank_badges(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    let Some(dir) = std::env::var_os(crate::env_switches::RANK_BADGES) else {
+        return;
+    };
+    let dir = std::path::PathBuf::from(dir);
+    let mut handles = Vec::new();
+    for rank in 2..=5 {
+        let path = dir.join(format!("rank_{rank}.png"));
+        let image = std::fs::read(&path)
+            .map_err(|error| error.to_string())
+            .and_then(|bytes| {
+                Image::from_buffer(
+                    &bytes,
+                    bevy::image::ImageType::Extension("png"),
+                    bevy::image::CompressedImageFormats::NONE,
+                    true,
+                    bevy::image::ImageSampler::Default,
+                    bevy::asset::RenderAssetUsages::default(),
+                )
+                .map_err(|error| error.to_string())
+            });
+        match image {
+            Ok(image) => handles.push(images.add(image)),
+            Err(error) => {
+                warn!(
+                    "RPG_S1_RANK_BADGES: {}: {error}; keeping numeral badges",
+                    path.display()
+                );
+                return;
+            }
+        }
+    }
+    if let Ok(handles) = handles.try_into() {
+        commands.insert_resource(UatRankBadges(handles));
+    }
+}
+
+fn swap_in_uat_rank_badges(
+    mut commands: Commands,
+    art: Option<Res<UatRankBadges>>,
+    mut badges: Query<(Entity, &RankBadge, &mut Node), Added<RankBadge>>,
+) {
+    let Some(art) = art else {
+        return;
+    };
+    for (entity, rank, mut node) in &mut badges {
+        let Some(handle) = art.0.get(usize::from(rank.0.saturating_sub(2))) else {
+            continue;
+        };
+        node.width = percent(45);
+        node.height = percent(45);
+        node.padding = UiRect::ZERO;
+        node.border = UiRect::ZERO;
+        commands
+            .entity(entity)
+            .despawn_children()
+            .remove::<(BackgroundColor, BorderColor)>()
+            .insert(ImageNode::new(handle.clone()));
+    }
 }
 
 pub(crate) fn resolve_spell_icons(
