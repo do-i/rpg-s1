@@ -54,3 +54,15 @@ mp_regen:
   safe_steps_per_tick:   4
   safe_seconds_per_tick: 2.0
   max_percent_per_tick:  1
+
+# Ability ranks. Each class ability counts its casts in battle (win, lose or flee; field casts
+# don't count). uses_per_rank are the cumulative casts for ranks II, III, IV and V. Every rank
+# above I adds power_bonus_per_rank to damage and heal power (V = 1.4x). From mp_discount_rank
+# the MP cost is 1 lower (min 1); from status_chance_rank side-effect chances rise by
+# status_chance_bonus (max 1.0). Tune after playtest.
+ability_ranks:
+  uses_per_rank:        [8, 25, 50, 90]
+  power_bonus_per_rank: 0.10
+  mp_discount_rank:     3
+  status_chance_rank:   4
+  status_chance_bonus:  0.15

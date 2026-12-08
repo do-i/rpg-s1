@@ -36,6 +36,9 @@ pub struct BalanceData {
     /// Optional: scenarios that predate these keys get the built-in burn damage scale.
     #[serde(default)]
     pub status_damage: StatusDamageBalance,
+    /// Optional: scenarios that predate ability ranks get the built-in thresholds and bonuses.
+    #[serde(default)]
+    pub ability_ranks: AbilityRankBalance,
 }
 
 impl Default for BalanceData {
@@ -75,6 +78,7 @@ impl Default for BalanceData {
             world_enemy: WorldEnemyBalance::default(),
             party_ai: PartyAiBalance::default(),
             status_damage: StatusDamageBalance::default(),
+            ability_ranks: AbilityRankBalance::default(),
         }
     }
 }
@@ -357,6 +361,133 @@ fn default_burn_attack_divisor() -> PositiveInteger {
     PositiveInteger::new(10).expect("constant is nonzero")
 }
 
+/// The highest ability rank (V, Mastery).
+pub const MAX_ABILITY_RANK: u8 = 5;
+
+/// Ability ranks: class abilities improve with the number of times they were cast in battle.
+///
+/// Rank I is the authored ability. Each rank above it adds `power_bonus_per_rank` to the damage
+/// or heal multiplier (additive: rank III is 1 + 2 x bonus). From `mp_discount_rank` the MP cost
+/// drops by one (never below 1), and from `status_chance_rank` every side-effect chance rises by
+/// `status_chance_bonus` (capped at 1). See `rpg_content::ability_rank` for the resolver.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(try_from = "RawAbilityRankBalance")]
+pub struct AbilityRankBalance {
+    /// Cumulative battle casts needed for ranks II, III, IV and V, strictly increasing.
+    /// Default `[8, 25, 50, 90]`.
+    pub uses_per_rank: [u32; 4],
+    /// Power added per rank above I. Default 0.10.
+    pub power_bonus_per_rank: f64,
+    /// First rank whose MP cost is one lower. Default 3.
+    pub mp_discount_rank: u8,
+    /// First rank whose side-effect chances rise. Default 4.
+    pub status_chance_rank: u8,
+    /// Added to each side-effect chance from `status_chance_rank`. Default 0.15.
+    pub status_chance_bonus: f64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawAbilityRankBalance {
+    #[serde(default = "default_uses_per_rank")]
+    uses_per_rank: Vec<PositiveInteger>,
+    #[serde(default = "default_power_bonus_per_rank")]
+    power_bonus_per_rank: UnitInterval,
+    #[serde(default = "default_mp_discount_rank")]
+    mp_discount_rank: u8,
+    #[serde(default = "default_status_chance_rank")]
+    status_chance_rank: u8,
+    #[serde(default = "default_status_chance_bonus")]
+    status_chance_bonus: UnitInterval,
+}
+
+impl TryFrom<RawAbilityRankBalance> for AbilityRankBalance {
+    type Error = String;
+
+    fn try_from(raw: RawAbilityRankBalance) -> Result<Self, Self::Error> {
+        let uses: Vec<u32> = raw.uses_per_rank.iter().map(|uses| uses.get()).collect();
+        let uses_per_rank: [u32; 4] = uses
+            .try_into()
+            .map_err(|_| "uses_per_rank must list exactly four thresholds (ranks II-V)")?;
+        if uses_per_rank.windows(2).any(|pair| pair[0] >= pair[1]) {
+            return Err("uses_per_rank must be strictly increasing".to_owned());
+        }
+        for (key, rank) in [
+            ("mp_discount_rank", raw.mp_discount_rank),
+            ("status_chance_rank", raw.status_chance_rank),
+        ] {
+            if !(2..=MAX_ABILITY_RANK).contains(&rank) {
+                return Err(format!("{key} must be between 2 and {MAX_ABILITY_RANK}"));
+            }
+        }
+        Ok(Self {
+            uses_per_rank,
+            power_bonus_per_rank: raw.power_bonus_per_rank.get(),
+            mp_discount_rank: raw.mp_discount_rank,
+            status_chance_rank: raw.status_chance_rank,
+            status_chance_bonus: raw.status_chance_bonus.get(),
+        })
+    }
+}
+
+impl Default for AbilityRankBalance {
+    fn default() -> Self {
+        Self {
+            uses_per_rank: [8, 25, 50, 90],
+            power_bonus_per_rank: default_power_bonus_per_rank().get(),
+            mp_discount_rank: default_mp_discount_rank(),
+            status_chance_rank: default_status_chance_rank(),
+            status_chance_bonus: default_status_chance_bonus().get(),
+        }
+    }
+}
+
+impl AbilityRankBalance {
+    /// The rank (1 = I to 5 = V) an ability has after `uses` battle casts.
+    pub fn rank_for_uses(&self, uses: u32) -> u8 {
+        1 + self
+            .uses_per_rank
+            .iter()
+            .take_while(|threshold| uses >= **threshold)
+            .count() as u8
+    }
+
+    /// Cumulative casts needed for the rank after `rank`, or `None` at rank V.
+    pub fn uses_for_next_rank(&self, rank: u8) -> Option<u32> {
+        self.uses_per_rank
+            .get(usize::from(rank.max(1)) - 1)
+            .copied()
+    }
+
+    /// Damage and heal multiplier at `rank`: 1.0 at rank I, plus the bonus per rank above it.
+    pub fn power_multiplier(&self, rank: u8) -> f64 {
+        1.0 + self.power_bonus_per_rank * f64::from(rank.clamp(1, MAX_ABILITY_RANK) - 1)
+    }
+}
+
+fn default_uses_per_rank() -> Vec<PositiveInteger> {
+    [8, 25, 50, 90]
+        .into_iter()
+        .map(|uses| PositiveInteger::new(uses).expect("constant is nonzero"))
+        .collect()
+}
+
+fn default_power_bonus_per_rank() -> UnitInterval {
+    UnitInterval::new(0.10).expect("constant is a unit interval")
+}
+
+fn default_mp_discount_rank() -> u8 {
+    3
+}
+
+fn default_status_chance_rank() -> u8 {
+    4
+}
+
+fn default_status_chance_bonus() -> UnitInterval {
+    UnitInterval::new(0.15).expect("constant is a unit interval")
+}
+
 /// A positive integer scalar, including the underscore-separated YAML integer spelling used by
 /// the balance file. `serde_yaml_ng` presents that legal YAML spelling as text, so this
 /// visitor accepts only an underscore-containing all-digit spelling in `visit_str`. (Its Serde
@@ -437,7 +568,9 @@ impl serde::de::Visitor<'_> for PositiveIntegerVisitor {
 
 #[cfg(test)]
 mod tests {
-    use super::{BalanceData, PartyAiBalance, StatusDamageBalance, WorldEnemyBalance};
+    use super::{
+        AbilityRankBalance, BalanceData, PartyAiBalance, StatusDamageBalance, WorldEnemyBalance,
+    };
     use crate::scenario_yaml;
     use crate::test_support::scenario_package_dir;
     use std::fs;
@@ -592,6 +725,54 @@ mod tests {
         assert_eq!(balance.world_enemy, WorldEnemyBalance::default());
         assert_eq!(balance.party_ai, PartyAiBalance::default());
         assert_eq!(balance.status_damage, StatusDamageBalance::default());
+        assert_eq!(balance.ability_ranks, AbilityRankBalance::default());
+    }
+
+    #[test]
+    fn ability_rank_knobs_default_load_and_reject_bad_shapes() {
+        let defaults = AbilityRankBalance::default();
+        assert_eq!(defaults.uses_per_rank, [8, 25, 50, 90]);
+        assert_eq!(defaults.power_bonus_per_rank, 0.10);
+        assert_eq!(defaults.mp_discount_rank, 3);
+        assert_eq!(defaults.status_chance_rank, 4);
+        assert_eq!(defaults.status_chance_bonus, 0.15);
+        assert_eq!(defaults.power_multiplier(1), 1.0);
+        assert!((defaults.power_multiplier(5) - 1.4).abs() < 1e-9);
+
+        let valid = include_str!("../../../tests/fixtures/balance-complete.yaml");
+        let fixture: BalanceData = scenario_yaml::from_str(valid).unwrap();
+        assert_eq!(fixture.ability_ranks, defaults);
+        let authored = format!(
+            "{valid}\nability_ranks:\n  uses_per_rank: [2, 4, 6, 8]\n  power_bonus_per_rank: 0.2\n\
+             \x20 mp_discount_rank: 2\n  status_chance_rank: 5\n  status_chance_bonus: 0.5\n"
+        );
+        let balance: BalanceData = scenario_yaml::from_str(&authored).unwrap();
+        assert_eq!(balance.ability_ranks.uses_per_rank, [2, 4, 6, 8]);
+        assert_eq!(balance.ability_ranks.power_bonus_per_rank, 0.2);
+        assert_eq!(balance.ability_ranks.mp_discount_rank, 2);
+        assert_eq!(balance.ability_ranks.status_chance_rank, 5);
+        assert_eq!(balance.ability_ranks.status_chance_bonus, 0.5);
+        let empty: BalanceData =
+            scenario_yaml::from_str(&format!("{valid}\nability_ranks: {{}}\n")).unwrap();
+        assert_eq!(empty.ability_ranks, defaults);
+
+        for group in [
+            "ability_ranks:\n  uses_per_rank: [8, 25, 50]\n",
+            "ability_ranks:\n  uses_per_rank: [8, 8, 50, 90]\n",
+            "ability_ranks:\n  uses_per_rank: [0, 25, 50, 90]\n",
+            "ability_ranks:\n  power_bonus_per_rank: -0.1\n",
+            "ability_ranks:\n  mp_discount_rank: 1\n",
+            "ability_ranks:\n  status_chance_rank: 6\n",
+            "ability_ranks:\n  status_chance_bonus: 1.5\n",
+            "ability_ranks:\n  mystery: 1\n",
+            "ability_ranks: null\n",
+        ] {
+            let document = format!("{valid}\n{group}");
+            assert!(
+                scenario_yaml::from_str::<BalanceData>(&document).is_err(),
+                "accepted:\n{document}"
+            );
+        }
     }
 
     #[test]

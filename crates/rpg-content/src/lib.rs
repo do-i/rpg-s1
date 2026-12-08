@@ -5,6 +5,7 @@
 #[macro_use]
 mod test_support;
 
+pub mod ability_rank;
 pub mod engine_config;
 pub mod manifest_path_validation;
 pub mod scenario_audio;
