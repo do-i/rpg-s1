@@ -272,3 +272,80 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod perk_budget {
+
+    use crate::scenario_class::{Ability, AbilityKind, AbilityTarget, ClassDefinition};
+    use crate::scenario_yaml;
+    use crate::test_support::scenario_package_dir;
+    use std::collections::BTreeMap;
+
+    #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+    enum Shape {
+        Single,
+        Many,
+    }
+
+    /// Damaging abilities by kind, element and target shape, with their per-target power
+    /// (coefficient x hits). The target count is shared within one shape, so it cancels.
+    fn damage_line(ability: &Ability) -> Option<((&'static str, String, Shape), f64)> {
+        let shape = |target: AbilityTarget| match target {
+            AbilityTarget::SingleEnemy => Some(Shape::Single),
+            AbilityTarget::AllEnemies | AbilityTarget::GroupEnemies => Some(Shape::Many),
+            _ => None,
+        };
+        match &ability.kind {
+            AbilityKind::Physical(physical) => Some((
+                ("physical", String::new(), shape(physical.target)?),
+                physical.damage_coeff.get() * f64::from(physical.hits.map_or(1, |hits| hits.get())),
+            )),
+            AbilityKind::Spell(spell) => Some((
+                (
+                    "spell",
+                    format!("{:?}", spell.element),
+                    shape(spell.target)?,
+                ),
+                spell.spell_coeff.get(),
+            )),
+            _ => None,
+        }
+    }
+
+    /// Perk budget. The uniform rank bonus scales every tier alike, so tier order holds at
+    /// equal rank as long as base power (coefficient x hits) strictly rises along each line.
+    /// A mastered tier may rival the next tier at rank I (owner-visible trade-off). Any future
+    /// per-ability rank perk must keep this order.
+    #[test]
+    fn base_power_strictly_rises_along_each_damage_line() {
+        let package = scenario_package_dir();
+        let mut violations = Vec::new();
+        for id in ["hero", "warrior", "cleric", "rogue", "sorcerer"] {
+            let text =
+                std::fs::read_to_string(package.join(format!("data/classes/{id}.yaml"))).unwrap();
+            let class: ClassDefinition = scenario_yaml::from_str(&text).unwrap();
+            let mut lines: BTreeMap<_, Vec<(u32, &str, f64)>> = BTreeMap::new();
+            for ability in &class.abilities {
+                if let Some((line, power)) = damage_line(ability) {
+                    lines.entry(line).or_default().push((
+                        ability.unlock_level.get(),
+                        ability.id.as_str(),
+                        power,
+                    ));
+                }
+            }
+            for (line, mut tiers) in lines {
+                tiers.sort_by_key(|(level, ..)| *level);
+                for pair in tiers.windows(2) {
+                    let ((_, low, low_power), (_, high, high_power)) = (pair[0], pair[1]);
+                    if low_power >= high_power {
+                        violations.push(format!(
+                            "{id} {line:?}: {low} {low_power:.3} >= {high} {high_power:.3}"
+                        ));
+                    }
+                }
+            }
+        }
+        assert!(violations.is_empty(), "{violations:#?}");
+    }
+}
