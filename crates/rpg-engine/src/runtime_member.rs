@@ -436,9 +436,16 @@ impl RuntimeMember {
             self.stats.intelligence = self.stats.intelligence.saturating_add(intelligence);
             // Adding raw CON here would inflate HP far past any enemy's
             // reach. Dividing keeps CON meaningful without outrunning the damage scale.
-            let health = (self.stats.constitution / progression.hp_growth_con_divisor.get())
-                .saturating_add(6);
-            let mana = self.stats.intelligence.saturating_add(6);
+            let health = level_gain(
+                self.stats.constitution,
+                f64::from(progression.hp_growth_con_divisor.get()),
+                progression.hp_growth_flat.get(),
+            );
+            let mana = level_gain(
+                self.stats.intelligence,
+                progression.mp_growth_int_divisor.get(),
+                progression.mp_growth_flat.get(),
+            );
             self.max_health = self.max_health.saturating_add(health);
             self.max_mana = self.max_mana.saturating_add(mana);
             self.health = self.max_health;
@@ -519,6 +526,13 @@ pub(crate) fn test_class(class_id: &str) -> ClassDefinition {
 #[cfg(test)]
 pub(crate) fn test_class_of(member: &PartyMember) -> ClassDefinition {
     test_class(&member.data().class_id)
+}
+
+/// One level's HP or MP gain: `floor(stat / divisor + flat)`. With the default integer divisor
+/// and whole flat this equals the former `stat / divisor + flat` integer formula exactly.
+fn level_gain(stat: u32, divisor: f64, flat: f64) -> u32 {
+    // Float-to-int `as` saturates, so a huge stat cannot wrap.
+    (f64::from(stat) / divisor + flat).floor() as u32
 }
 
 pub(crate) fn experience_required(class: &ClassDefinition, level: u32) -> u32 {
@@ -889,6 +903,7 @@ mod tests {
             level_cap: PositiveInteger::new(level_cap).expect("test level cap is positive"),
             exp_cap: PositiveInteger::new(experience_cap).expect("test EXP cap is positive"),
             hp_growth_con_divisor: PositiveInteger::new(4).expect("test divisor is positive"),
+            ..crate::scenario_balance::BalanceData::default().progression
         }
     }
 
@@ -1024,6 +1039,58 @@ mod tests {
         assert_eq!((member.max_health(), member.max_mana()), (35, 24));
         assert_eq!((member.health(), member.mana()), (35, 24));
         assert_eq!(member.experience_next(), 900);
+    }
+
+    #[test]
+    fn default_growth_knobs_reproduce_the_former_integer_hp_and_mp_gains() {
+        let defaults = progression(100, 1_000_000);
+        for stat in 0..=2_000 {
+            assert_eq!(
+                level_gain(
+                    stat,
+                    f64::from(defaults.hp_growth_con_divisor.get()),
+                    defaults.hp_growth_flat.get(),
+                ),
+                stat / 4 + 6,
+                "HP gain at CON {stat}"
+            );
+            assert_eq!(
+                level_gain(
+                    stat,
+                    defaults.mp_growth_int_divisor.get(),
+                    defaults.mp_growth_flat.get(),
+                ),
+                stat + 6,
+                "MP gain at INT {stat}"
+            );
+        }
+        assert_eq!(level_gain(u32::MAX, 0.5, 6.0), u32::MAX);
+    }
+
+    #[test]
+    fn authored_growth_knobs_floor_the_fractional_hp_and_mp_gains() {
+        let class = hero_class();
+        let source: PartyCatalog =
+            scenario_yaml::from_str(include_str!(scenario_file!("data/party.yaml"))).unwrap();
+        let tuned = ProgressionBalance {
+            hp_growth_con_divisor: PositiveInteger::new(5).unwrap(),
+            hp_growth_flat: crate::scenario_class::PositiveFinite::new(3.5).unwrap(),
+            mp_growth_int_divisor: crate::scenario_class::PositiveFinite::new(1.45).unwrap(),
+            mp_growth_flat: crate::scenario_class::PositiveFinite::new(4.8).unwrap(),
+            ..progression(100, 1_000_000)
+        };
+        let mut member = RuntimeMember::try_from_catalog(&source.party[0], &class, &tuned).unwrap();
+        let before = member.stats().clone();
+        let threshold = experience_required(&class, 2);
+        let result = member.apply_experience_progression(threshold, &class, &tuned);
+        let level = &result.level_ups[0];
+        let (con, int) = (
+            before.constitution + level.constitution,
+            before.intelligence + level.intelligence,
+        );
+        let expected_health = (f64::from(con) / 5.0 + 3.5).floor() as u32;
+        let expected_mana = (f64::from(int) / 1.45 + 4.8).floor() as u32;
+        assert_eq!((level.health, level.mana), (expected_health, expected_mana));
     }
 
     #[test]

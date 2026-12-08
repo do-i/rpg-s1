@@ -45,6 +45,9 @@ impl Default for BalanceData {
                 level_cap: PositiveInteger::new(100).expect("constant is nonzero"),
                 exp_cap: PositiveInteger::new(1_000_000).expect("constant is nonzero"),
                 hp_growth_con_divisor: default_hp_growth_con_divisor(),
+                hp_growth_flat: default_growth_flat(),
+                mp_growth_int_divisor: default_mp_growth_int_divisor(),
+                mp_growth_flat: default_growth_flat(),
             },
             economy: EconomyBalance {
                 gp_cap: PositiveInteger::new(8_000_000).expect("constant is nonzero"),
@@ -77,7 +80,7 @@ impl Default for BalanceData {
 }
 
 /// Progression caps consumed by level and experience systems.
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct ProgressionBalance {
     pub level_cap: PositiveInteger,
@@ -88,6 +91,15 @@ pub struct ProgressionBalance {
     /// scenario predating the field still loads.
     #[serde(default = "default_hp_growth_con_divisor")]
     pub hp_growth_con_divisor: PositiveInteger,
+    /// Added to `CON / hp_growth_con_divisor` before flooring the per-level HP gain. Fractional
+    /// values let a stretched level curve keep the same HP per story point.
+    #[serde(default = "default_growth_flat")]
+    pub hp_growth_flat: PositiveFinite,
+    /// Divides post-growth INT in the per-level MP gain, `floor(INT / divisor + mp_growth_flat)`.
+    #[serde(default = "default_mp_growth_int_divisor")]
+    pub mp_growth_int_divisor: PositiveFinite,
+    #[serde(default = "default_growth_flat")]
+    pub mp_growth_flat: PositiveFinite,
 }
 
 /// Economy inventory limits.
@@ -139,6 +151,16 @@ fn default_gp_per_exp_percent() -> PositiveInteger {
 
 fn default_hp_growth_con_divisor() -> PositiveInteger {
     PositiveInteger::new(4).expect("constant is nonzero")
+}
+
+/// Today's +6 HP and +6 MP per level.
+fn default_growth_flat() -> PositiveFinite {
+    PositiveFinite::new(6.0).expect("constant is positive and finite")
+}
+
+/// Raw INT per level, as before the knob existed.
+fn default_mp_growth_int_divisor() -> PositiveFinite {
+    PositiveFinite::new(1.0).expect("constant is positive and finite")
 }
 
 fn default_party_defense_con_divisor() -> PositiveInteger {
@@ -607,6 +629,44 @@ mod tests {
         let empty = format!("{valid}\nstatus_damage: {{}}\n");
         let balance: BalanceData = scenario_yaml::from_str(&empty).unwrap();
         assert_eq!(balance.status_damage, StatusDamageBalance::default());
+    }
+
+    #[test]
+    fn level_growth_knobs_default_to_the_former_plus_six_formulas_and_load_when_authored() {
+        let fixture: BalanceData = scenario_yaml::from_str(include_str!(
+            "../../../tests/fixtures/balance-complete.yaml"
+        ))
+        .unwrap();
+        for progression in [&fixture.progression, &BalanceData::default().progression] {
+            assert_eq!(progression.hp_growth_flat.get(), 6.0);
+            assert_eq!(progression.mp_growth_int_divisor.get(), 1.0);
+            assert_eq!(progression.mp_growth_flat.get(), 6.0);
+        }
+
+        let valid = include_str!("../../../tests/fixtures/balance-complete.yaml");
+        let authored = valid.replacen(
+            "progression:\n",
+            "progression:\n  hp_growth_flat: 3.5\n  mp_growth_int_divisor: 1.45\n  \
+             mp_growth_flat: 4.8\n",
+            1,
+        );
+        let balance: BalanceData = scenario_yaml::from_str(&authored).unwrap();
+        assert_eq!(balance.progression.hp_growth_flat.get(), 3.5);
+        assert_eq!(balance.progression.mp_growth_int_divisor.get(), 1.45);
+        assert_eq!(balance.progression.mp_growth_flat.get(), 4.8);
+
+        for (from, to) in [
+            ("hp_growth_flat: 3.5", "hp_growth_flat: 0.0"),
+            ("hp_growth_flat: 3.5", "hp_growth_flat: -1.0"),
+            ("mp_growth_int_divisor: 1.45", "mp_growth_int_divisor: 0.0"),
+            ("mp_growth_flat: 4.8", "mp_growth_flat: null"),
+        ] {
+            let document = authored.replacen(from, to, 1);
+            assert!(
+                scenario_yaml::from_str::<BalanceData>(&document).is_err(),
+                "accepted:\n{document}"
+            );
+        }
     }
 
     #[test]
