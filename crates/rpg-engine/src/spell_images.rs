@@ -105,7 +105,7 @@ pub(crate) fn spawn_ranked_spell_icon(
         });
 }
 
-/// The rank badge itself: a small Roman numeral in the game font, which
+/// The rank badge itself: the rank name's initial in the game font, which
 /// [`resolve_rank_badges`] replaces with the scenario's badge art when it ships.
 pub(crate) fn spawn_rank_badge(
     parent: &mut ChildSpawnerCommands<'_>,
@@ -113,9 +113,10 @@ pub(crate) fn spawn_rank_badge(
     font: &Handle<Font>,
     icon_size: f32,
 ) {
-    if rank <= 1 {
+    let Some(initial) = rpg_content::ability_rank::rank_name(rank).and_then(|name| name.get(..1))
+    else {
         return;
-    }
+    };
     let gold = Color::srgb_u8(240, 202, 110);
     parent
         .spawn((
@@ -137,7 +138,7 @@ pub(crate) fn spawn_rank_badge(
         ))
         .with_children(|badge| {
             badge.spawn((
-                Text::new(rpg_content::ability_rank::rank_numeral(rank)),
+                Text::new(initial),
                 TextFont {
                     font: font.clone().into(),
                     font_size: FontSize::Px((icon_size * 0.3).max(10.0)),
@@ -218,7 +219,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn rank_badges_show_roman_numerals_from_rank_two_and_survive_icon_resolution() {
+    fn rank_badges_show_the_rank_initial_from_rank_two_and_survive_icon_resolution() {
         let mut app = App::new();
         app.add_plugins((
             MinimalPlugins,
@@ -255,7 +256,7 @@ mod tests {
             .iter()
             .map(|(_, text)| world.get::<Text>(*text).unwrap().0.clone())
             .collect::<Vec<_>>();
-        assert_eq!(numerals, ["II", "III", "IV", "V"]);
+        assert_eq!(numerals, ["B", "S", "G", "M"]);
         assert_eq!(world.query::<&SpellIcon>().iter(world).count(), 5);
     }
 

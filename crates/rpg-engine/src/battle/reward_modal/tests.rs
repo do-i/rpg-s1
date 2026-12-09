@@ -366,9 +366,9 @@ fn the_loot_screen_lists_each_ability_rank_up() {
         experience_next: 1000,
         level_ups: Vec::new(),
         learned_abilities: Vec::new(),
-        rank_ups: vec!["Fireball reached Rank III".to_owned()],
+        rank_ups: vec!["Fireball reached Silver".to_owned()],
     }]);
-    assert!(rendered_text(&rewards).contains(&"Reiya: Fireball reached Rank III!".to_owned()));
+    assert!(rendered_text(&rewards).contains(&"Reiya: Fireball reached Silver!".to_owned()));
 }
 
 #[test]

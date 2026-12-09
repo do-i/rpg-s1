@@ -11,7 +11,7 @@ use crate::{
     scenario_enemy::{EnemyLootEntry, MagicCoreSize},
 };
 
-use rpg_content::ability_rank::rank_numeral;
+use rpg_content::ability_rank::rank_name;
 
 use super::model::BattleState;
 
@@ -38,7 +38,7 @@ pub(super) struct MemberReward {
     pub(super) experience_next: u32,
     pub(super) level_ups: Vec<RuntimeLevelUp>,
     pub(super) learned_abilities: Vec<String>,
-    /// Abilities whose rank rose with this battle's casts, e.g. "Fireball reached Rank III".
+    /// Abilities whose rank rose with this battle's casts, e.g. "Fireball reached Silver".
     pub(super) rank_ups: Vec<String>,
 }
 
@@ -256,7 +256,10 @@ fn add_member_casts(
                 .iter()
                 .find(|ability| &ability.id == ability_id)
                 .map_or(ability_id.as_str(), |ability| ability.name.as_str());
-            rank_ups.push(format!("{name} reached Rank {}", rank_numeral(after)));
+            rank_ups.push(format!(
+                "{name} reached {}",
+                rank_name(after).unwrap_or("Mastered")
+            ));
         }
     }
     rank_ups

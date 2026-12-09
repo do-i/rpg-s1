@@ -2376,24 +2376,21 @@ fn the_spell_detail_shows_battle_uses_toward_the_next_rank() {
     let mut game = fixture_game_with_recruit();
     let member = super::member_at(&game, 1).unwrap();
     let id = learned_abilities(member, &game, &catalog)[0].id.clone();
-    assert_eq!(
-        rank_progress(member, &id, &catalog),
-        "Rank I · 0 / 8 battle uses"
-    );
+    assert_eq!(rank_progress(member, &id, &catalog), "0 / 8 battle uses");
     let member_id = member.id().to_owned();
     let runtime = game.party_mut().member_mut(&member_id).unwrap();
     runtime.add_ability_uses(&id, 25);
     let member = super::member_at(&game, 1).unwrap();
     assert_eq!(
         rank_progress(member, &id, &catalog),
-        "Rank III · 25 / 50 battle uses"
+        "Silver · 25 / 50 battle uses"
     );
     game.party_mut()
         .member_mut(&member_id)
         .unwrap()
         .add_ability_uses(&id, 65);
     let member = super::member_at(&game, 1).unwrap();
-    assert_eq!(rank_progress(member, &id, &catalog), "Rank V · Mastered");
+    assert_eq!(rank_progress(member, &id, &catalog), "Mastered");
 }
 
 #[test]

@@ -669,20 +669,27 @@ pub(in crate::field_menu) fn spawn_spell_detail(
     );
 }
 
-/// "Rank II · 12 / 25 uses", or "Rank V · Mastered" once there is no next rank.
+/// "Bronze · 12 / 25 battle uses" (just "3 / 8 battle uses" before the first badge), or
+/// "Mastered" once there is no next rank.
 pub(in crate::field_menu) fn rank_progress(
     member: &crate::runtime_member::RuntimeMember,
     ability_id: &str,
     catalog: &FieldMenuCatalog,
 ) -> String {
     let rank = ability_rank(member, ability_id, catalog);
-    let numeral = rpg_content::ability_rank::rank_numeral(rank);
+    let name = rpg_content::ability_rank::rank_name(rank);
     match catalog.ability_rank_tuning().uses_for_next_rank(rank) {
-        Some(next) => format!(
-            "Rank {numeral} · {} / {next} battle uses",
-            member.ability_use_count(ability_id)
-        ),
-        None => format!("Rank {numeral} · Mastered"),
+        Some(next) => {
+            let uses = format!(
+                "{} / {next} battle uses",
+                member.ability_use_count(ability_id)
+            );
+            match name {
+                Some(name) => format!("{name} · {uses}"),
+                None => uses,
+            }
+        }
+        None => name.unwrap_or("Mastered").to_owned(),
     }
 }
 

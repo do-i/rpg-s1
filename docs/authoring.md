@@ -478,14 +478,15 @@ This fixture does not change saves or the authored ability catalog.
 
 ## Ability ranks
 
-Class abilities rank up from I to V as the member casts them in battle. Every cast
+Class abilities rank up through Bronze, Silver, Gold and Mastered as the member casts
+them in battle; an ability starts unranked, with no badge. Every cast
 counts once, however many targets or hits it has, and whether the battle is won,
 lost or fled. Field casts never count. An ability that cannot be cast in battle,
-such as Teleport, stays at rank I. Casts are saved per member as `ability_uses`, and
-a save without them loads with every ability at rank I.
+such as Teleport, stays unranked. Casts are saved per member as `ability_uses`, and
+a save without them loads with every ability unranked.
 
 A rank takes effect at the start of the next battle. The battle deck and the field
-spellbook show ranks II-V as a badge on the spell icon. The spellbook's detail panel
+spellbook show Bronze to Mastered as a badge on the spell icon (one, two and three diamonds, then a star). The spellbook's detail panel
 shows the battle uses toward the next rank, and the victory screen lists every
 rank reached.
 

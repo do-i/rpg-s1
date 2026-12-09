@@ -100,14 +100,15 @@ fn side_effect_chance(effect: &AbilitySideEffect) -> f64 {
     }
 }
 
-/// The rank as a Roman numeral, `I` to `V`.
-pub fn rank_numeral(rank: u8) -> &'static str {
+/// The rank's name, matching its badge: Bronze, Silver, Gold, then Mastered for the star. Rank I
+/// (an ability with no casts toward a badge yet) has no name and no badge.
+pub fn rank_name(rank: u8) -> Option<&'static str> {
     match rank {
-        0 | 1 => "I",
-        2 => "II",
-        3 => "III",
-        4 => "IV",
-        _ => "V",
+        0 | 1 => None,
+        2 => Some("Bronze"),
+        3 => Some("Silver"),
+        4 => Some("Gold"),
+        _ => Some("Mastered"),
     }
 }
 

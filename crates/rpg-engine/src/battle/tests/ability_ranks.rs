@@ -106,12 +106,12 @@ fn victory_commits_casts_once_and_names_each_rank_reached() {
     assert_eq!(aric.ability_use_count("power_strike"), 8);
     assert_eq!(
         rewards.members[0].rank_ups,
-        ["Radiant Strike reached Rank II"]
+        ["Radiant Strike reached Bronze"]
     );
     assert!(
         rewards
             .log_lines()
-            .contains(&"Radiant Strike reached Rank II!".to_owned())
+            .contains(&"Radiant Strike reached Bronze!".to_owned())
     );
     assert!(state.ability_casts.is_empty());
 
