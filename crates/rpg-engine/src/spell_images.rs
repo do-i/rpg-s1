@@ -21,9 +21,9 @@ pub(crate) struct SpellIconFallback(Handle<Image>);
 pub(crate) struct SpellImagesPlugin;
 impl Plugin for SpellImagesPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, load_uat_rank_badges).add_systems(
+        app.add_systems(
             PostUpdate,
-            (resolve_spell_icons, swap_in_uat_rank_badges).before(bevy::ui::UiSystems::Prepare),
+            (resolve_spell_icons, resolve_rank_badges).before(bevy::ui::UiSystems::Prepare),
         );
     }
 }
@@ -105,8 +105,8 @@ pub(crate) fn spawn_ranked_spell_icon(
         });
 }
 
-/// The rank badge itself: a small Roman numeral in the game font. Placeholder until badge art
-/// exists; swapping in the four images changes only this function.
+/// The rank badge itself: a small Roman numeral in the game font, which
+/// [`resolve_rank_badges`] replaces with the scenario's badge art when it ships.
 pub(crate) fn spawn_rank_badge(
     parent: &mut ChildSpawnerCommands<'_>,
     rank: u8,
@@ -149,60 +149,27 @@ pub(crate) fn spawn_rank_badge(
         });
 }
 
-/// UAT-only badge art from `RPG_S1_RANK_BADGES` (index 0 = rank II). Read straight from disk so
-/// the candidate sets can stay in `temp/`, outside the asset root.
-#[derive(Resource)]
-struct UatRankBadges([Handle<Image>; 4]);
-
-fn load_uat_rank_badges(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
-    let Some(dir) = std::env::var_os(crate::env_switches::RANK_BADGES) else {
-        return;
-    };
-    let dir = std::path::PathBuf::from(dir);
-    let mut handles = Vec::new();
-    for rank in 2..=5 {
-        let path = dir.join(format!("rank_{rank}.png"));
-        let image = std::fs::read(&path)
-            .map_err(|error| error.to_string())
-            .and_then(|bytes| {
-                Image::from_buffer(
-                    &bytes,
-                    bevy::image::ImageType::Extension("png"),
-                    bevy::image::CompressedImageFormats::NONE,
-                    true,
-                    bevy::image::ImageSampler::Default,
-                    bevy::asset::RenderAssetUsages::default(),
-                )
-                .map_err(|error| error.to_string())
-            });
-        match image {
-            Ok(image) => handles.push(images.add(image)),
-            Err(error) => {
-                warn!(
-                    "RPG_S1_RANK_BADGES: {}: {error}; keeping numeral badges",
-                    path.display()
-                );
-                return;
-            }
-        }
-    }
-    if let Ok(handles) = handles.try_into() {
-        commands.insert_resource(UatRankBadges(handles));
-    }
-}
-
-fn swap_in_uat_rank_badges(
+/// Swaps each new numeral badge for the scenario's badge art when the package ships all four
+/// images; without them the numeral stays.
+pub(crate) fn resolve_rank_badges(
     mut commands: Commands,
-    art: Option<Res<UatRankBadges>>,
+    asset_server: Res<AssetServer>,
+    root: Res<ScenarioRoot>,
+    inventory: Res<ScenarioInventory>,
     mut badges: Query<(Entity, &RankBadge, &mut Node), Added<RankBadge>>,
+    mut handles: Local<BTreeMap<String, Handle<Image>>>,
 ) {
-    let Some(art) = art else {
+    let Some(art) = &inventory.rank_badges else {
         return;
     };
     for (entity, rank, mut node) in &mut badges {
-        let Some(handle) = art.0.get(usize::from(rank.0.saturating_sub(2))) else {
+        let Some(path) = art.get(usize::from(rank.0.saturating_sub(2))) else {
             continue;
         };
+        let path = root.resolve(path);
+        let handle = handles
+            .entry(path.clone())
+            .or_insert_with(|| asset_server.load(path));
         node.width = percent(45);
         node.height = percent(45);
         node.padding = UiRect::ZERO;
@@ -290,6 +257,48 @@ mod tests {
             .collect::<Vec<_>>();
         assert_eq!(numerals, ["II", "III", "IV", "V"]);
         assert_eq!(world.query::<&SpellIcon>().iter(world).count(), 5);
+    }
+
+    #[test]
+    fn shipped_badge_art_replaces_the_numeral() {
+        let inventory = ScenarioInventory {
+            rank_badges: Some([2, 3, 4, 5].map(|rank| {
+                rpg_content::scenario_path::ScenarioRelativePath::try_from(format!(
+                    "rank_{rank}.png"
+                ))
+                .unwrap()
+            })),
+            ..Default::default()
+        };
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+        ))
+        .insert_resource(ScenarioRoot::default())
+        .insert_resource(inventory)
+        .add_systems(Update, (resolve_spell_icons, resolve_rank_badges));
+        let mut queue = bevy::ecs::world::CommandQueue::default();
+        Commands::new(&mut queue, app.world())
+            .spawn(Node::default())
+            .with_children(|parent| {
+                spawn_ranked_spell_icon(parent, "fireball", 4, 40.0, &Handle::default());
+            });
+        queue.apply(app.world_mut());
+        app.update();
+        let world = app.world_mut();
+        let (entity, badge) = world
+            .query_filtered::<(Entity, &RankBadge), With<ImageNode>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(badge.0, 4);
+        assert!(
+            world
+                .get::<Children>(entity)
+                .is_none_or(|children| children.is_empty()),
+            "the numeral text is gone"
+        );
     }
 
     #[test]

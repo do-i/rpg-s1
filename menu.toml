@@ -30,33 +30,6 @@ description = "Debug run that skips the title and starts in the world with all f
 favorite = true
 
 [[items]]
-id = "run-badges-claude"
-label = "Run - Rank badges: claude"
-key = "1"
-command = ["env", "RPG_S1_MUTE_AUDIO=1", "RPG_S1_RANK_BADGES=temp/claude-out", "scripts/run.sh"]
-group = "Rank badge review"
-tags = ["run", "rank", "badge", "spell", "review", "uat", "claude"]
-description = "UAT: show temp/claude-out/rank_2..5.png as ability rank badges; load save slot 046 and open Spells or a battle"
-
-[[items]]
-id = "run-badges-codex"
-label = "Run - Rank badges: codex"
-key = "2"
-command = ["env", "RPG_S1_MUTE_AUDIO=1", "RPG_S1_RANK_BADGES=temp/codex-out/ingame", "scripts/run.sh"]
-group = "Rank badge review"
-tags = ["run", "rank", "badge", "spell", "review", "uat", "codex"]
-description = "UAT: show temp/codex-out/ingame/rank_2..5.png as ability rank badges; load save slot 046 and open Spells or a battle"
-
-[[items]]
-id = "run-badges-grok"
-label = "Run - Rank badges: grok"
-key = "3"
-command = ["env", "RPG_S1_MUTE_AUDIO=1", "RPG_S1_RANK_BADGES=temp/grok-out/ingame", "scripts/run.sh"]
-group = "Rank badge review"
-tags = ["run", "rank", "badge", "spell", "review", "uat", "grok"]
-description = "UAT: show temp/grok-out/ingame/rank_2..5.png as ability rank badges; load save slot 046 and open Spells or a battle"
-
-[[items]]
 id = "run-fast"
 label = "Run - Fast"
 key = "r"
