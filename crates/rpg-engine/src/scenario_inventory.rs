@@ -28,7 +28,7 @@ pub(crate) struct ScenarioInventory {
     pub(crate) load_icon: Option<ScenarioRelativePath>,
     /// Optional item artwork, keyed by the catalog id matching each PNG's filename.
     pub(crate) item_images: std::collections::BTreeMap<String, ScenarioRelativePath>,
-    /// Optional ability rank badge art, `rank_2.png`..`rank_5.png` (index 0 = rank II). Listed
+    /// Optional ability rank badge art, `bronze.png`, `silver.png`, `gold.png` and `mastered.png`. Listed
     /// only when all four exist; `None` keeps the numeral badges.
     pub(crate) rank_badges: Option<[ScenarioRelativePath; 4]>,
     /// Optional spell artwork, keyed by ability id.
@@ -297,9 +297,13 @@ fn discover(asset_base: &Path, root: &ScenarioRoot) -> Result<ScenarioInventory,
         inventory.load_icon = Some(load_icon);
     }
     let rank_badges = (2..=5)
-        .map(|rank| {
-            ScenarioRelativePath::try_from(format!("media/images/icons/ranks/rank_{rank}.png"))
-                .expect("the rank badge art is scenario-relative")
+        .filter_map(rpg_content::ability_rank::rank_name)
+        .map(|name| {
+            ScenarioRelativePath::try_from(format!(
+                "media/images/icons/ranks/{}.png",
+                name.to_lowercase()
+            ))
+            .expect("the rank badge art is scenario-relative")
         })
         .filter(|path| package.join(path.as_str()).is_file())
         .collect::<Vec<_>>();
