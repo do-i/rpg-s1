@@ -31,7 +31,7 @@ abilities:
     unlock_level: 2
     type: physical
     attack_range: melee
-    description: "Slams a rune-charged shield into the enemy. Deals 80% damage and reduces their ATK by 15% for 2 turns."
+    description: "Slams a rune-charged shield into the enemy. Deals {damage}% damage and reduces their ATK by 15% for 2 turns."
     mp_cost: 3
     damage_coeff: 0.80
     effect:
@@ -68,7 +68,7 @@ abilities:
     name: Warbalm
     unlock_level: 9
     type: heal
-    description: "Kindles an inner ember, restoring 15% of own max HP. Battle only."
+    description: "Kindles an inner ember, restoring {heal}% of own max HP. Battle only."
     mp_cost: 3
     battle_only: true
     heal_coeff: 1.0
@@ -103,7 +103,7 @@ abilities:
     unlock_level: 27
     type: physical
     attack_range: melee
-    description: "A sweeping rune-forged arc that deals 100% damage to every enemy."
+    description: "A sweeping rune-forged arc that deals {damage}% damage to every enemy."
     mp_cost: 20
     damage_coeff: 1.00
     target: group_enemies
@@ -125,7 +125,7 @@ abilities:
     unlock_level: 37
     type: physical
     attack_range: melee
-    description: "Hammers the ground with rune-heavy force, dealing 150% damage to every enemy."
+    description: "Hammers the ground with rune-heavy force, dealing {damage}% damage to every enemy."
     mp_cost: 45
     damage_coeff: 1.50
     target: all_enemies

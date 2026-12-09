@@ -14,9 +14,14 @@ use crate::scenario_class::{
 /// The ability as cast at `rank` (1 = I to 5 = V).
 pub fn effective_ability(ability: &Ability, rank: u8, tuning: &AbilityRankBalance) -> Ability {
     let mut ability = ability.clone();
-    if rank <= 1 {
-        return ability;
+    if rank > 1 {
+        apply_rank(&mut ability, rank, tuning);
     }
+    ability.description = render_description(&ability);
+    ability
+}
+
+fn apply_rank(ability: &mut Ability, rank: u8, tuning: &AbilityRankBalance) {
     let power = tuning.power_multiplier(rank);
     ability.mp_cost = effective_mp_cost(ability.mp_cost, rank, tuning);
     let chance_bonus = if rank >= tuning.status_chance_rank {
@@ -48,7 +53,51 @@ pub fn effective_ability(ability: &Ability, rank: u8, tuning: &AbilityRankBalanc
         }
         AbilityKind::Buff(_) | AbilityKind::Debuff(_) | AbilityKind::Utility(_) => {}
     }
-    ability
+}
+
+/// Fills the description's placeholders from the ability's own (rank-adjusted) numbers, so the
+/// text always states what a cast does now: `{damage}` the damage percent, `{heal}` the heal
+/// percent of max HP, `{chanceN}` the percent chance of the Nth side effect (1-based).
+fn render_description(ability: &Ability) -> String {
+    let mut text = ability.description.clone();
+    if !text.contains('{') {
+        return text;
+    }
+    let percent = |value: f64| ((value * 100.0).round() as u32).to_string();
+    match &ability.kind {
+        AbilityKind::Physical(physical) => {
+            text = text.replace("{damage}", &percent(physical.damage_coeff.get()));
+        }
+        AbilityKind::Heal(heal) => {
+            if let HealingMethod::Restore {
+                max_hp_percent: Some(value),
+                ..
+            } = &heal.healing
+            {
+                text = text.replace("{heal}", &percent(value.get()));
+            }
+        }
+        AbilityKind::Spell(spell) => {
+            for (index, effect) in spell.side_effects.iter().enumerate() {
+                text = text.replace(
+                    &format!("{{chance{}}}", index + 1),
+                    &percent(side_effect_chance(effect)),
+                );
+            }
+        }
+        AbilityKind::Buff(_) | AbilityKind::Debuff(_) | AbilityKind::Utility(_) => {}
+    }
+    text
+}
+
+fn side_effect_chance(effect: &AbilitySideEffect) -> f64 {
+    match effect {
+        AbilitySideEffect::Burn { chance, .. }
+        | AbilitySideEffect::Freeze { chance, .. }
+        | AbilitySideEffect::Stun { chance, .. }
+        | AbilitySideEffect::Silence { chance, .. }
+        | AbilitySideEffect::Knockback { chance, .. } => chance.get(),
+    }
 }
 
 /// The rank as a Roman numeral, `I` to `V`.
@@ -117,6 +166,63 @@ mod tests {
     }
 
     #[test]
+    fn descriptions_state_the_numbers_of_the_rank_cast() {
+        let tuning = AbilityRankBalance::default();
+        let hero = class("hero");
+        let light = ability(&hero, "kindred_light");
+        assert!(light.description.contains("{heal}%"));
+        assert!(
+            effective_ability(&light, 1, &tuning)
+                .description
+                .contains("restoring 20% of")
+        );
+        assert!(
+            effective_ability(&light, 5, &tuning)
+                .description
+                .contains("restoring 28% of")
+        );
+        let strike = ability(&hero, "power_strike");
+        assert!(
+            effective_ability(&strike, 1, &tuning)
+                .description
+                .contains("dealing 150% damage")
+        );
+        assert!(
+            effective_ability(&strike, 5, &tuning)
+                .description
+                .contains("dealing 210% damage")
+        );
+        let fireball = ability(&class("sorcerer"), "fireball");
+        assert!(
+            effective_ability(&fireball, 3, &tuning)
+                .description
+                .contains("20% chance to burn")
+        );
+        assert!(
+            effective_ability(&fireball, 4, &tuning)
+                .description
+                .contains("35% chance to burn")
+        );
+    }
+
+    #[test]
+    fn every_shipped_description_renders_without_placeholders() {
+        let tuning = AbilityRankBalance::default();
+        for id in ["hero", "warrior", "cleric", "rogue", "sorcerer"] {
+            for ability in class(id).abilities {
+                for rank in 1..=5 {
+                    let text = effective_ability(&ability, rank, &tuning).description;
+                    assert!(
+                        !text.contains('{') && !text.contains('}'),
+                        "{id}/{} rank {rank}: {text}",
+                        ability.id
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn ranks_follow_the_cumulative_thresholds() {
         let tuning = AbilityRankBalance::default();
         for (uses, rank) in [
@@ -139,11 +245,13 @@ mod tests {
     }
 
     #[test]
-    fn rank_one_is_the_authored_ability() {
+    fn rank_one_is_the_authored_ability_with_its_description_filled_in() {
         let tuning = AbilityRankBalance::default();
         for id in ["hero", "warrior", "cleric", "rogue", "sorcerer"] {
             for authored in &class(id).abilities {
-                assert_eq!(&effective_ability(authored, 1, &tuning), authored);
+                let mut rank_one = effective_ability(authored, 1, &tuning);
+                rank_one.description = authored.description.clone();
+                assert_eq!(&rank_one, authored);
             }
         }
     }

@@ -31,7 +31,7 @@ abilities:
     unlock_level: 2
     type: physical
     attack_range: melee
-    description: "Floods the blade with holy light, dealing 150% damage to one enemy."
+    description: "Floods the blade with holy light, dealing {damage}% damage to one enemy."
     mp_cost: 3
     damage_coeff: 1.5
     target: single_enemy
@@ -41,7 +41,7 @@ abilities:
     unlock_level: 5
     type: heal
     element: holy
-    description: "Shares the Hero's resolve with one ally, restoring 20% of their max HP. Battle only."
+    description: "Shares the Hero's resolve with one ally, restoring {heal}% of their max HP. Battle only."
     mp_cost: 4
     battle_only: true
     heal_coeff: 1.0
@@ -76,7 +76,7 @@ abilities:
     name: Second Wind
     unlock_level: 17
     type: heal
-    description: "Restores 25% of own max HP. Battle only."
+    description: "Restores {heal}% of own max HP. Battle only."
     mp_cost: 6
     battle_only: true
     heal_coeff: 1.0
@@ -88,7 +88,7 @@ abilities:
     unlock_level: 22
     type: physical
     attack_range: melee
-    description: "Calls starlight down through the blade, dealing 200% damage to one enemy."
+    description: "Calls starlight down through the blade, dealing {damage}% damage to one enemy."
     mp_cost: 10
     damage_coeff: 2.0
     target: single_enemy
@@ -115,7 +115,7 @@ abilities:
     unlock_level: 27
     type: physical
     attack_range: melee
-    description: "The blade leaves a twin of light behind it, striking one enemy twice at 120% damage each."
+    description: "The blade leaves a twin of light behind it, striking one enemy twice at {damage}% damage each."
     mp_cost: 22
     hits: 2
     damage_coeff: 1.20
@@ -138,7 +138,7 @@ abilities:
     unlock_level: 37
     type: heal
     element: holy
-    description: "A warm dawn washes over the party, restoring 25% of every ally's max HP. Battle only."
+    description: "A warm dawn washes over the party, restoring {heal}% of every ally's max HP. Battle only."
     mp_cost: 45
     battle_only: true
     heal_coeff: 1.0
@@ -150,7 +150,7 @@ abilities:
     unlock_level: 42
     type: physical
     attack_range: melee
-    description: "Burns the last of the Hero's ember into one terrible blow: a guaranteed critical hit at 350% damage."
+    description: "Burns the last of the Hero's ember into one terrible blow: a guaranteed critical hit at {damage}% damage."
     mp_cost: 90
     damage_coeff: 3.50
     guaranteed_crit: true

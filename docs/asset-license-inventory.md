@@ -671,11 +671,11 @@ Everything not listed above. Shared fields for every row:
 | ALI-0069 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/audio/sfx_index.yaml` | `fc0b692d0accd97604ee7a7524348f0b74b6a98e90111ef20edfd63f06599f6b` | scenario YAML / sfx_index.yaml |
 | ALI-0021 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/balance.yaml` | `bc48d641a577caec51baeea0617d7456a8240b108f957a84e4970a1a282b7fab` | scenario YAML / Rusted Kingdoms balance data |
 | ALI-0112 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/battle_backgrounds.yaml` | `f9b64f0684b8526b14e0ccfc4f1a3ed8a3d517a7a7e97bd639ddb4c0712f4e18` | scenario YAML / battle-background catalog |
-| ALI-0084 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/cleric.yaml` | `931eb59fcfaad6038180eb4cbe1bba353a02c19a4637ee23204b724b07739b99` | scenario YAML / cleric class |
-| ALI-0085 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/hero.yaml` | `777443d1c79f59ddd25ec055d5a3c074399a315849b4b0169557cdeb67dfdd40` | scenario YAML / hero.yaml |
-| ALI-0086 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/rogue.yaml` | `d5c3007032a9f3f85604901b992fea4dbef09f878d5a767fa66a57d931cb26c7` | scenario YAML / rogue class |
-| ALI-0087 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/sorcerer.yaml` | `f9f5a2569a9f8839f609b8bfe7cc50e60bf2bfbdee38e9bb0cb159d63d9e5be8` | scenario YAML / sorcerer class |
-| ALI-0088 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/warrior.yaml` | `a1a496b125645a95fe4af49d9d5bd28e91ea95087de459190c556cec2822e359` | scenario YAML / warrior class |
+| ALI-0084 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/cleric.yaml` | `4b45e5b7f31059ef5ac6dda998b068cc732a79a751990300cce3a9d1f786226d` | scenario YAML / cleric class |
+| ALI-0085 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/hero.yaml` | `cad056aa6a35bba253f0d4d9bebf746e5bb40c1b2a9307f2541578f865bc91c1` | scenario YAML / hero.yaml |
+| ALI-0086 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/rogue.yaml` | `9df19cfafade5f6735bcda5d552830087c52ec077c589bfac6ce972ce410db95` | scenario YAML / rogue class |
+| ALI-0087 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/sorcerer.yaml` | `d51c9f4bd2f2f18d9d9f5ad1ade31c4a74cad5344a1f8c4ef670595419de83a4` | scenario YAML / sorcerer class |
+| ALI-0088 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/classes/warrior.yaml` | `7412e692ac887c112cca4ccf92be7b9ced132d6297eb8bcb8cc9b8152e9e208e` | scenario YAML / warrior class |
 | ALI-0130 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/apothecary_ardel.yaml` | `4564f243347ebb6d822105c9eba377b7dbb44dc4ae6e4a21d977b754657c11b0` | scenario YAML / apothecary_ardel.yaml |
 | ALI-0931 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/apothecary_ashenveil.yaml` | `c833426ed56b7b684e41fcdd7040af436ce3bd6cab58ace677ec6b13492f78af` | scenario YAML / apothecary_ashenveil.yaml |
 | ALI-0932 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/apothecary_frostholm.yaml` | `1f1505a3f62e6f5d98c0330e23c2c07fd531bf2b626f98819f37a9f7183e6c92` | scenario YAML / apothecary_frostholm.yaml |

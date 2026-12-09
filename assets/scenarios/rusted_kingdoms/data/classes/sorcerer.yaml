@@ -30,7 +30,7 @@ abilities:
     name: Aether Weave
     unlock_level: 2
     type: heal
-    description: "Weaves raw aether into one ally's wounds, restoring 25% of their max HP. Battle only."
+    description: "Weaves raw aether into one ally's wounds, restoring {heal}% of their max HP. Battle only."
     mp_cost: 5
     battle_only: true
     heal_coeff: 1.0
@@ -54,7 +54,7 @@ abilities:
     unlock_level: 10
     type: spell
     element: fire
-    description: "Launches a fireball at one enemy. 20% chance to burn."
+    description: "Launches a fireball at one enemy. {chance1}% chance to burn."
     mp_cost: 8
     spell_coeff: 1.4
     target: single_enemy
@@ -70,7 +70,7 @@ abilities:
     unlock_level: 21
     type: spell
     element: fire
-    description: "Erupts flames across a group of enemies. 40% chance to burn."
+    description: "Erupts flames across a group of enemies. {chance1}% chance to burn."
     mp_cost: 14
     spell_coeff: 1.2
     target: group_enemies
@@ -86,7 +86,7 @@ abilities:
     unlock_level: 32
     type: spell
     element: fire
-    description: "Raises a wall of fire engulfing all enemies. 70% chance to burn."
+    description: "Raises a wall of fire engulfing all enemies. {chance1}% chance to burn."
     mp_cost: 20
     spell_coeff: 1.6
     target: all_enemies
@@ -102,7 +102,7 @@ abilities:
     unlock_level: 36
     type: spell
     element: fire
-    description: "Calls down a meteor for massive damage to all enemies. Burns guaranteed. 50% chance to stun."
+    description: "Calls down a meteor for massive damage to all enemies. Burns guaranteed. {chance2}% chance to stun."
     mp_cost: 30
     spell_coeff: 2.5
     target: all_enemies
@@ -133,7 +133,7 @@ abilities:
     unlock_level: 13
     type: spell
     element: water
-    description: "Pelts one enemy with shards of ice. 20% chance to freeze."
+    description: "Pelts one enemy with shards of ice. {chance1}% chance to freeze."
     mp_cost: 8
     spell_coeff: 1.4
     target: single_enemy
@@ -147,7 +147,7 @@ abilities:
     unlock_level: 24
     type: spell
     element: water
-    description: "Unleashes a storm of ice on a group of enemies. 40% chance to freeze."
+    description: "Unleashes a storm of ice on a group of enemies. {chance1}% chance to freeze."
     mp_cost: 14
     spell_coeff: 1.2
     target: group_enemies
@@ -161,7 +161,7 @@ abilities:
     unlock_level: 35
     type: spell
     element: water
-    description: "Blankets all enemies in a blizzard. 70% chance to freeze."
+    description: "Blankets all enemies in a blizzard. {chance1}% chance to freeze."
     mp_cost: 20
     spell_coeff: 1.6
     target: all_enemies
@@ -175,7 +175,7 @@ abilities:
     unlock_level: 39
     type: spell
     element: water
-    description: "Drops temperature to absolute zero. Massive damage to all enemies. Freeze guaranteed. 70% chance to silence."
+    description: "Drops temperature to absolute zero. Massive damage to all enemies. Freeze guaranteed. {chance2}% chance to silence."
     mp_cost: 30
     spell_coeff: 2.5
     target: all_enemies
@@ -204,7 +204,7 @@ abilities:
     unlock_level: 16
     type: spell
     element: wind
-    description: "Hurls a razor wind blade at one enemy. 20% chance to knockback."
+    description: "Hurls a razor wind blade at one enemy. {chance1}% chance to knockback."
     mp_cost: 8
     spell_coeff: 1.4
     target: single_enemy
@@ -219,7 +219,7 @@ abilities:
     unlock_level: 27
     type: spell
     element: wind
-    description: "Spawns a cyclone tearing through a group of enemies. 40% chance to knockback."
+    description: "Spawns a cyclone tearing through a group of enemies. {chance1}% chance to knockback."
     mp_cost: 14
     spell_coeff: 1.2
     target: group_enemies
@@ -234,7 +234,7 @@ abilities:
     unlock_level: 38
     type: spell
     element: wind
-    description: "Opens a vortex engulfing all enemies. 70% chance to knockback."
+    description: "Opens a vortex engulfing all enemies. {chance1}% chance to knockback."
     mp_cost: 20
     spell_coeff: 1.6
     target: all_enemies
@@ -249,7 +249,7 @@ abilities:
     unlock_level: 42
     type: spell
     element: wind
-    description: "Summons a catastrophic tornado. Massive damage to all enemies. Knockback guaranteed. 50% chance to stun."
+    description: "Summons a catastrophic tornado. Massive damage to all enemies. Knockback guaranteed. {chance2}% chance to stun."
     mp_cost: 30
     spell_coeff: 2.5
     target: all_enemies
@@ -279,7 +279,7 @@ abilities:
     unlock_level: 19
     type: spell
     element: earth
-    description: "Drops a boulder on one enemy. 20% chance to stun."
+    description: "Drops a boulder on one enemy. {chance1}% chance to stun."
     mp_cost: 8
     spell_coeff: 1.4
     target: single_enemy
@@ -293,7 +293,7 @@ abilities:
     unlock_level: 30
     type: spell
     element: earth
-    description: "Drives earth spikes through a group of enemies. 40% chance to stun."
+    description: "Drives earth spikes through a group of enemies. {chance1}% chance to stun."
     mp_cost: 14
     spell_coeff: 1.2
     target: group_enemies
@@ -307,7 +307,7 @@ abilities:
     unlock_level: 41
     type: spell
     element: earth
-    description: "Rains boulders down on all enemies. 70% chance to stun."
+    description: "Rains boulders down on all enemies. {chance1}% chance to stun."
     mp_cost: 20
     spell_coeff: 1.6
     target: all_enemies
@@ -321,7 +321,7 @@ abilities:
     unlock_level: 45
     type: spell
     element: earth
-    description: "Shatters the earth beneath all enemies. Massive damage. Stun guaranteed. 30% chance to burn."
+    description: "Shatters the earth beneath all enemies. Massive damage. Stun guaranteed. {chance2}% chance to burn."
     mp_cost: 30
     spell_coeff: 2.5
     target: all_enemies

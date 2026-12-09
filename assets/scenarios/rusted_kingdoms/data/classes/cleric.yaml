@@ -127,7 +127,7 @@ abilities:
     unlock_level: 36
     type: heal
     element: holy
-    description: "A surge of grace restoring 60% of one ally's max HP."
+    description: "A surge of grace restoring {heal}% of one ally's max HP."
     mp_cost: 60
     heal_coeff: 3.0
     heal_pct: 0.60

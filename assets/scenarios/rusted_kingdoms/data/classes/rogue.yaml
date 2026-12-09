@@ -45,7 +45,7 @@ abilities:
     unlock_level: 3
     type: physical
     attack_range: melee
-    description: "A shadow double strikes alongside, hitting twice at 70% damage each."
+    description: "A shadow double strikes alongside, hitting twice at {damage}% damage each."
     mp_cost: 3
     hits: 2
     damage_coeff: 0.70
@@ -55,7 +55,7 @@ abilities:
     name: Shadow Salve
     unlock_level: 6
     type: heal
-    description: "Slips a back-alley salve to one ally, restoring 20% of their max HP. Battle only."
+    description: "Slips a back-alley salve to one ally, restoring {heal}% of their max HP. Battle only."
     mp_cost: 3
     battle_only: true
     heal_coeff: 1.0
@@ -79,7 +79,7 @@ abilities:
     unlock_level: 17
     type: physical
     attack_range: melee
-    description: "Melts into shadow and strikes from behind for a guaranteed critical hit at 180% damage."
+    description: "Melts into shadow and strikes from behind for a guaranteed critical hit at {damage}% damage."
     mp_cost: 4
     damage_coeff: 1.80
     guaranteed_crit: true
@@ -90,7 +90,7 @@ abilities:
     unlock_level: 21
     type: physical
     attack_range: melee
-    description: "A cursed blade dealing 200% damage with a 20% chance to fell the target outright. No effect on bosses."
+    description: "A cursed blade dealing {damage}% damage with a 20% chance to fell the target outright. No effect on bosses."
     mp_cost: 8
     damage_coeff: 2.0
     instant_kill_chance: 0.20
@@ -115,7 +115,7 @@ abilities:
     unlock_level: 26
     type: physical
     attack_range: melee
-    description: "A blur of shadow-blades striking one enemy four times at 65% damage each."
+    description: "A blur of shadow-blades striking one enemy four times at {damage}% damage each."
     mp_cost: 28
     hits: 4
     damage_coeff: 0.65
@@ -138,7 +138,7 @@ abilities:
     unlock_level: 36
     type: physical
     attack_range: melee
-    description: "Marks a weak point and strikes it for a guaranteed critical hit at 300% damage."
+    description: "Marks a weak point and strikes it for a guaranteed critical hit at {damage}% damage."
     mp_cost: 50
     damage_coeff: 3.00
     guaranteed_crit: true
@@ -149,7 +149,7 @@ abilities:
     unlock_level: 41
     type: physical
     attack_range: melee
-    description: "Vanishes from sight and strikes twice from the dark, each a guaranteed critical hit at 250% damage."
+    description: "Vanishes from sight and strikes twice from the dark, each a guaranteed critical hit at {damage}% damage."
     mp_cost: 90
     hits: 2
     damage_coeff: 2.50
