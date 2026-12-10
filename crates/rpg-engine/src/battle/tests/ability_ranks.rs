@@ -105,8 +105,20 @@ fn victory_commits_casts_once_and_names_each_rank_reached() {
     let aric = game.party().member("aric").unwrap();
     assert_eq!(aric.ability_use_count("power_strike"), 8);
     assert_eq!(
-        rewards.members[0].rank_ups,
-        ["Radiant Strike reached Bronze"]
+        rewards.members[0]
+            .rank_ups
+            .iter()
+            .map(|rank_up| (
+                rank_up.ability_id.as_str(),
+                rank_up.line(),
+                rank_up.rank_from
+            ))
+            .collect::<Vec<_>>(),
+        [(
+            "power_strike",
+            "Radiant Strike reached Bronze".to_owned(),
+            1
+        )]
     );
     assert!(
         rewards

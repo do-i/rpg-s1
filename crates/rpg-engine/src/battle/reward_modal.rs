@@ -107,24 +107,35 @@ pub(super) enum BattleRewardScreen {
     #[default]
     Loot,
     LevelUp(usize),
+    /// One member's ability rank-ups; follows that member's level-up screen.
+    RankUp(usize),
 }
 
 impl BattleRewardScreen {
-    /// Returns true when another reward screen replaces the current one.
-    pub(super) fn advance(&mut self, rewards: &BattleRewards) -> bool {
-        let start = match *self {
-            Self::Loot => 0,
-            Self::LevelUp(index) => index.saturating_add(1),
-        };
-        let next = rewards
+    /// Every screen after the loot, in party order: each member's level-up, then their rank-ups.
+    fn sequence(rewards: &BattleRewards) -> impl Iterator<Item = Self> + '_ {
+        rewards
             .members
             .iter()
             .enumerate()
-            .skip(start)
-            .find(|(_, member)| !member.level_ups.is_empty())
-            .map(|(index, _)| index);
-        if let Some(index) = next {
-            *self = Self::LevelUp(index);
+            .flat_map(|(index, member)| {
+                [
+                    (!member.level_ups.is_empty()).then_some(Self::LevelUp(index)),
+                    (!member.rank_ups.is_empty()).then_some(Self::RankUp(index)),
+                ]
+            })
+            .flatten()
+    }
+
+    /// Returns true when another reward screen replaces the current one.
+    pub(super) fn advance(&mut self, rewards: &BattleRewards) -> bool {
+        let current = *self;
+        let mut screens = Self::sequence(rewards);
+        if current != Self::Loot {
+            screens.by_ref().find(|screen| *screen == current);
+        }
+        if let Some(next) = screens.next() {
+            *self = next;
             true
         } else {
             false
@@ -237,6 +248,10 @@ pub(super) fn sync_reward_modal(
         }
         BattleRewardScreen::LevelUp(index) => {
             spawn_level_up_modal(&mut commands, rewards, index, &assets.font, &art, bindings);
+            sfx.write(PlaySfx::boosted(cue::LEVEL_UP, 250));
+        }
+        BattleRewardScreen::RankUp(index) => {
+            level::spawn_rank_up_modal(&mut commands, rewards, index, &assets.font, &art, bindings);
             sfx.write(PlaySfx::boosted(cue::LEVEL_UP, 250));
         }
     }
@@ -695,26 +710,6 @@ fn spawn_loot_section(
     rewards: &BattleRewards,
     font: &Handle<Font>,
 ) {
-    // Ability rank-ups lead the list: they are this battle's other lasting gain.
-    for member in &rewards.members {
-        for line in &member.rank_ups {
-            spawn_battle_text(
-                parent,
-                format!("{}: {line}!", member.member_name),
-                font,
-                16.0,
-                battle_gold(),
-                Justify::Left,
-            )
-            .insert((
-                Node {
-                    flex_shrink: 0.0,
-                    ..default()
-                },
-                Name::new(format!("Reward rank-up: {line}")),
-            ));
-        }
-    }
     if rewards.loot.is_empty() {
         spawn_battle_text(parent, "No loot", font, 20.0, reward_muted(), Justify::Left);
     }

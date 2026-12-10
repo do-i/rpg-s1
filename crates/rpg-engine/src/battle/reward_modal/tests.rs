@@ -1,5 +1,5 @@
 use super::*;
-use crate::battle::rewards::{LootReward, MemberReward, RewardStatDelta};
+use crate::battle::rewards::{AbilityRankUp, LootReward, MemberReward, RewardStatDelta};
 use crate::runtime_member::RuntimeLevelUp;
 use bevy::time::TimeUpdateStrategy;
 use std::time::Duration;
@@ -20,6 +20,15 @@ fn level_up(old_level: u32, new_level: u32) -> RuntimeLevelUp {
         total_dexterity: 18,
         total_constitution: 30,
         total_intelligence: 5,
+    }
+}
+
+fn fireball_silver() -> AbilityRankUp {
+    AbilityRankUp {
+        ability_id: "fireball".to_owned(),
+        name: "Fireball".to_owned(),
+        rank_from: 2,
+        rank_to: 3,
     }
 }
 
@@ -285,6 +294,14 @@ fn rendered_screen_text(rewards: &BattleRewards, screen: BattleRewardScreen) -> 
             &RewardModalArt::default(),
             &InputBindings::default(),
         ),
+        BattleRewardScreen::RankUp(index) => level::spawn_rank_up_modal(
+            &mut commands,
+            rewards,
+            index,
+            &Handle::default(),
+            &RewardModalArt::default(),
+            &InputBindings::default(),
+        ),
     }
     queue.apply(&mut world);
     world
@@ -356,7 +373,7 @@ fn loot_and_level_up_screens_show_their_own_reward_details() {
 }
 
 #[test]
-fn the_loot_screen_lists_each_ability_rank_up() {
+fn the_loot_screen_leaves_rank_ups_to_their_own_screen() {
     let rewards = rewards_with(vec![MemberReward {
         member_id: "reiya".to_owned(),
         member_name: "Reiya".to_owned(),
@@ -366,9 +383,47 @@ fn the_loot_screen_lists_each_ability_rank_up() {
         experience_next: 1000,
         level_ups: Vec::new(),
         learned_abilities: Vec::new(),
-        rank_ups: vec!["Fireball reached Silver".to_owned()],
+        rank_ups: vec![fireball_silver()],
     }]);
-    assert!(rendered_text(&rewards).contains(&"Reiya: Fireball reached Silver!".to_owned()));
+    assert!(
+        !rendered_text(&rewards)
+            .iter()
+            .any(|line| line.contains("reached"))
+    );
+}
+
+#[test]
+fn a_rank_up_gets_its_own_screen_after_that_members_level_up() {
+    let mut rewards = full_reward_fixture();
+    rewards.members[1].rank_ups = vec![fireball_silver()];
+    rewards.members[3].level_ups.clear();
+    rewards.members[3].rank_ups = vec![fireball_silver()];
+    let mut seen = Vec::new();
+    let mut screen = BattleRewardScreen::Loot;
+    while screen.advance(&rewards) {
+        seen.push(screen);
+    }
+    use BattleRewardScreen::{LevelUp, RankUp};
+    assert_eq!(
+        seen,
+        [
+            LevelUp(0),
+            LevelUp(1),
+            RankUp(1),
+            LevelUp(2),
+            RankUp(3),
+            LevelUp(4)
+        ]
+    );
+    let text = rendered_screen_text(&rewards, RankUp(1));
+    for expected in ["RANK UP!", "Fireball", "Bronze", "Silver", "Continue"] {
+        assert!(
+            text.contains(&expected.to_owned()),
+            "{expected} missing: {text:?}"
+        );
+    }
+    assert!(text.contains(&rewards.members[1].member_name));
+    assert!(!text.iter().any(|line| line.starts_with("Lv")));
 }
 
 #[test]
@@ -512,6 +567,14 @@ fn spawn_layout(
             &RewardModalArt::default(),
             &InputBindings::default(),
         ),
+        BattleRewardScreen::RankUp(index) => level::spawn_rank_up_modal(
+            &mut commands,
+            rewards,
+            index,
+            font,
+            &RewardModalArt::default(),
+            &InputBindings::default(),
+        ),
     }
     queue.apply(app.world_mut());
     for _ in 0..5 {
@@ -520,10 +583,16 @@ fn spawn_layout(
 }
 
 #[test]
-fn both_reward_screens_fit_five_members_and_scroll_hidden_content() {
-    for screen in [BattleRewardScreen::Loot, BattleRewardScreen::LevelUp(0)] {
+fn every_reward_screen_fits_five_members_and_scroll_hidden_content() {
+    let mut rewards = full_reward_fixture();
+    rewards.members[0].rank_ups = vec![fireball_silver(); 6];
+    for screen in [
+        BattleRewardScreen::Loot,
+        BattleRewardScreen::LevelUp(0),
+        BattleRewardScreen::RankUp(0),
+    ] {
         let (mut app, font) = layout_app();
-        spawn_layout(&mut app, &font, &full_reward_fixture(), screen);
+        spawn_layout(&mut app, &font, &rewards, screen);
         assert_layout_fits(&mut app);
     }
 }
@@ -563,6 +632,8 @@ fn assert_layout_fits(app: &mut App) -> (Rect, Vec2) {
             if world
                 .get::<Node>(node)
                 .is_some_and(|node| node.display == Display::None)
+                // A rank badge overhangs its icon's corner by design.
+                || world.get::<crate::spell_images::RankBadge>(node).is_some()
             {
                 continue 'content;
             }

@@ -77,6 +77,173 @@ pub(super) fn spawn_level_up_modal(
     let rows = rewards.member_rows();
     let row = &rows[index];
     let details = art.members.get(&member.member_id);
+    let header = ("Level up modal", "YOUR PARTY GROWS STRONGER", "LEVEL UP!");
+    spawn_member_modal(commands, header, font, bindings, |body| {
+        spawn_identity(
+            body,
+            row,
+            details,
+            art.portraits.get(&member.member_id),
+            true,
+            font,
+        );
+        body.spawn(Node {
+            width: percent(100),
+            flex_grow: 1.0,
+            flex_basis: px(0),
+            min_height: px(0),
+            column_gap: px(16),
+            ..default()
+        })
+        .with_children(|columns| {
+            columns
+                .spawn(Node {
+                    width: px(336),
+                    height: percent(100),
+                    flex_shrink: 0.0,
+                    flex_direction: FlexDirection::Column,
+                    row_gap: px(14),
+                    ..default()
+                })
+                .with_children(|stats| {
+                    spawn_stat_group(stats, "HP & MP", &row.stats[..2], 336.0, 112.0, 2, font);
+                    spawn_stat_group(stats, "ATTRIBUTES", &row.stats[2..], 336.0, 184.0, 2, font);
+                });
+            spawn_abilities(columns, row, details, art.ability_fallback.as_ref(), font);
+        });
+    });
+}
+
+/// One member's ability rank-ups, framed like their level-up so neither is easy to miss.
+pub(super) fn spawn_rank_up_modal(
+    commands: &mut Commands,
+    rewards: &BattleRewards,
+    index: usize,
+    font: &Handle<Font>,
+    art: &RewardModalArt,
+    bindings: &InputBindings,
+) {
+    let Some(member) = rewards.members.get(index) else {
+        return;
+    };
+    let rows = rewards.member_rows();
+    let row = &rows[index];
+    let details = art.members.get(&member.member_id);
+    let header = ("Rank up modal", "YOUR TECHNIQUE GROWS SHARPER", "RANK UP!");
+    spawn_member_modal(commands, header, font, bindings, |body| {
+        spawn_identity(
+            body,
+            row,
+            details,
+            art.portraits.get(&member.member_id),
+            false,
+            font,
+        );
+        body.spawn((
+            Node {
+                width: percent(100),
+                flex_grow: 1.0,
+                flex_basis: px(0),
+                min_height: px(0),
+                ..group_style()
+            },
+            BackgroundColor(Color::srgb_u8(29, 32, 50)),
+            BorderColor::all(Color::srgb_u8(97, 81, 114)),
+            Name::new("Rank group: abilities"),
+        ))
+        .with_children(|group| {
+            label(
+                group,
+                "ABILITY RANK UP",
+                font,
+                11.0,
+                Color::srgb_u8(201, 182, 223),
+            );
+            super::scroll::spawn_reward_scroll(group, 290.0, |cards| {
+                for rank_up in &member.rank_ups {
+                    spawn_rank_card(cards, rank_up, font);
+                }
+            });
+        });
+    });
+}
+
+fn spawn_rank_card(
+    parent: &mut ChildSpawnerCommands<'_>,
+    rank_up: &crate::battle::rewards::AbilityRankUp,
+    font: &Handle<Font>,
+) {
+    use crate::battle::rewards::AbilityRankUp;
+    parent
+        .spawn((
+            Node {
+                width: percent(100),
+                height: px(68),
+                flex_shrink: 0.0,
+                align_items: AlignItems::Center,
+                padding: UiRect::axes(px(10), px(6)),
+                column_gap: px(14),
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(5)),
+                ..default()
+            },
+            BackgroundColor(Color::srgb_u8(43, 41, 63)),
+            BorderColor::all(Color::srgb_u8(102, 85, 120)),
+            Name::new(format!("Rank ability: {}", rank_up.name)),
+        ))
+        .with_children(|card| {
+            crate::spell_images::spawn_ranked_spell_icon(
+                card,
+                &rank_up.ability_id,
+                rank_up.rank_to,
+                52.0,
+                font,
+            );
+            label(
+                card,
+                &rank_up.name,
+                font,
+                19.0,
+                Color::srgb_u8(224, 207, 238),
+            )
+            .insert(Node {
+                flex_grow: 1.0,
+                ..default()
+            });
+            card.spawn(Node {
+                align_items: AlignItems::Center,
+                column_gap: px(8),
+                flex_shrink: 0.0,
+                ..default()
+            })
+            .with_children(|range| {
+                number(
+                    range,
+                    AbilityRankUp::rank_label(rank_up.rank_from).to_owned(),
+                    font,
+                    16.0,
+                    reward_muted(),
+                );
+                spawn_arrow(range, 16.0);
+                number(
+                    range,
+                    AbilityRankUp::rank_label(rank_up.rank_to).to_owned(),
+                    font,
+                    18.0,
+                    battle_gold(),
+                );
+            });
+        });
+}
+
+/// The fixed-size frame both member screens share: header, body and Continue footer.
+fn spawn_member_modal(
+    commands: &mut Commands,
+    (frame_name, kicker, title): (&'static str, &str, &str),
+    font: &Handle<Font>,
+    bindings: &InputBindings,
+    body: impl FnOnce(&mut ChildSpawnerCommands<'_>),
+) {
     spawn_reward_frame_node(
         commands,
         Node {
@@ -91,7 +258,7 @@ pub(super) fn spawn_level_up_modal(
             overflow: Overflow::clip(),
             ..default()
         },
-        "Level up modal",
+        frame_name,
         |panel| {
             panel
                 .spawn((
@@ -112,15 +279,9 @@ pub(super) fn spawn_level_up_modal(
                             row_gap: px(6),
                             ..default()
                         })
-                        .with_children(|title| {
-                            label(
-                                title,
-                                "YOUR PARTY GROWS STRONGER",
-                                font,
-                                10.0,
-                                Color::srgb_u8(199, 166, 110),
-                            );
-                            label(title, "LEVEL UP!", font, 34.0, battle_gold());
+                        .with_children(|heading| {
+                            label(heading, kicker, font, 10.0, Color::srgb_u8(199, 166, 110));
+                            label(heading, title, font, 34.0, battle_gold());
                         });
                 });
             panel
@@ -133,55 +294,7 @@ pub(super) fn spawn_level_up_modal(
                     row_gap: px(14),
                     ..default()
                 })
-                .with_children(|body| {
-                    spawn_identity(
-                        body,
-                        row,
-                        details,
-                        art.portraits.get(&member.member_id),
-                        font,
-                    );
-                    body.spawn(Node {
-                        width: percent(100),
-                        flex_grow: 1.0,
-                        flex_basis: px(0),
-                        min_height: px(0),
-                        column_gap: px(16),
-                        ..default()
-                    })
-                    .with_children(|columns| {
-                        columns
-                            .spawn(Node {
-                                width: px(336),
-                                height: percent(100),
-                                flex_shrink: 0.0,
-                                flex_direction: FlexDirection::Column,
-                                row_gap: px(14),
-                                ..default()
-                            })
-                            .with_children(|stats| {
-                                spawn_stat_group(
-                                    stats,
-                                    "HP & MP",
-                                    &row.stats[..2],
-                                    336.0,
-                                    112.0,
-                                    2,
-                                    font,
-                                );
-                                spawn_stat_group(
-                                    stats,
-                                    "ATTRIBUTES",
-                                    &row.stats[2..],
-                                    336.0,
-                                    184.0,
-                                    2,
-                                    font,
-                                );
-                            });
-                        spawn_abilities(columns, row, details, art.ability_fallback.as_ref(), font);
-                    });
-                });
+                .with_children(body);
             spawn_footer(panel, font, bindings);
         },
     );
@@ -202,6 +315,7 @@ fn spawn_identity(
     row: &RewardMemberRow,
     details: Option<&LevelMemberArt>,
     portrait: Option<&Handle<Image>>,
+    show_levels: bool,
     font: &Handle<Font>,
 ) {
     parent
@@ -258,6 +372,9 @@ fn spawn_identity(
                     label(identity, &details.class_name, font, 15.0, reward_muted());
                 }
             });
+            if !show_levels {
+                return;
+            }
             hero.spawn((
                 Node {
                     width: px(148),

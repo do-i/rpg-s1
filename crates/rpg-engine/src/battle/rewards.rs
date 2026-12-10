@@ -38,8 +38,29 @@ pub(super) struct MemberReward {
     pub(super) experience_next: u32,
     pub(super) level_ups: Vec<RuntimeLevelUp>,
     pub(super) learned_abilities: Vec<String>,
-    /// Abilities whose rank rose with this battle's casts, e.g. "Fireball reached Silver".
-    pub(super) rank_ups: Vec<String>,
+    /// Abilities whose rank rose with this battle's casts.
+    pub(super) rank_ups: Vec<AbilityRankUp>,
+}
+
+/// One ability whose rank rose with this battle's casts (ranks are 1 = unranked to 5).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(super) struct AbilityRankUp {
+    pub(super) ability_id: String,
+    pub(super) name: String,
+    pub(super) rank_from: u8,
+    pub(super) rank_to: u8,
+}
+
+impl AbilityRankUp {
+    /// The rank's display name; rank 1 is unranked.
+    pub(super) fn rank_label(rank: u8) -> &'static str {
+        rank_name(rank).unwrap_or(if rank <= 1 { "Unranked" } else { "Mastered" })
+    }
+
+    /// The battle-log sentence, e.g. "Fireball reached Silver".
+    pub(super) fn line(&self) -> String {
+        format!("{} reached {}", self.name, Self::rank_label(self.rank_to))
+    }
 }
 
 /// One stat line on a level-up card: what was gained and where it landed.
@@ -62,7 +83,7 @@ pub(super) struct RewardMemberRow {
     pub(super) level_to: u32,
     pub(super) stats: Vec<RewardStatDelta>,
     pub(super) learned_abilities: Vec<String>,
-    pub(super) rank_ups: Vec<String>,
+    pub(super) rank_ups: Vec<AbilityRankUp>,
 }
 
 impl RewardMemberRow {
@@ -244,7 +265,7 @@ fn add_member_casts(
     casts: Option<&BTreeMap<String, u32>>,
     battle_actor: &super::model::BattleCombatant,
     tuning: &AbilityRankBalance,
-) -> Vec<String> {
+) -> Vec<AbilityRankUp> {
     let mut rank_ups = Vec::new();
     for (ability_id, &count) in casts.into_iter().flatten() {
         let before = tuning.rank_for_uses(member.ability_use_count(ability_id));
@@ -256,10 +277,12 @@ fn add_member_casts(
                 .iter()
                 .find(|ability| &ability.id == ability_id)
                 .map_or(ability_id.as_str(), |ability| ability.name.as_str());
-            rank_ups.push(format!(
-                "{name} reached {}",
-                rank_name(after).unwrap_or("Mastered")
-            ));
+            rank_ups.push(AbilityRankUp {
+                ability_id: ability_id.clone(),
+                name: name.to_owned(),
+                rank_from: before,
+                rank_to: after,
+            });
         }
     }
     rank_ups
@@ -313,7 +336,7 @@ impl BattleRewards {
                     row.learned_abilities.join(", ")
                 ));
             }
-            lines.extend(row.rank_ups.iter().map(|line| format!("{line}!")));
+            lines.extend(row.rank_ups.iter().map(|rank| format!("{}!", rank.line())));
         }
         lines.extend(
             self.loot
