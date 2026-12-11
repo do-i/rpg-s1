@@ -292,9 +292,15 @@ fn spawn_status_position(
             } else {
                 status_border()
             }),
+            Outline {
+                width: px(2),
+                offset: px(0),
+                color: Color::NONE,
+            },
             Name::new("Status position"),
         ))
         .with_children(|position| {
+            position.spawn(StatusPanelTag(StatusPanel::Position));
             spawn_status_text(position, "POSITION", font, 13.0, status_muted());
             position.spawn(Node {
                 flex_grow: 1.0,
@@ -377,13 +383,23 @@ fn spawn_status_sprites(
             .map_or(0, |inventory| inventory.sprite_variant_index(game))
     };
     parent
-        .spawn(Node {
-            flex_direction: FlexDirection::Column,
-            row_gap: px(8),
-            flex_shrink: 0.0,
-            ..default()
-        })
+        .spawn((
+            Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: px(8),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            // No border box to grow into, so the frame is an Outline: it adds no layout.
+            BorderColor::all(status_border()),
+            Outline {
+                width: px(2),
+                offset: px(3),
+                color: Color::NONE,
+            },
+        ))
         .with_children(|section| {
+            section.spawn(StatusPanelTag(StatusPanel::Sprite));
             section
                 .spawn(Node {
                     justify_content: JustifyContent::SpaceBetween,

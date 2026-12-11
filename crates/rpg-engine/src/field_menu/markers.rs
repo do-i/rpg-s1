@@ -62,6 +62,18 @@ pub(super) enum EquipmentPanel {
 #[derive(Component)]
 pub(super) struct EquipmentPanelTag(pub(super) EquipmentPanel);
 
+/// Which Status-page panel a [`StatusPanelTag`] child belongs to.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum StatusPanel {
+    Roster,
+    Position,
+    Sprite,
+}
+
+/// Bare child of a Status-page panel; its parent's frame pulses while that panel has input.
+#[derive(Component)]
+pub(super) struct StatusPanelTag(pub(super) StatusPanel);
+
 /// The page-specific pulse tag the shared party column carries.
 pub(super) enum PartyColumnTag {
     Spells(SpellsPanelTag),

@@ -6,6 +6,40 @@ pub(in crate::field_menu) struct StatusPageArt<'a> {
     pub inventory: Option<&'a ScenarioInventory>,
 }
 
+/// The Status-page panel that currently has the input, if any.
+pub(in crate::field_menu) fn status_panel_focused(state: &FieldMenuState) -> Option<StatusPanel> {
+    if !state.open || state.screen != FieldMenuScreen::Status || state.mode != FieldMenuMode::Browse
+    {
+        return None;
+    }
+    Some(match state.status_page {
+        StatusPage::Roster => StatusPanel::Roster,
+        StatusPage::Position => StatusPanel::Position,
+        StatusPage::Sprite => StatusPanel::Sprite,
+    })
+}
+
+/// Pulses the focused Status panel's frame gold and rests the others at the plain border.
+pub(in crate::field_menu) fn pulse_status_panel_frames(
+    state: Res<FieldMenuState>,
+    time: Res<Time>,
+    tags: Query<(&StatusPanelTag, &ChildOf)>,
+    mut frames: Query<(&mut BorderColor, Option<&mut Outline>), Without<StatusPanelTag>>,
+) {
+    let focused = status_panel_focused(&state);
+    let pulse = crate::menu_chrome::pulsing_border(time.elapsed_secs(), status_border());
+    for (tag, parent) in &tags {
+        let Ok((mut border, outline)) = frames.get_mut(parent.parent()) else {
+            continue;
+        };
+        let on = focused == Some(tag.0);
+        border.set_all(if on { pulse } else { status_border() });
+        if let Some(mut outline) = outline {
+            outline.color = if on { pulse } else { Color::NONE };
+        }
+    }
+}
+
 #[expect(
     clippy::too_many_arguments,
     reason = "status coordinates live menu, portraits, and walk-sheet assets"
@@ -195,9 +229,15 @@ fn spawn_status_chooser(
             },
             BackgroundColor(Color::srgb_u8(22, 22, 28)),
             BorderColor::all(status_border()),
+            Outline {
+                width: px(2),
+                offset: px(0),
+                color: Color::NONE,
+            },
             Name::new("Status character chooser"),
         ))
         .with_children(|chooser| {
+            chooser.spawn(StatusPanelTag(StatusPanel::Roster));
             chooser
                 .spawn(Node {
                     justify_content: JustifyContent::SpaceBetween,

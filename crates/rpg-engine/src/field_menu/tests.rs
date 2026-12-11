@@ -3584,3 +3584,23 @@ fn equipment_panels_pulse_only_where_the_input_is() {
     state.screen = FieldMenuScreen::Main;
     assert_eq!(equipment_panel_focused(&state), None, "other screen");
 }
+
+#[test]
+fn status_panels_pulse_only_where_the_input_is() {
+    let mut state = FieldMenuState::default();
+    assert_eq!(status_panel_focused(&state), None, "closed menu");
+    state.open(FieldMenuScreen::Status);
+    for (page, want) in [
+        (StatusPage::Roster, StatusPanel::Roster),
+        (StatusPage::Position, StatusPanel::Position),
+        (StatusPage::Sprite, StatusPanel::Sprite),
+    ] {
+        state.status_page = page;
+        assert_eq!(status_panel_focused(&state), Some(want), "{page:?}");
+    }
+    state.mode = FieldMenuMode::QuitConfirm;
+    assert_eq!(status_panel_focused(&state), None, "modal");
+    state.mode = FieldMenuMode::Browse;
+    state.screen = FieldMenuScreen::Main;
+    assert_eq!(status_panel_focused(&state), None, "other screen");
+}
