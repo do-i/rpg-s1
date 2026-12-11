@@ -171,6 +171,11 @@ fn spawn_pill(
     control: Option<ShopControl>,
     mode: bool,
 ) {
+    let rest = if selected {
+        status_border_active()
+    } else {
+        shop_border()
+    };
     let mut pill = parent.spawn((
         Node {
             min_width: px(if mode { 69 } else { 48 }),
@@ -201,6 +206,16 @@ fn spawn_pill(
     ));
     if let Some(control) = control {
         pill.insert(control);
+    }
+    if selected || focused {
+        pill.insert(ShopPanelTag {
+            panel: if mode {
+                ShopPanel::Mode
+            } else {
+                ShopPanel::Category
+            },
+            rest,
+        });
     }
     pill.with_children(|pill| {
         spawn_status_text(
@@ -490,6 +505,13 @@ fn spawn_stock_card(
             ShopControl::Item(index),
             Name::new(format!("Service item: {label}")),
         ))
+        .insert_if(
+            ShopPanelTag {
+                panel: ShopPanel::Items,
+                rest: status_border_active(),
+            },
+            || selected,
+        )
         .with_children(|card| {
             spawn_item_icon(card, id, 54.0);
             card.spawn(Node {
@@ -786,6 +808,10 @@ fn spawn_quantity(
                         BackgroundColor(Color::srgb_u8(48, 39, 25)),
                         BorderColor::all(status_border_active()),
                         shop_focus_outline(state.shop_focus == ShopFocus::Detail),
+                        ShopPanelTag {
+                            panel: ShopPanel::Detail,
+                            rest: status_border_active(),
+                        },
                         Name::new("Shop quantity control"),
                     ))
                     .with_children(|control| {

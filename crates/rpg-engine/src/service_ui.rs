@@ -30,6 +30,7 @@ use crate::engine_settings::EngineSettings;
 mod apothecary;
 mod core_shop;
 mod forge;
+mod pulse;
 #[cfg(test)]
 mod shop_tests;
 mod sprites;
@@ -55,6 +56,10 @@ impl Plugin for ServiceUiPlugin {
                     handle_service_input.after(crate::world_interaction::drive_dialogue_session),
                     view::sync_service_overlay,
                     ApplyDeferred,
+                    (
+                        pulse::pulse_shop_panel_frames,
+                        pulse::pulse_core_panel_frames,
+                    ),
                 )
                     .chain()
                     .run_if(in_state(AppState::World)),

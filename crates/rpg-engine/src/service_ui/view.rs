@@ -8,7 +8,9 @@ use bevy::{ecs::hierarchy::ChildSpawnerCommands, prelude::*};
 
 use super::{
     PendingTransaction, ServicePage, ServiceRequest, ServiceUiState, ShopControl, ShopFocus,
-    ToastTone, active_inn_cost, active_shop, buy_rows, is_equipment, sell_rows, shop_categories,
+    ToastTone, active_inn_cost, active_shop, buy_rows, is_equipment,
+    pulse::{CorePanel, CorePanelTag, ShopPanel, ShopPanelTag},
+    sell_rows, shop_categories,
     sprites::{ServiceKeeper, ServiceSprites},
 };
 use crate::{
@@ -630,6 +632,10 @@ fn spawn_shop_confirmation(
                     },
                     BackgroundColor(Color::srgba_u8(23, 24, 30, 255)),
                     BorderColor::all(status_border_active()),
+                    ShopPanelTag {
+                        panel: ShopPanel::Confirm,
+                        rest: status_border_active(),
+                    },
                 ))
                 .with_children(|dialog| {
                     spawn_status_text(dialog, "CONFIRM TRANSACTION", font, 16.0, status_gold());

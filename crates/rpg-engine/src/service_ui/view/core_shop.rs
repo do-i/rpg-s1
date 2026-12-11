@@ -175,14 +175,18 @@ fn spawn_list(
                 flex_shrink: 0.0,
                 min_height: px(0),
                 flex_direction: FlexDirection::Column,
-                padding: UiRect::all(px(12)),
+                padding: UiRect::all(px(11)),
                 row_gap: px(6),
-                border: UiRect::all(px(1)),
+                border: UiRect::all(px(2)),
                 border_radius: BorderRadius::all(px(5)),
                 ..default()
             },
             BackgroundColor(background()),
             BorderColor::all(border()),
+            CorePanelTag {
+                panel: CorePanel::List,
+                rest: border(),
+            },
             Name::new("Core inventory"),
         ))
         .with_children(|panel| {
@@ -271,12 +275,8 @@ fn spawn_detail(
                 flex_grow: 1.0,
                 height: percent(100),
                 min_width: px(0),
-                padding: UiRect::all(px(24)),
-                border: UiRect::all(px(if focused {
-                    SELECTED_BORDER
-                } else {
-                    IDLE_BORDER
-                })),
+                padding: UiRect::all(px(23)),
+                border: UiRect::all(px(2)),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(8),
                 border_radius: BorderRadius::all(px(5)),
@@ -288,6 +288,10 @@ fn spawn_detail(
             } else {
                 border()
             }),
+            CorePanelTag {
+                panel: CorePanel::Exchange,
+                rest: border(),
+            },
             Name::new("Core exchange selector"),
         ))
         .with_children(|detail| {
@@ -603,6 +607,7 @@ fn spawn_button(
 fn spawn_dialog(
     parent: &mut ChildSpawnerCommands<'_>,
     name: &'static str,
+    panel: CorePanel,
     content: impl FnOnce(&mut ChildSpawnerCommands<'_>),
 ) {
     parent
@@ -627,8 +632,8 @@ fn spawn_dialog(
                     Node {
                         width: px(DIALOG_WIDTH),
                         min_height: px(DIALOG_MIN_HEIGHT),
-                        padding: UiRect::all(px(26)),
-                        border: UiRect::all(px(1)),
+                        padding: UiRect::all(px(25)),
+                        border: UiRect::all(px(2)),
                         border_radius: BorderRadius::all(px(8)),
                         flex_direction: FlexDirection::Column,
                         row_gap: px(20),
@@ -636,6 +641,10 @@ fn spawn_dialog(
                     },
                     BackgroundColor(Color::srgb_u8(23, 24, 30)),
                     BorderColor::all(status_border()),
+                    CorePanelTag {
+                        panel,
+                        rest: status_border(),
+                    },
                 ))
                 .with_children(content);
         });
@@ -652,198 +661,212 @@ pub(super) fn spawn_quantity_dialog(
     let Some(item) = logic::selected(state, catalog) else {
         return;
     };
-    spawn_dialog(parent, "Core quantity dialog", |dialog| {
-        spawn_status_text(dialog, "CHOOSE QUANTITY", font, 25.0, status_gold());
-        let output = next_core_id(item.id());
-        let subtitle = if state.core_shop.mode == CoreMode::Sell {
-            format!("Sell · {} to GP", item_name(item))
-        } else {
-            format!(
-                "Rank up · {} to Magic Core ({})",
-                item_name(item),
-                output.map_or_else(String::new, tier)
-            )
-        };
-        spawn_status_text(dialog, subtitle, font, 17.0, status_ink());
-        dialog.spawn((
-            Node {
-                height: px(1),
-                width: percent(100),
-                ..default()
-            },
-            BackgroundColor(border()),
-        ));
-        dialog
-            .spawn(Node {
-                width: percent(100),
-                height: px(208),
-                column_gap: px(24),
-                ..default()
-            })
-            .with_children(|body| {
-                body.spawn(Node {
-                    width: px(QUANTITY_WIDTH),
-                    flex_shrink: 0.0,
-                    flex_direction: FlexDirection::Column,
-                    row_gap: px(12),
+    spawn_dialog(
+        parent,
+        "Core quantity dialog",
+        CorePanel::Quantity,
+        |dialog| {
+            spawn_status_text(dialog, "CHOOSE QUANTITY", font, 25.0, status_gold());
+            let output = next_core_id(item.id());
+            let subtitle = if state.core_shop.mode == CoreMode::Sell {
+                format!("Sell · {} to GP", item_name(item))
+            } else {
+                format!(
+                    "Rank up · {} to Magic Core ({})",
+                    item_name(item),
+                    output.map_or_else(String::new, tier)
+                )
+            };
+            spawn_status_text(dialog, subtitle, font, 17.0, status_ink());
+            dialog.spawn((
+                Node {
+                    height: px(1),
+                    width: percent(100),
+                    ..default()
+                },
+                BackgroundColor(border()),
+            ));
+            dialog
+                .spawn(Node {
+                    width: percent(100),
+                    height: px(208),
+                    column_gap: px(24),
                     ..default()
                 })
-                .with_children(|amount| {
-                    spawn_status_text(
-                        amount,
-                        if state.core_shop.mode == CoreMode::Sell {
-                            "QUANTITY"
-                        } else {
-                            "BATCHES"
-                        },
-                        font,
-                        12.0,
-                        status_muted(),
-                    );
-                    amount
-                        .spawn((
-                            Node {
-                                width: px(QUANTITY_WIDTH),
-                                height: px(QUANTITY_HEIGHT),
-                                flex_shrink: 0.0,
-                                flex_direction: FlexDirection::Column,
-                                border: UiRect::all(px(1)),
-                                border_radius: BorderRadius::all(px(5)),
-                                ..default()
+                .with_children(|body| {
+                    body.spawn(Node {
+                        width: px(QUANTITY_WIDTH),
+                        flex_shrink: 0.0,
+                        flex_direction: FlexDirection::Column,
+                        row_gap: px(12),
+                        ..default()
+                    })
+                    .with_children(|amount| {
+                        spawn_status_text(
+                            amount,
+                            if state.core_shop.mode == CoreMode::Sell {
+                                "QUANTITY"
+                            } else {
+                                "BATCHES"
                             },
-                            BackgroundColor(dark()),
-                            BorderColor::all(status_border()),
-                            Name::new("Vertical core quantity"),
-                        ))
-                        .with_children(|picker| {
-                            for (label, control, size) in [
-                                ("+".to_owned(), Some(CoreControl::Quantity(1)), 24.0),
-                                (state.quantity.to_string(), None, 36.0),
-                                ("-".to_owned(), Some(CoreControl::Quantity(-1)), 24.0),
-                            ] {
-                                let mut cell = picker.spawn(Node {
-                                    width: percent(100),
-                                    flex_grow: 1.0,
-                                    flex_basis: px(0),
-                                    justify_content: JustifyContent::Center,
-                                    align_items: AlignItems::Center,
+                            font,
+                            12.0,
+                            status_muted(),
+                        );
+                        amount
+                            .spawn((
+                                Node {
+                                    width: px(QUANTITY_WIDTH),
+                                    height: px(QUANTITY_HEIGHT),
+                                    flex_shrink: 0.0,
+                                    flex_direction: FlexDirection::Column,
+                                    border: UiRect::all(px(1)),
+                                    border_radius: BorderRadius::all(px(5)),
                                     ..default()
-                                });
-                                if let Some(control) = control {
-                                    cell.insert(control);
+                                },
+                                BackgroundColor(dark()),
+                                BorderColor::all(status_border()),
+                                Name::new("Vertical core quantity"),
+                            ))
+                            .with_children(|picker| {
+                                for (label, control, size) in [
+                                    ("+".to_owned(), Some(CoreControl::Quantity(1)), 24.0),
+                                    (state.quantity.to_string(), None, 36.0),
+                                    ("-".to_owned(), Some(CoreControl::Quantity(-1)), 24.0),
+                                ] {
+                                    let mut cell = picker.spawn(Node {
+                                        width: percent(100),
+                                        flex_grow: 1.0,
+                                        flex_basis: px(0),
+                                        justify_content: JustifyContent::Center,
+                                        align_items: AlignItems::Center,
+                                        ..default()
+                                    });
+                                    if let Some(control) = control {
+                                        cell.insert(control);
+                                    }
+                                    cell.with_children(|label_node| {
+                                        spawn_status_text(
+                                            label_node,
+                                            label,
+                                            font,
+                                            size,
+                                            if control.is_some() {
+                                                status_gold()
+                                            } else {
+                                                status_ink()
+                                            },
+                                        );
+                                    });
                                 }
-                                cell.with_children(|label_node| {
-                                    spawn_status_text(
-                                        label_node,
-                                        label,
-                                        font,
-                                        size,
-                                        if control.is_some() {
-                                            status_gold()
-                                        } else {
-                                            status_ink()
-                                        },
-                                    );
-                                });
-                            }
-                        });
-                });
-                body.spawn(Node {
-                    flex_grow: 1.0,
-                    flex_basis: px(0),
-                    min_width: px(0),
-                    flex_direction: FlexDirection::Column,
-                    row_gap: px(10),
-                    ..default()
-                })
-                .with_children(|summary| {
-                    spawn_status_text(summary, "YOU GIVE", font, 12.0, status_muted());
-                    let consumed =
-                        state
-                            .quantity
-                            .saturating_mul(if state.core_shop.mode == CoreMode::Sell {
+                            });
+                    });
+                    body.spawn(Node {
+                        flex_grow: 1.0,
+                        flex_basis: px(0),
+                        min_width: px(0),
+                        flex_direction: FlexDirection::Column,
+                        row_gap: px(10),
+                        ..default()
+                    })
+                    .with_children(|summary| {
+                        spawn_status_text(summary, "YOU GIVE", font, 12.0, status_muted());
+                        let consumed = state.quantity.saturating_mul(
+                            if state.core_shop.mode == CoreMode::Sell {
                                 1
                             } else {
                                 CORE_RANK_UP_COST
+                            },
+                        );
+                        spawn_status_text(
+                            summary,
+                            format!("{consumed} × {}", item_name(item)),
+                            font,
+                            21.0,
+                            status_ink(),
+                        );
+                        spawn_status_text(summary, "YOU RECEIVE", font, 12.0, status_muted());
+                        summary
+                            .spawn(Node {
+                                align_items: AlignItems::Center,
+                                column_gap: px(12),
+                                ..default()
+                            })
+                            .with_children(|reward| {
+                                if state.core_shop.mode == CoreMode::Sell {
+                                    spawn_item_image(reward, "rare_coin");
+                                    shop::spawn_money(
+                                        reward,
+                                        font,
+                                        sale_value(item)
+                                            .unwrap_or(0)
+                                            .saturating_mul(state.quantity),
+                                        24.0,
+                                        status_muted(),
+                                    );
+                                } else if let Some(output) = output {
+                                    spawn_item_image(reward, core_art(output));
+                                    spawn_status_text(
+                                        reward,
+                                        format!(
+                                            "{} × Magic Core ({})",
+                                            state.quantity,
+                                            tier(output)
+                                        ),
+                                        font,
+                                        20.0,
+                                        status_gold(),
+                                    );
+                                }
                             });
-                    spawn_status_text(
-                        summary,
-                        format!("{consumed} × {}", item_name(item)),
-                        font,
-                        21.0,
-                        status_ink(),
-                    );
-                    spawn_status_text(summary, "YOU RECEIVE", font, 12.0, status_muted());
-                    summary
-                        .spawn(Node {
-                            align_items: AlignItems::Center,
-                            column_gap: px(12),
-                            ..default()
-                        })
-                        .with_children(|reward| {
-                            if state.core_shop.mode == CoreMode::Sell {
-                                spawn_item_image(reward, "rare_coin");
-                                shop::spawn_money(
-                                    reward,
-                                    font,
-                                    sale_value(item).unwrap_or(0).saturating_mul(state.quantity),
-                                    24.0,
-                                    status_muted(),
-                                );
-                            } else if let Some(output) = output {
-                                spawn_item_image(reward, core_art(output));
-                                spawn_status_text(
-                                    reward,
-                                    format!("{} × Magic Core ({})", state.quantity, tier(output)),
-                                    font,
-                                    20.0,
-                                    status_gold(),
-                                );
-                            }
-                        });
+                    });
                 });
-            });
-        let max = logic::max_quantity(catalog, game, item.id(), state.core_shop.mode);
-        spawn_status_text(
-            dialog,
-            format!(
-                "Available: {max} {}",
-                if state.core_shop.mode == CoreMode::Sell {
-                    "cores"
-                } else {
-                    "batches"
-                }
-            ),
-            font,
-            16.0,
-            status_muted(),
-        );
-        if let Some(reason) = logic::unavailable(state, catalog, game) {
-            spawn_status_text(dialog, reason, font, 14.0, status_muted());
-        }
-        dialog
-            .spawn(Node {
-                width: percent(100),
-                column_gap: px(DIALOG_BUTTON_GAP),
-                ..default()
-            })
-            .with_children(|buttons| {
-                spawn_button(
-                    buttons,
-                    font,
-                    &service_hint_line(bindings, &BUTTON_HINTS, &[(&[ESC], "BACK")]),
-                    CoreControl::Back,
-                    false,
-                );
-                spawn_button(
-                    buttons,
-                    font,
-                    &service_hint_line(bindings, &BUTTON_HINTS, &[(&[ENTER], "REVIEW EXCHANGE")]),
-                    CoreControl::Review,
-                    true,
-                );
-            });
-    });
+            let max = logic::max_quantity(catalog, game, item.id(), state.core_shop.mode);
+            spawn_status_text(
+                dialog,
+                format!(
+                    "Available: {max} {}",
+                    if state.core_shop.mode == CoreMode::Sell {
+                        "cores"
+                    } else {
+                        "batches"
+                    }
+                ),
+                font,
+                16.0,
+                status_muted(),
+            );
+            if let Some(reason) = logic::unavailable(state, catalog, game) {
+                spawn_status_text(dialog, reason, font, 14.0, status_muted());
+            }
+            dialog
+                .spawn(Node {
+                    width: percent(100),
+                    column_gap: px(DIALOG_BUTTON_GAP),
+                    ..default()
+                })
+                .with_children(|buttons| {
+                    spawn_button(
+                        buttons,
+                        font,
+                        &service_hint_line(bindings, &BUTTON_HINTS, &[(&[ESC], "BACK")]),
+                        CoreControl::Back,
+                        false,
+                    );
+                    spawn_button(
+                        buttons,
+                        font,
+                        &service_hint_line(
+                            bindings,
+                            &BUTTON_HINTS,
+                            &[(&[ENTER], "REVIEW EXCHANGE")],
+                        ),
+                        CoreControl::Review,
+                        true,
+                    );
+                });
+        },
+    );
 }
 
 pub(super) fn spawn_footer(
@@ -889,110 +912,113 @@ pub(super) fn spawn_review(
     };
     let rank_up = state.pending == Some(PendingTransaction::RankUp);
     let output = next_core_id(item.id());
-    spawn_dialog(parent, "Core transaction review", |dialog| {
-        spawn_status_text(dialog, "REVIEW EXCHANGE", font, 25.0, status_gold());
-        spawn_status_text(
-            dialog,
-            if rank_up {
-                format!(
-                    "Rank up · {} to Magic Core ({})",
-                    item_name(item),
-                    output.map_or_else(String::new, tier)
-                )
-            } else {
-                format!("Sell · {} to GP", item_name(item))
-            },
-            font,
-            17.0,
-            status_ink(),
-        );
-        dialog.spawn((
-            Node {
-                height: px(1),
-                width: percent(100),
-                ..default()
-            },
-            BackgroundColor(border()),
-        ));
-        dialog
-            .spawn(Node {
-                width: percent(100),
-                justify_content: JustifyContent::SpaceBetween,
-                align_items: AlignItems::Center,
-                ..default()
-            })
-            .with_children(|exchange| {
-                exchange
-                    .spawn(Node {
-                        width: px(EXCHANGE_COLUMN_WIDTH),
-                        align_items: AlignItems::Center,
-                        flex_direction: FlexDirection::Column,
-                        row_gap: px(10),
-                        ..default()
-                    })
-                    .with_children(|source| {
-                        spawn_item_image(source, core_art(item.id()));
-                        spawn_status_text(
-                            source,
-                            format!(
-                                "{} × {}",
-                                state.quantity.saturating_mul(if rank_up {
-                                    CORE_RANK_UP_COST
-                                } else {
-                                    1
-                                }),
-                                tier(item.id())
-                            ),
-                            font,
-                            20.0,
-                            status_ink(),
-                        );
-                    });
-                spawn_arrow(
-                    exchange,
-                    Node {
-                        width: px(70),
-                        height: px(3),
-                        flex_shrink: 0.0,
-                        ..default()
-                    },
-                    status_gold(),
-                    3.0,
-                );
-                exchange
-                    .spawn(Node {
-                        width: px(EXCHANGE_COLUMN_WIDTH),
-                        align_items: AlignItems::Center,
-                        flex_direction: FlexDirection::Column,
-                        row_gap: px(10),
-                        ..default()
-                    })
-                    .with_children(|target| {
-                        if rank_up {
-                            if let Some(output) = output {
-                                spawn_item_image(target, core_art(output));
-                                spawn_status_text(
+    spawn_dialog(
+        parent,
+        "Core transaction review",
+        CorePanel::Review,
+        |dialog| {
+            spawn_status_text(dialog, "REVIEW EXCHANGE", font, 25.0, status_gold());
+            spawn_status_text(
+                dialog,
+                if rank_up {
+                    format!(
+                        "Rank up · {} to Magic Core ({})",
+                        item_name(item),
+                        output.map_or_else(String::new, tier)
+                    )
+                } else {
+                    format!("Sell · {} to GP", item_name(item))
+                },
+                font,
+                17.0,
+                status_ink(),
+            );
+            dialog.spawn((
+                Node {
+                    height: px(1),
+                    width: percent(100),
+                    ..default()
+                },
+                BackgroundColor(border()),
+            ));
+            dialog
+                .spawn(Node {
+                    width: percent(100),
+                    justify_content: JustifyContent::SpaceBetween,
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|exchange| {
+                    exchange
+                        .spawn(Node {
+                            width: px(EXCHANGE_COLUMN_WIDTH),
+                            align_items: AlignItems::Center,
+                            flex_direction: FlexDirection::Column,
+                            row_gap: px(10),
+                            ..default()
+                        })
+                        .with_children(|source| {
+                            spawn_item_image(source, core_art(item.id()));
+                            spawn_status_text(
+                                source,
+                                format!(
+                                    "{} × {}",
+                                    state.quantity.saturating_mul(if rank_up {
+                                        CORE_RANK_UP_COST
+                                    } else {
+                                        1
+                                    }),
+                                    tier(item.id())
+                                ),
+                                font,
+                                20.0,
+                                status_ink(),
+                            );
+                        });
+                    spawn_arrow(
+                        exchange,
+                        Node {
+                            width: px(70),
+                            height: px(3),
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
+                        status_gold(),
+                        3.0,
+                    );
+                    exchange
+                        .spawn(Node {
+                            width: px(EXCHANGE_COLUMN_WIDTH),
+                            align_items: AlignItems::Center,
+                            flex_direction: FlexDirection::Column,
+                            row_gap: px(10),
+                            ..default()
+                        })
+                        .with_children(|target| {
+                            if rank_up {
+                                if let Some(output) = output {
+                                    spawn_item_image(target, core_art(output));
+                                    spawn_status_text(
+                                        target,
+                                        format!("{} × {}", state.quantity, tier(output)),
+                                        font,
+                                        20.0,
+                                        status_ink(),
+                                    );
+                                }
+                            } else {
+                                spawn_item_image(target, "rare_coin");
+                                shop::spawn_money(
                                     target,
-                                    format!("{} × {}", state.quantity, tier(output)),
                                     font,
+                                    sale_value(item).unwrap_or(0).saturating_mul(state.quantity),
                                     20.0,
-                                    status_ink(),
+                                    status_muted(),
                                 );
                             }
-                        } else {
-                            spawn_item_image(target, "rare_coin");
-                            shop::spawn_money(
-                                target,
-                                font,
-                                sale_value(item).unwrap_or(0).saturating_mul(state.quantity),
-                                20.0,
-                                status_muted(),
-                            );
-                        }
-                    });
-            });
-        let after =
-            if rank_up {
+                        });
+                });
+            let after = if rank_up {
                 format!(
                     "After exchange: {} × {} · {} × {} · {} GP",
                     game.repository()
@@ -1017,30 +1043,35 @@ pub(super) fn spawn_review(
                     ))
                 )
             };
-        spawn_status_text(dialog, after, font, 17.0, status_muted());
-        dialog
-            .spawn(Node {
-                width: percent(100),
-                column_gap: px(DIALOG_BUTTON_GAP),
-                ..default()
-            })
-            .with_children(|buttons| {
-                spawn_button(
-                    buttons,
-                    font,
-                    &service_hint_line(bindings, &BUTTON_HINTS, &[(&[ESC], "BACK")]),
-                    CoreControl::Back,
-                    false,
-                );
-                spawn_button(
-                    buttons,
-                    font,
-                    &service_hint_line(bindings, &BUTTON_HINTS, &[(&[ENTER], "CONFIRM EXCHANGE")]),
-                    CoreControl::Confirm,
-                    true,
-                );
-            });
-    });
+            spawn_status_text(dialog, after, font, 17.0, status_muted());
+            dialog
+                .spawn(Node {
+                    width: percent(100),
+                    column_gap: px(DIALOG_BUTTON_GAP),
+                    ..default()
+                })
+                .with_children(|buttons| {
+                    spawn_button(
+                        buttons,
+                        font,
+                        &service_hint_line(bindings, &BUTTON_HINTS, &[(&[ESC], "BACK")]),
+                        CoreControl::Back,
+                        false,
+                    );
+                    spawn_button(
+                        buttons,
+                        font,
+                        &service_hint_line(
+                            bindings,
+                            &BUTTON_HINTS,
+                            &[(&[ENTER], "CONFIRM EXCHANGE")],
+                        ),
+                        CoreControl::Confirm,
+                        true,
+                    );
+                });
+        },
+    );
 }
 
 #[cfg(test)]
