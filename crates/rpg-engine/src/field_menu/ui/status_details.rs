@@ -392,9 +392,11 @@ fn spawn_status_sprites(
             },
             // No border box to grow into, so the frame is an Outline: it adds no layout.
             BorderColor::all(status_border()),
+            // Offset 0: the section ends ~5 px above the panel's bottom border, so any offset
+            // pushes the outline onto that border.
             Outline {
                 width: px(2),
-                offset: px(3),
+                offset: px(0),
                 color: Color::NONE,
             },
         ))
