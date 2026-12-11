@@ -290,7 +290,7 @@ pub(in crate::field_menu) fn spawn_party_column(
     catalog: &FieldMenuCatalog,
     portraits: &StatusPortraitAssets,
     focused: bool,
-    tag: Option<SpellsPanelTag>,
+    tag: Option<PartyColumnTag>,
 ) {
     spawn_focus_panel(
         parent,
@@ -308,8 +308,14 @@ pub(in crate::field_menu) fn spawn_party_column(
         font,
         focused,
         |panel| {
-            if let Some(tag) = tag {
-                panel.spawn(tag);
+            match tag {
+                Some(PartyColumnTag::Spells(tag)) => {
+                    panel.spawn(tag);
+                }
+                Some(PartyColumnTag::Equipment(tag)) => {
+                    panel.spawn(tag);
+                }
+                None => {}
             }
             for (index, member) in game.party().members().enumerate() {
                 let selected = index == state.member_index;

@@ -3558,3 +3558,29 @@ fn spells_panels_pulse_only_where_the_input_is() {
     state.screen = FieldMenuScreen::Main;
     assert_eq!(spells_panel_focused(&state), None, "other screen");
 }
+
+#[test]
+fn equipment_panels_pulse_only_where_the_input_is() {
+    let mut state = FieldMenuState::default();
+    assert_eq!(equipment_panel_focused(&state), None, "closed menu");
+    state.open(FieldMenuScreen::Equipment);
+    for (mode, want) in [
+        (FieldMenuMode::Browse, Some(EquipmentPanel::Party)),
+        (FieldMenuMode::EquipmentSlots, Some(EquipmentPanel::Slots)),
+        (
+            FieldMenuMode::EquipmentPicker,
+            Some(EquipmentPanel::Inventory),
+        ),
+        (
+            FieldMenuMode::EquipmentConfirm,
+            Some(EquipmentPanel::Compare),
+        ),
+        (FieldMenuMode::QuitConfirm, None),
+    ] {
+        state.mode = mode;
+        assert_eq!(equipment_panel_focused(&state), want, "{mode:?}");
+    }
+    state.mode = FieldMenuMode::Browse;
+    state.screen = FieldMenuScreen::Main;
+    assert_eq!(equipment_panel_focused(&state), None, "other screen");
+}

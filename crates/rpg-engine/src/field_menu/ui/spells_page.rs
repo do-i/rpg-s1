@@ -98,7 +98,7 @@ pub(in crate::field_menu) fn spawn_spells_page(
                     catalog,
                     portraits,
                     party_focused,
-                    Some(SpellsPanelTag(SpellsPanel::Caster)),
+                    Some(PartyColumnTag::Spells(SpellsPanelTag(SpellsPanel::Caster))),
                 );
                 spawn_spellbook_column(columns, font, state, game, catalog, !party_focused);
                 if party_focused {

@@ -98,7 +98,9 @@ pub(in crate::field_menu) fn spawn_equipment_page(
                     catalog,
                     portraits,
                     state.mode == FieldMenuMode::Browse,
-                    None,
+                    Some(PartyColumnTag::Equipment(EquipmentPanelTag(
+                        EquipmentPanel::Party,
+                    ))),
                 );
                 columns
                     .spawn(Node {
@@ -144,6 +146,43 @@ pub(in crate::field_menu) fn spawn_equipment_page(
                 },
             );
         });
+}
+
+/// The Equipment-page panel that currently has the input, if any.
+pub(in crate::field_menu) fn equipment_panel_focused(
+    state: &FieldMenuState,
+) -> Option<EquipmentPanel> {
+    if !state.open || state.screen != FieldMenuScreen::Equipment {
+        return None;
+    }
+    match state.mode {
+        FieldMenuMode::Browse => Some(EquipmentPanel::Party),
+        FieldMenuMode::EquipmentSlots => Some(EquipmentPanel::Slots),
+        FieldMenuMode::EquipmentPicker => Some(EquipmentPanel::Inventory),
+        FieldMenuMode::EquipmentConfirm => Some(EquipmentPanel::Compare),
+        _ => None,
+    }
+}
+
+/// Pulses the focused Equipment panel's frame gold and rests the others at the plain border.
+pub(in crate::field_menu) fn pulse_equipment_panel_frames(
+    state: Res<FieldMenuState>,
+    time: Res<Time>,
+    tags: Query<(&EquipmentPanelTag, &ChildOf)>,
+    mut frames: Query<(&mut BorderColor, Option<&mut Outline>), Without<EquipmentPanelTag>>,
+) {
+    let focused = equipment_panel_focused(&state);
+    let pulse = crate::menu_chrome::pulsing_border(time.elapsed_secs(), status_border());
+    for (tag, parent) in &tags {
+        let Ok((mut border, outline)) = frames.get_mut(parent.parent()) else {
+            continue;
+        };
+        let on = focused == Some(tag.0);
+        border.set_all(if on { pulse } else { status_border() });
+        if let Some(mut outline) = outline {
+            outline.color = if on { pulse } else { Color::NONE };
+        }
+    }
 }
 
 /// The equipment footer. Left and Right move between the cards through the raw arrow keys, so they
@@ -243,6 +282,7 @@ fn spawn_equipped_shelf(
         font,
         focused,
         |panel| {
+            panel.spawn(EquipmentPanelTag(EquipmentPanel::Slots));
             panel
                 .spawn((
                     Node {
@@ -369,6 +409,7 @@ fn spawn_equipment_inventory(
         font,
         state.mode == FieldMenuMode::EquipmentPicker,
         |panel| {
+            panel.spawn(EquipmentPanelTag(EquipmentPanel::Inventory));
             if browsing {
                 panel
                     .spawn(Node {
@@ -531,6 +572,7 @@ fn spawn_equipment_details(
         font,
         state.mode == FieldMenuMode::EquipmentConfirm,
         |panel| {
+            panel.spawn(EquipmentPanelTag(EquipmentPanel::Compare));
             let context = if comparing {
                 let candidates = equipment_candidates(game, catalog, slot);
                 let current = member.equipment().get(slot).and_then(|id| catalog.item(id));
