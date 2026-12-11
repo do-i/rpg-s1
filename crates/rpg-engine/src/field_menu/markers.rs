@@ -37,6 +37,18 @@ pub(super) enum ItemsPanel {
 #[derive(Component)]
 pub(super) struct ItemsPanelTag(pub(super) ItemsPanel);
 
+/// Which Spells-page panel a [`SpellsPanelTag`] child belongs to.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum SpellsPanel {
+    Caster,
+    Spellbook,
+    Target,
+}
+
+/// Bare child of a Spells-page panel; its parent's frame pulses while that panel has input.
+#[derive(Component)]
+pub(super) struct SpellsPanelTag(pub(super) SpellsPanel);
+
 #[derive(Component)]
 pub(super) struct MainCommandRow;
 

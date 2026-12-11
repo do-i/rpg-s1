@@ -278,6 +278,10 @@ fn spawn_status_chooser(
         });
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "shared by the spells and equipment pages; the tag marks the pulsing caster panel"
+)]
 pub(in crate::field_menu) fn spawn_party_column(
     parent: &mut ChildSpawnerCommands<'_>,
     font: &Handle<Font>,
@@ -286,6 +290,7 @@ pub(in crate::field_menu) fn spawn_party_column(
     catalog: &FieldMenuCatalog,
     portraits: &StatusPortraitAssets,
     focused: bool,
+    tag: Option<SpellsPanelTag>,
 ) {
     spawn_focus_panel(
         parent,
@@ -303,6 +308,9 @@ pub(in crate::field_menu) fn spawn_party_column(
         font,
         focused,
         |panel| {
+            if let Some(tag) = tag {
+                panel.spawn(tag);
+            }
             for (index, member) in game.party().members().enumerate() {
                 let selected = index == state.member_index;
                 let mut card = panel.spawn((

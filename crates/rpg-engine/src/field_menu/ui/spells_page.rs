@@ -98,6 +98,7 @@ pub(in crate::field_menu) fn spawn_spells_page(
                     catalog,
                     portraits,
                     party_focused,
+                    Some(SpellsPanelTag(SpellsPanel::Caster)),
                 );
                 spawn_spellbook_column(columns, font, state, game, catalog, !party_focused);
                 if party_focused {
@@ -130,6 +131,40 @@ pub(in crate::field_menu) fn spawn_spells_page(
             }
             spawn_spell_overlay(page, font, state, game, catalog);
         });
+}
+
+/// The Spells-page panel that currently has the input, if any.
+pub(in crate::field_menu) fn spells_panel_focused(state: &FieldMenuState) -> Option<SpellsPanel> {
+    if !state.open || state.screen != FieldMenuScreen::Spells {
+        return None;
+    }
+    match state.mode {
+        FieldMenuMode::Browse => Some(SpellsPanel::Caster),
+        FieldMenuMode::SpellList => Some(SpellsPanel::Spellbook),
+        FieldMenuMode::SpellTarget => Some(SpellsPanel::Target),
+        _ => None,
+    }
+}
+
+/// Pulses the focused Spells panel's frame gold and rests the others at the plain border.
+pub(in crate::field_menu) fn pulse_spells_panel_frames(
+    state: Res<FieldMenuState>,
+    time: Res<Time>,
+    tags: Query<(&SpellsPanelTag, &ChildOf)>,
+    mut frames: Query<(&mut BorderColor, Option<&mut Outline>), Without<SpellsPanelTag>>,
+) {
+    let focused = spells_panel_focused(&state);
+    let pulse = crate::menu_chrome::pulsing_border(time.elapsed_secs(), status_border());
+    for (tag, parent) in &tags {
+        let Ok((mut border, outline)) = frames.get_mut(parent.parent()) else {
+            continue;
+        };
+        let on = focused == Some(tag.0);
+        border.set_all(if on { pulse } else { status_border() });
+        if let Some(mut outline) = outline {
+            outline.color = if on { pulse } else { Color::NONE };
+        }
+    }
 }
 
 /// The spells footer. The spellbook grid and the column hand-off read raw arrow keys, so
@@ -245,6 +280,7 @@ pub(in crate::field_menu) fn spawn_spellbook_column(
         font,
         focused,
         |panel| {
+            panel.spawn(SpellsPanelTag(SpellsPanel::Spellbook));
             let ranked = abilities
                 .into_iter()
                 .map(|ability| {
@@ -744,6 +780,7 @@ pub(in crate::field_menu) fn spawn_spell_overlay(
                 font,
                 |modal| {
                     modal.spawn(SpellTargetOverlay);
+                    modal.spawn(SpellsPanelTag(SpellsPanel::Target));
                     spawn_status_text(modal, "CHOOSE A TARGET", font, 13.0, status_muted());
                     for (index, member) in game.party().members().enumerate() {
                         spawn_item_modal_row(

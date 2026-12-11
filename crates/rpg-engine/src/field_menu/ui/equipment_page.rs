@@ -98,6 +98,7 @@ pub(in crate::field_menu) fn spawn_equipment_page(
                     catalog,
                     portraits,
                     state.mode == FieldMenuMode::Browse,
+                    None,
                 );
                 columns
                     .spawn(Node {
