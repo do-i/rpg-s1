@@ -2543,11 +2543,11 @@ mod tests {
 
         assert_eq!(files.len(), 91);
         assert_eq!(layer_count, 834);
-        // Includes the 92x80 Dig Crew chamber and the 48x32 rebuilt Hearth Descent floor 4.
-        assert_eq!(gid_count, 1187544);
+        // Includes the 66x54 rebuilt Hearth Descent floor 5.
+        assert_eq!(gid_count, 1217838);
         assert_eq!(
             flip_combination_counts,
-            [1179192, 5311, 1196, 1099, 471, 246, 21, 8]
+            [1209312, 5317, 1199, 1108, 471, 246, 177, 8]
         );
     }
 

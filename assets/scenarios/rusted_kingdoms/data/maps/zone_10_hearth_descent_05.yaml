@@ -10,7 +10,7 @@ bgm: zone.hearth
 npcs:
   - id: memory_aric
     name: "A boy made of ash"
-    position: [9, 5]
+    position: [34, 12]
     dialogue: hearth_memory_aric
     sprite: media/sprites/npc/male_sword_fighter_base.tsx
     default_facing: down
