@@ -520,6 +520,33 @@ pub(super) fn sync_groups(
     }
 }
 
+/// Pulses whichever of the spell-type and list frames currently has the player's input, using the
+/// same curve as the command row. The `sync_*` systems set the resting colours; this runs after
+/// them every frame and only overrides the focused frame.
+pub(super) fn pulse_focused_frames(
+    state: Option<Res<BattleState>>,
+    deck: Option<Res<BattleDeck>>,
+    time: Res<Time>,
+    mut groups: Query<&mut BorderColor, (With<GroupFrame>, Without<Picker>)>,
+    mut pickers: Query<&mut BorderColor, (With<Picker>, Without<GroupFrame>)>,
+) {
+    let (Some(state), Some(deck)) = (state, deck) else {
+        return;
+    };
+    let color = pulsing_border(time.elapsed_secs(), battle_border());
+    if state.phase == BattlePhase::Ability && !deck.list_focused {
+        for mut border in &mut groups {
+            border.set_all(color);
+        }
+    }
+    if state.phase == BattlePhase::Ability && deck.list_focused || state.phase == BattlePhase::Item
+    {
+        for mut border in &mut pickers {
+            border.set_all(color);
+        }
+    }
+}
+
 pub(super) fn sync_picker(
     mut commands: Commands,
     state: Option<Res<BattleState>>,
