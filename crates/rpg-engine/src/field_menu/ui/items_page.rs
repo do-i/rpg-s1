@@ -212,6 +212,41 @@ pub(in crate::field_menu) fn spawn_items_page(
         });
 }
 
+/// The Items-page panel that currently has Up/Down/Confirm, if any of the four pulsing ones.
+pub(in crate::field_menu) fn items_panel_focused(state: &FieldMenuState) -> Option<ItemsPanel> {
+    if !state.open || state.screen != FieldMenuScreen::Items {
+        return None;
+    }
+    match state.mode {
+        FieldMenuMode::Browse => Some(ItemsPanel::Pouch),
+        FieldMenuMode::ItemList => Some(ItemsPanel::List),
+        FieldMenuMode::ItemActions => Some(ItemsPanel::Actions),
+        FieldMenuMode::ItemTarget | FieldMenuMode::ItemEquipTarget => Some(ItemsPanel::Target),
+        _ => None,
+    }
+}
+
+/// Pulses the focused Items panel's frame gold and rests the others at the plain border.
+pub(in crate::field_menu) fn pulse_items_panel_frames(
+    state: Res<FieldMenuState>,
+    time: Res<Time>,
+    tags: Query<(&ItemsPanelTag, &ChildOf)>,
+    mut frames: Query<(&mut BorderColor, Option<&mut Outline>), Without<ItemsPanelTag>>,
+) {
+    let focused = items_panel_focused(&state);
+    let pulse = crate::menu_chrome::pulsing_border(time.elapsed_secs(), status_border());
+    for (tag, parent) in &tags {
+        let Ok((mut border, outline)) = frames.get_mut(parent.parent()) else {
+            continue;
+        };
+        let on = focused == Some(tag.0);
+        border.set_all(if on { pulse } else { status_border() });
+        if let Some(mut outline) = outline {
+            outline.color = if on { pulse } else { Color::NONE };
+        }
+    }
+}
+
 /// The items page footer. Left and Right are read as raw arrow keys by the item screens, so they
 /// stay fixed; `H`, `I` and typing are raw too.
 pub(in crate::field_menu) fn items_page_hint(
@@ -309,6 +344,7 @@ pub(in crate::field_menu) fn spawn_pouch_column(
         font,
         focused,
         |panel| {
+            panel.spawn(ItemsPanelTag(ItemsPanel::Pouch));
             for (index, tab) in InventoryTab::ALL.into_iter().enumerate() {
                 let selected = index == state.tab_index;
                 let count = inventory_ids(game, catalog, tab).len();
@@ -387,6 +423,7 @@ pub(in crate::field_menu) fn spawn_item_list_column(
         font,
         focused,
         |panel| {
+            panel.spawn(ItemsPanelTag(ItemsPanel::List));
             if ids.is_empty() {
                 spawn_status_text(panel, "Pouch is empty.", font, 18.0, status_muted());
                 spawn_status_text(
@@ -954,6 +991,12 @@ pub(in crate::field_menu) fn spawn_item_modal(
                 font,
                 |modal| {
                     modal.spawn(ItemActionModal);
+                    modal.spawn(ItemsPanelTag(match state.mode {
+                        FieldMenuMode::ItemTarget | FieldMenuMode::ItemEquipTarget => {
+                            ItemsPanel::Target
+                        }
+                        _ => ItemsPanel::Actions,
+                    }));
                     match state.mode {
                         FieldMenuMode::ItemActions => {
                             let id = state

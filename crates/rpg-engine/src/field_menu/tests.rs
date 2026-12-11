@@ -3514,3 +3514,28 @@ fn main_commands_pulse_only_while_the_list_has_input() {
     state.screen = FieldMenuScreen::Items;
     assert!(!main_commands_focused(&state), "sub-screen");
 }
+
+#[test]
+fn items_panels_pulse_only_where_the_input_is() {
+    let mut state = FieldMenuState::default();
+    assert_eq!(items_panel_focused(&state), None, "closed menu");
+    state.open(FieldMenuScreen::Items);
+    for (mode, want) in [
+        (FieldMenuMode::Browse, Some(ItemsPanel::Pouch)),
+        (FieldMenuMode::ItemList, Some(ItemsPanel::List)),
+        (FieldMenuMode::ItemActions, Some(ItemsPanel::Actions)),
+        (FieldMenuMode::ItemTarget, Some(ItemsPanel::Target)),
+        (FieldMenuMode::ItemEquipTarget, Some(ItemsPanel::Target)),
+        (FieldMenuMode::ItemTags, None),
+        (FieldMenuMode::ItemNewTag, None),
+        (FieldMenuMode::ItemManage, None),
+        (FieldMenuMode::DiscardQuantity, None),
+        (FieldMenuMode::ItemAoeConfirm, None),
+    ] {
+        state.mode = mode;
+        assert_eq!(items_panel_focused(&state), want, "{mode:?}");
+    }
+    state.mode = FieldMenuMode::Browse;
+    state.screen = FieldMenuScreen::Main;
+    assert_eq!(items_panel_focused(&state), None, "other screen");
+}

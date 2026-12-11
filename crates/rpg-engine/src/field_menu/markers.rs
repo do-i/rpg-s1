@@ -24,6 +24,19 @@ pub(super) struct FieldMenuMainPage;
 #[derive(Component)]
 pub(super) struct MainCommandsFrame;
 
+/// Which Items-page panel a [`ItemsPanelTag`] child belongs to.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum ItemsPanel {
+    Pouch,
+    List,
+    Actions,
+    Target,
+}
+
+/// Bare child of an Items-page panel; its parent's frame pulses while that panel has input.
+#[derive(Component)]
+pub(super) struct ItemsPanelTag(pub(super) ItemsPanel);
+
 #[derive(Component)]
 pub(super) struct MainCommandRow;
 
