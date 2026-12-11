@@ -249,25 +249,6 @@ struct BattleCommandFrame;
 /// Outer height of the command frame; it ends on the same line the bare command buttons did.
 /// The buttons inside get what is left after the 2 px border and 2 px padding per side (26 px).
 const COMMAND_FRAME_HEIGHT: f32 = 34.0;
-/// Seconds for the frame to dim and come back to full gold.
-const COMMAND_PULSE_PERIOD: f32 = 1.5;
-/// Share of the gold left at the dimmest point of the pulse.
-const COMMAND_PULSE_FLOOR: f32 = 0.25;
-
-/// Brightness of the pulsing frame at `elapsed` seconds: full gold at 1.0, easing down to
-/// [`COMMAND_PULSE_FLOOR`] and back once per [`COMMAND_PULSE_PERIOD`].
-fn command_pulse(elapsed: f32) -> f32 {
-    let wave = 0.5 + 0.5 * (elapsed / COMMAND_PULSE_PERIOD * std::f32::consts::TAU).cos();
-    COMMAND_PULSE_FLOOR + (1.0 - COMMAND_PULSE_FLOOR) * wave
-}
-
-/// The border of a focused menu frame at `elapsed` seconds: pulsing from full gold down toward
-/// `rest` and back. Every menu that wants the player's attention uses this one curve.
-pub(super) fn pulsing_border(elapsed: f32, rest: Color) -> Color {
-    let gold = battle_border_active().to_srgba();
-    Color::Srgba(rest.to_srgba().mix(&gold, command_pulse(elapsed)))
-}
-
 #[derive(Component)]
 struct BattleCommandRow(usize);
 
@@ -2014,7 +1995,7 @@ fn pulse_command_frame(
     let Some(state) = state else { return };
     let active = state.phase == BattlePhase::Command;
     let color = if active {
-        pulsing_border(time.elapsed_secs(), battle_row_border())
+        crate::menu_chrome::pulsing_border(time.elapsed_secs(), battle_row_border())
     } else {
         battle_row_border()
     };
@@ -2210,17 +2191,6 @@ mod outcome_regressions;
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn command_pulse_starts_at_full_gold_dims_to_the_floor_and_returns() {
-        let close = |a: f32, b: f32| (a - b).abs() < 1e-4;
-        assert!(close(command_pulse(0.0), 1.0));
-        assert!(close(
-            command_pulse(COMMAND_PULSE_PERIOD / 2.0),
-            COMMAND_PULSE_FLOOR
-        ));
-        assert!(close(command_pulse(COMMAND_PULSE_PERIOD), 1.0));
-    }
 
     #[test]
     fn layout_reviews_fill_both_sides_badge_slots_without_changing_normal_battles() {

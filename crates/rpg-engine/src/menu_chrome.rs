@@ -180,6 +180,26 @@ pub(crate) fn status_border_active() -> Color {
     Color::srgb_u8(235, 190, 89)
 }
 
+/// Seconds for a focused frame to dim and come back to full gold.
+pub(crate) const FOCUS_PULSE_PERIOD: f32 = 1.5;
+/// Share of the gold left at the dimmest point of the pulse.
+pub(crate) const FOCUS_PULSE_FLOOR: f32 = 0.25;
+
+/// Brightness of a pulsing focus frame at `elapsed` seconds: full gold at 1.0, easing down to
+/// [`FOCUS_PULSE_FLOOR`] and back once per [`FOCUS_PULSE_PERIOD`].
+pub(crate) fn focus_pulse(elapsed: f32) -> f32 {
+    let wave = 0.5 + 0.5 * (elapsed / FOCUS_PULSE_PERIOD * std::f32::consts::TAU).cos();
+    FOCUS_PULSE_FLOOR + (1.0 - FOCUS_PULSE_FLOOR) * wave
+}
+
+/// The border of the menu frame that has the player's input at `elapsed` seconds: pulsing from
+/// full gold down toward `rest` and back. Every menu that wants the player's attention uses this
+/// one curve, so the battle deck, field menu, and shops all breathe in step.
+pub(crate) fn pulsing_border(elapsed: f32, rest: Color) -> Color {
+    let gold = status_border_active().to_srgba();
+    Color::Srgba(rest.to_srgba().mix(&gold, focus_pulse(elapsed)))
+}
+
 /// The green the shop family reserves for an affordable price and a ready recipe.
 pub(crate) fn status_ready() -> Color {
     Color::srgb_u8(132, 196, 111)
@@ -672,5 +692,21 @@ mod stack_fill_tests {
         assert!(stack_fill_flag(89, 100).is_none());
         assert!(stack_fill_flag(0, 100).is_none());
         assert!(stack_fill_flag(5, 0).is_none());
+    }
+}
+
+#[cfg(test)]
+mod focus_pulse_tests {
+    use super::{FOCUS_PULSE_FLOOR, FOCUS_PULSE_PERIOD, focus_pulse};
+
+    #[test]
+    fn focus_pulse_starts_at_full_gold_dims_to_the_floor_and_returns() {
+        let close = |a: f32, b: f32| (a - b).abs() < 1e-4;
+        assert!(close(focus_pulse(0.0), 1.0));
+        assert!(close(
+            focus_pulse(FOCUS_PULSE_PERIOD / 2.0),
+            FOCUS_PULSE_FLOOR
+        ));
+        assert!(close(focus_pulse(FOCUS_PULSE_PERIOD), 1.0));
     }
 }

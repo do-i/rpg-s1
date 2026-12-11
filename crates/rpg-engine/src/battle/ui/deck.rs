@@ -533,7 +533,7 @@ pub(super) fn pulse_focused_frames(
     let (Some(state), Some(deck)) = (state, deck) else {
         return;
     };
-    let color = pulsing_border(time.elapsed_secs(), battle_border());
+    let color = crate::menu_chrome::pulsing_border(time.elapsed_secs(), battle_border());
     if state.phase == BattlePhase::Ability && !deck.list_focused {
         for mut border in &mut groups {
             border.set_all(color);
