@@ -58,6 +58,7 @@ impl Plugin for TransportUiPlugin {
                     tick_transport_animation,
                     sync_transport_overlay,
                     pulse_selected_pin,
+                    pulse_destination_panel,
                 )
                     .chain()
                     .run_if(in_state(AppState::World)),
@@ -73,6 +74,32 @@ pub(crate) enum TransportPhase {
     Browse,
     Confirm,
     Animating,
+}
+
+/// On the destination panel, whose frame pulses while the atlas takes input.
+#[derive(Component)]
+pub(super) struct DestinationPanelTag {
+    pub(super) rest: Color,
+}
+
+/// True while the destination panel has input: browsing, or reviewing a travel confirm.
+const fn destination_panel_focused(phase: TransportPhase) -> bool {
+    matches!(phase, TransportPhase::Browse | TransportPhase::Confirm)
+}
+
+fn pulse_destination_panel(
+    state: Res<TransportUiState>,
+    time: Res<Time>,
+    mut frames: Query<(&DestinationPanelTag, &mut BorderColor)>,
+) {
+    let on = destination_panel_focused(state.phase);
+    for (tag, mut border) in &mut frames {
+        border.set_all(if on {
+            crate::menu_chrome::pulsing_border(time.elapsed_secs(), tag.rest)
+        } else {
+            tag.rest
+        });
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -536,6 +563,14 @@ fn wrapped(index: usize, len: usize, delta: isize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn destination_panel_has_input_only_while_browsing_or_confirming() {
+        assert!(destination_panel_focused(TransportPhase::Browse));
+        assert!(destination_panel_focused(TransportPhase::Confirm));
+        assert!(!destination_panel_focused(TransportPhase::Animating));
+        assert!(!destination_panel_focused(TransportPhase::Closed));
+    }
     use crate::{input_record::NormalizedAction, save_data::tests::fixture_game, sfx_cue::PlaySfx};
 
     #[test]

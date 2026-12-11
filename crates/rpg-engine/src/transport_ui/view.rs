@@ -336,6 +336,7 @@ pub(super) fn spawn_destination_panel(
         },
         BackgroundColor(PANEL_FILL),
         BorderColor::all(PANEL_BORDER),
+        DestinationPanelTag { rest: PANEL_BORDER },
         BoxShadow::new(PANEL_SHADOW, px(0), px(4), px(0), px(10)),
     ))
     .with_children(|panel| {

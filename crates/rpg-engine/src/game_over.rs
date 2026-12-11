@@ -41,7 +41,11 @@ impl Plugin for GameOverPlugin {
             .add_systems(OnEnter(AppState::GameOver), enter_game_over)
             .add_systems(
                 Update,
-                (handle_game_over_input, sync_game_over_ui)
+                (
+                    handle_game_over_input,
+                    sync_game_over_ui,
+                    pulse_game_over_frame,
+                )
                     .chain()
                     .run_if(in_state(AppState::GameOver)),
             )
@@ -59,6 +63,33 @@ struct GameOverUi;
 
 #[derive(Component)]
 struct GameOverOptions;
+
+#[derive(Component)]
+struct GameOverFrame;
+
+fn rest_border() -> Color {
+    crate::menu_chrome::status_border()
+}
+
+/// The options panel takes input whenever the cursor is on a real option.
+const fn options_panel_focused(selected: usize) -> bool {
+    selected < OPTIONS.len()
+}
+
+fn pulse_game_over_frame(
+    menu: Res<GameOverMenu>,
+    time: Res<Time>,
+    mut frames: Query<&mut BorderColor, With<GameOverFrame>>,
+) {
+    let on = options_panel_focused(menu.selected);
+    for mut border in &mut frames {
+        border.set_all(if on {
+            crate::menu_chrome::pulsing_border(time.elapsed_secs(), rest_border())
+        } else {
+            rest_border()
+        });
+    }
+}
 
 fn enter_game_over(
     mut commands: Commands,
@@ -100,17 +131,30 @@ fn enter_game_over(
                 },
                 TextColor(Color::srgb_u8(190, 55, 55)),
             ));
+            // New frame around the options: 2 px border plus 14/30 px padding.
             root.spawn((
-                Text::new(""),
-                TextFont {
-                    font: font.into(),
-                    font_size: FontSize::Px(theme.menu_font_size),
+                Node {
+                    padding: UiRect::axes(px(30), px(14)),
+                    border: UiRect::all(px(2)),
+                    border_radius: BorderRadius::all(px(6)),
                     ..default()
                 },
-                TextColor(theme.name_entry_input_color),
-                TextLayout::justify(Justify::Center),
-                GameOverOptions,
-            ));
+                BorderColor::all(rest_border()),
+                GameOverFrame,
+            ))
+            .with_children(|frame| {
+                frame.spawn((
+                    Text::new(""),
+                    TextFont {
+                        font: font.into(),
+                        font_size: FontSize::Px(theme.menu_font_size),
+                        ..default()
+                    },
+                    TextColor(theme.name_entry_input_color),
+                    TextLayout::justify(Justify::Center),
+                    GameOverOptions,
+                ));
+            });
         });
 }
 
@@ -178,6 +222,13 @@ fn cleanup_game_over(mut commands: Commands, entities: Query<Entity, With<GameOv
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn options_panel_pulses_while_it_takes_input() {
+        assert!(options_panel_focused(0));
+        assert!(options_panel_focused(OPTIONS.len() - 1));
+        assert!(!options_panel_focused(OPTIONS.len()));
+    }
 
     #[test]
     fn game_over_contract_exposes_retry_load_and_title_in_source_order() {
