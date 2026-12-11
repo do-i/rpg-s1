@@ -20,6 +20,10 @@ pub(super) struct FieldMenuGenericContent;
 #[derive(Component)]
 pub(super) struct FieldMenuMainPage;
 
+/// The section frame around the main page's command list; it pulses while the list has input.
+#[derive(Component)]
+pub(super) struct MainCommandsFrame;
+
 #[derive(Component)]
 pub(super) struct MainCommandRow;
 

@@ -3501,3 +3501,16 @@ fn quest_recipe_and_settings_footers_follow_rebound_keys() {
             == "UP/DOWN   SELECT      G   TOGGLE      LEFT/RIGHT   LIST / OPTIONS      B   BACK")
     );
 }
+
+#[test]
+fn main_commands_pulse_only_while_the_list_has_input() {
+    let mut state = FieldMenuState::default();
+    assert!(!main_commands_focused(&state), "closed menu");
+    state.open(FieldMenuScreen::Main);
+    assert!(main_commands_focused(&state));
+    state.mode = FieldMenuMode::QuitConfirm;
+    assert!(!main_commands_focused(&state), "modal on top");
+    state.mode = FieldMenuMode::Browse;
+    state.screen = FieldMenuScreen::Items;
+    assert!(!main_commands_focused(&state), "sub-screen");
+}

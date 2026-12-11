@@ -1,5 +1,26 @@
 use super::*;
 
+/// Whether the main page's command list is what Up/Down/Confirm currently steer.
+pub(in crate::field_menu) fn main_commands_focused(state: &FieldMenuState) -> bool {
+    state.open && state.screen == FieldMenuScreen::Main && state.mode == FieldMenuMode::Browse
+}
+
+/// Pulses the command list's frame gold while it has the player's input, and rests it otherwise.
+pub(in crate::field_menu) fn pulse_main_commands_frame(
+    state: Res<FieldMenuState>,
+    time: Res<Time>,
+    mut frames: Query<&mut BorderColor, With<MainCommandsFrame>>,
+) {
+    let color = if main_commands_focused(&state) {
+        crate::menu_chrome::pulsing_border(time.elapsed_secs(), status_border())
+    } else {
+        status_border()
+    };
+    for mut border in &mut frames {
+        border.set_all(color);
+    }
+}
+
 #[expect(
     clippy::too_many_arguments,
     reason = "Bevy menu synchronization keeps each resource and query boundary explicit"
@@ -356,8 +377,13 @@ pub(in crate::field_menu) fn spawn_main_commands_panel(
                 min_height: px(0),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(12),
+                padding: UiRect::all(px(4)),
+                border: UiRect::all(px(2)),
+                border_radius: BorderRadius::all(px(6)),
                 ..default()
             },
+            BorderColor::all(status_border()),
+            MainCommandsFrame,
             Name::new("Main command gallery"),
         ))
         .with_children(|panel| {
