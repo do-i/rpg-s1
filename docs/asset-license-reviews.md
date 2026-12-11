@@ -401,6 +401,11 @@ reusable translucent ash tile, and two unmodified transparent Terrain v7 tiles
 referenced directly from the existing CC BY-SA 3.0 tileset. The Terrain v7
 credits remain in the existing terrain credits file.
 
+On December 11, 2026, the owner approved the author-directed ImageGen altar,
+shrine table, and banner redesigns in ALI-2031 and the 11×4 atlas layout.
+The original oval shadow moved to the shared shadow atlas (ALI-2035 and
+ALI-2036).
+
 ## The Dig Crew promotion
 
 The owner approved the 92×80 Hearth Descent Floor 3 layout on December 6,
