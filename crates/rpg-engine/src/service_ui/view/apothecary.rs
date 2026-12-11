@@ -56,7 +56,11 @@ pub(super) fn spawn_page(
             "FORMULAE",
             &format!("{} collected", catalog.recipes().len()),
             font,
-            None,
+            Some(state.page != Some(ServicePage::RecipeDetail)),
+            ApothecaryPanelTag {
+                panel: ApothecaryPanel::List,
+                rest: status_border(),
+            },
             |panel| {
                 spawn_filters(panel, font, state.ready_recipes_only);
                 let selected = rows
@@ -161,7 +165,11 @@ pub(super) fn spawn_page(
                 "Updates as you browse"
             },
             font,
-            None,
+            Some(state.page == Some(ServicePage::RecipeDetail)),
+            ApothecaryPanelTag {
+                panel: ApothecaryPanel::Detail,
+                rest: status_border(),
+            },
             |panel| {
                 let Some(recipe) = rows
                     .iter()

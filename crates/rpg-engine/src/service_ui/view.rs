@@ -9,7 +9,10 @@ use bevy::{ecs::hierarchy::ChildSpawnerCommands, prelude::*};
 use super::{
     PendingTransaction, ServicePage, ServiceRequest, ServiceUiState, ShopControl, ShopFocus,
     ToastTone, active_inn_cost, active_shop, buy_rows, is_equipment,
-    pulse::{CorePanel, CorePanelTag, ShopPanel, ShopPanelTag},
+    pulse::{
+        ApothecaryPanel, ApothecaryPanelTag, CorePanel, CorePanelTag, ForgePanel, ForgePanelTag,
+        ShopPanel, ShopPanelTag,
+    },
     sell_rows, shop_categories,
     sprites::{ServiceKeeper, ServiceSprites},
 };

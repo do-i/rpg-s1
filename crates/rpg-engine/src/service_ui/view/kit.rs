@@ -116,6 +116,7 @@ pub(super) fn spawn_workshop_panel(
     caption: &str,
     font: &Handle<Font>,
     focus: Option<bool>,
+    tag: impl Bundle,
     content: impl FnOnce(&mut ChildSpawnerCommands<'_>),
 ) {
     let focused = focus == Some(true);
@@ -138,6 +139,7 @@ pub(super) fn spawn_workshop_panel(
         }),
         Name::new(format!("{service} {title}")),
     ));
+    panel.insert(tag);
     if focus.is_some() {
         panel.insert(Outline {
             width: px(2),

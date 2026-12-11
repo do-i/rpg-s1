@@ -129,6 +129,10 @@ fn spawn_types(
         "",
         font,
         Some(focused),
+        ForgePanelTag {
+            panel: ForgePanel::Types,
+            rest: status_border(),
+        },
         |panel| {
             // The five types always fit, so the cards share the column's full height.
             panel
@@ -246,6 +250,10 @@ fn spawn_pieces(
         &format!("{} you carry", kind.label()),
         font,
         Some(focused),
+        ForgePanelTag {
+            panel: ForgePanel::Pieces,
+            rest: status_border(),
+        },
         |panel| {
             if listed.is_empty() {
                 spawn_status_text(
@@ -438,6 +446,10 @@ fn spawn_detail(
         },
         font,
         Some(state.page == Some(ServicePage::ForgeConfirm)),
+        ForgePanelTag {
+            panel: ForgePanel::Detail,
+            rest: status_border(),
+        },
         |panel| {
             let Some((id, item)) = id.and_then(|id| Some((id, catalog.item(id)?))) else {
                 spawn_status_text(

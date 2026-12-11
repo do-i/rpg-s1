@@ -59,6 +59,8 @@ impl Plugin for ServiceUiPlugin {
                     (
                         pulse::pulse_shop_panel_frames,
                         pulse::pulse_core_panel_frames,
+                        pulse::pulse_forge_panel_frames,
+                        pulse::pulse_apothecary_panel_frames,
                     ),
                 )
                     .chain()
