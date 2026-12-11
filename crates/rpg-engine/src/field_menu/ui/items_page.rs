@@ -222,6 +222,11 @@ pub(in crate::field_menu) fn items_panel_focused(state: &FieldMenuState) -> Opti
         FieldMenuMode::ItemList => Some(ItemsPanel::List),
         FieldMenuMode::ItemActions => Some(ItemsPanel::Actions),
         FieldMenuMode::ItemTarget | FieldMenuMode::ItemEquipTarget => Some(ItemsPanel::Target),
+        FieldMenuMode::ItemTags
+        | FieldMenuMode::ItemNewTag
+        | FieldMenuMode::ItemManage
+        | FieldMenuMode::DiscardQuantity
+        | FieldMenuMode::ItemAoeConfirm => Some(ItemsPanel::Overlay),
         _ => None,
     }
 }
@@ -995,7 +1000,8 @@ pub(in crate::field_menu) fn spawn_item_modal(
                         FieldMenuMode::ItemTarget | FieldMenuMode::ItemEquipTarget => {
                             ItemsPanel::Target
                         }
-                        _ => ItemsPanel::Actions,
+                        FieldMenuMode::ItemActions => ItemsPanel::Actions,
+                        _ => ItemsPanel::Overlay,
                     }));
                     match state.mode {
                         FieldMenuMode::ItemActions => {

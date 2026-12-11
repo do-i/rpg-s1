@@ -220,6 +220,7 @@ pub(in crate::field_menu) fn spawn_quest_list_column(
         "REGISTER",
         font,
         |panel| {
+            panel.spawn(PagePanelTag(PagePanel::QuestList));
             if quests.is_empty() {
                 spawn_status_text(
                     panel,

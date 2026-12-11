@@ -70,6 +70,7 @@ pub(in crate::field_menu) fn spawn_settings_page(
             .with_children(|columns| {
                 let in_sub = state.settings_sub.is_some();
                 spawn_status_panel(columns, settings_panel_node(), "SETTINGS", font, |panel| {
+                    panel.spawn(PagePanelTag(PagePanel::SettingsCards));
                     spawn_settings_row(
                         panel,
                         font,
@@ -85,6 +86,7 @@ pub(in crate::field_menu) fn spawn_settings_page(
                     return;
                 }
                 spawn_status_panel(columns, settings_panel_node(), "SOUND", font, |panel| {
+                    panel.spawn(PagePanelTag(PagePanel::SettingsOptions));
                     spawn_settings_row(
                         panel,
                         font,

@@ -239,3 +239,53 @@ pub(in crate::field_menu) fn class_name<'a>(
         .class(class_id)
         .map_or(class_id, |class| class.name.as_str())
 }
+
+/// The panel on a battle, settings, save, quest or recipe page, or a main-page modal, that
+/// currently has the input, if any.
+pub(in crate::field_menu) fn page_panel_focused(state: &FieldMenuState) -> Option<PagePanel> {
+    if !state.open {
+        return None;
+    }
+    match (state.screen, state.mode) {
+        (FieldMenuScreen::Main, FieldMenuMode::QuitConfirm) => Some(PagePanel::QuitConfirm),
+        (FieldMenuScreen::Main, FieldMenuMode::CharacterSwitch) => Some(PagePanel::CharacterSwitch),
+        (FieldMenuScreen::Battle, FieldMenuMode::Browse) => Some(PagePanel::BattleParty),
+        (FieldMenuScreen::Battle, FieldMenuMode::BattleTacticPicker) => {
+            Some(PagePanel::BattleOrders)
+        }
+        (FieldMenuScreen::Battle, FieldMenuMode::BattleLog) => Some(PagePanel::BattleLog),
+        (FieldMenuScreen::Settings, FieldMenuMode::Browse) => {
+            Some(if state.settings_sub.is_some() {
+                PagePanel::SettingsOptions
+            } else {
+                PagePanel::SettingsCards
+            })
+        }
+        (FieldMenuScreen::Save, FieldMenuMode::Browse) => Some(PagePanel::SaveSlots),
+        (FieldMenuScreen::Save, FieldMenuMode::SaveConfirm) => Some(PagePanel::SaveOverwrite),
+        (FieldMenuScreen::Quests, FieldMenuMode::Browse) => Some(PagePanel::QuestList),
+        (FieldMenuScreen::Recipes, FieldMenuMode::Browse) => Some(PagePanel::RecipeList),
+        _ => None,
+    }
+}
+
+/// Pulses the focused panel's frame gold and rests the others at the plain border.
+pub(in crate::field_menu) fn pulse_page_panel_frames(
+    state: Res<FieldMenuState>,
+    time: Res<Time>,
+    tags: Query<(&PagePanelTag, &ChildOf)>,
+    mut frames: Query<(&mut BorderColor, Option<&mut Outline>), Without<PagePanelTag>>,
+) {
+    let focused = page_panel_focused(&state);
+    let pulse = crate::menu_chrome::pulsing_border(time.elapsed_secs(), status_border());
+    for (tag, parent) in &tags {
+        let Ok((mut border, outline)) = frames.get_mut(parent.parent()) else {
+            continue;
+        };
+        let on = focused == Some(tag.0);
+        border.set_all(if on { pulse } else { status_border() });
+        if let Some(mut outline) = outline {
+            outline.color = if on { pulse } else { Color::NONE };
+        }
+    }
+}

@@ -110,6 +110,7 @@ pub(in crate::field_menu) fn spawn_save_page(
                 BorderColor::all(status_border_active()),
             ))
             .with_children(|modal| {
+                modal.spawn(PagePanelTag(PagePanel::SaveSlots));
                 spawn_save_header(modal, font, state, game);
                 spawn_section_rule(modal);
                 if saves.slots().is_empty() {
@@ -321,6 +322,7 @@ pub(in crate::field_menu) fn spawn_save_overwrite_modal(
                 font,
                 |modal| {
                     modal.spawn(SaveOverwriteModal);
+                    modal.spawn(PagePanelTag(PagePanel::SaveOverwrite));
                     spawn_status_text(
                         modal,
                         slot.map_or_else(|| slot_label(state.selected), SaveSlot::label),

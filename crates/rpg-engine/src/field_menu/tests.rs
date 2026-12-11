@@ -3526,11 +3526,11 @@ fn items_panels_pulse_only_where_the_input_is() {
         (FieldMenuMode::ItemActions, Some(ItemsPanel::Actions)),
         (FieldMenuMode::ItemTarget, Some(ItemsPanel::Target)),
         (FieldMenuMode::ItemEquipTarget, Some(ItemsPanel::Target)),
-        (FieldMenuMode::ItemTags, None),
-        (FieldMenuMode::ItemNewTag, None),
-        (FieldMenuMode::ItemManage, None),
-        (FieldMenuMode::DiscardQuantity, None),
-        (FieldMenuMode::ItemAoeConfirm, None),
+        (FieldMenuMode::ItemTags, Some(ItemsPanel::Overlay)),
+        (FieldMenuMode::ItemNewTag, Some(ItemsPanel::Overlay)),
+        (FieldMenuMode::ItemManage, Some(ItemsPanel::Overlay)),
+        (FieldMenuMode::DiscardQuantity, Some(ItemsPanel::Overlay)),
+        (FieldMenuMode::ItemAoeConfirm, Some(ItemsPanel::Overlay)),
     ] {
         state.mode = mode;
         assert_eq!(items_panel_focused(&state), want, "{mode:?}");
@@ -3538,6 +3538,82 @@ fn items_panels_pulse_only_where_the_input_is() {
     state.mode = FieldMenuMode::Browse;
     state.screen = FieldMenuScreen::Main;
     assert_eq!(items_panel_focused(&state), None, "other screen");
+}
+
+#[test]
+fn battle_panels_pulse_only_where_the_input_is() {
+    let mut state = FieldMenuState::default();
+    assert_eq!(page_panel_focused(&state), None, "closed menu");
+    state.open(FieldMenuScreen::Battle);
+    for (mode, want) in [
+        (FieldMenuMode::Browse, Some(PagePanel::BattleParty)),
+        (
+            FieldMenuMode::BattleTacticPicker,
+            Some(PagePanel::BattleOrders),
+        ),
+        (FieldMenuMode::BattleLog, Some(PagePanel::BattleLog)),
+        (FieldMenuMode::SaveConfirm, None),
+    ] {
+        state.mode = mode;
+        assert_eq!(page_panel_focused(&state), want, "{mode:?}");
+    }
+    state.mode = FieldMenuMode::Browse;
+    state.screen = FieldMenuScreen::Status;
+    assert_eq!(page_panel_focused(&state), None, "other screen");
+}
+
+#[test]
+fn settings_panels_pulse_only_where_the_input_is() {
+    let mut state = FieldMenuState::default();
+    assert_eq!(page_panel_focused(&state), None, "closed menu");
+    state.open(FieldMenuScreen::Settings);
+    assert_eq!(page_panel_focused(&state), Some(PagePanel::SettingsCards));
+    state.settings_sub = Some(1);
+    assert_eq!(page_panel_focused(&state), Some(PagePanel::SettingsOptions));
+    state.mode = FieldMenuMode::QuitConfirm;
+    assert_eq!(page_panel_focused(&state), None, "modal mode");
+    state.mode = FieldMenuMode::Browse;
+    state.screen = FieldMenuScreen::Status;
+    assert_eq!(page_panel_focused(&state), None, "other screen");
+}
+
+#[test]
+fn save_and_main_modals_pulse_only_where_the_input_is() {
+    let mut state = FieldMenuState::default();
+    assert_eq!(page_panel_focused(&state), None, "closed menu");
+    state.open(FieldMenuScreen::Save);
+    assert_eq!(page_panel_focused(&state), Some(PagePanel::SaveSlots));
+    state.mode = FieldMenuMode::SaveConfirm;
+    assert_eq!(page_panel_focused(&state), Some(PagePanel::SaveOverwrite));
+    state.mode = FieldMenuMode::ItemList;
+    assert_eq!(page_panel_focused(&state), None, "foreign mode");
+    state.open(FieldMenuScreen::Main);
+    assert_eq!(
+        page_panel_focused(&state),
+        None,
+        "main list has its own frame"
+    );
+    state.mode = FieldMenuMode::QuitConfirm;
+    assert_eq!(page_panel_focused(&state), Some(PagePanel::QuitConfirm));
+    state.mode = FieldMenuMode::CharacterSwitch;
+    assert_eq!(page_panel_focused(&state), Some(PagePanel::CharacterSwitch));
+    state.screen = FieldMenuScreen::Items;
+    assert_eq!(page_panel_focused(&state), None, "other screen");
+}
+
+#[test]
+fn quest_and_recipe_lists_pulse_only_where_the_input_is() {
+    let mut state = FieldMenuState::default();
+    assert_eq!(page_panel_focused(&state), None, "closed menu");
+    state.open(FieldMenuScreen::Quests);
+    assert_eq!(page_panel_focused(&state), Some(PagePanel::QuestList));
+    state.open(FieldMenuScreen::Recipes);
+    assert_eq!(page_panel_focused(&state), Some(PagePanel::RecipeList));
+    state.mode = FieldMenuMode::ItemTags;
+    assert_eq!(page_panel_focused(&state), None, "foreign mode");
+    state.mode = FieldMenuMode::Browse;
+    state.screen = FieldMenuScreen::Spells;
+    assert_eq!(page_panel_focused(&state), None, "other screen");
 }
 
 #[test]

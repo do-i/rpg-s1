@@ -31,6 +31,8 @@ pub(super) enum ItemsPanel {
     List,
     Actions,
     Target,
+    /// The tag editor, manager, discard quantity and party-wide confirm modals.
+    Overlay,
 }
 
 /// Bare child of an Items-page panel; its parent's frame pulses while that panel has input.
@@ -73,6 +75,26 @@ pub(super) enum StatusPanel {
 /// Bare child of a Status-page panel; its parent's frame pulses while that panel has input.
 #[derive(Component)]
 pub(super) struct StatusPanelTag(pub(super) StatusPanel);
+
+/// A pulsing panel on one of the remaining pages or overlays.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum PagePanel {
+    BattleParty,
+    BattleOrders,
+    BattleLog,
+    SettingsCards,
+    SettingsOptions,
+    SaveSlots,
+    SaveOverwrite,
+    QuitConfirm,
+    CharacterSwitch,
+    QuestList,
+    RecipeList,
+}
+
+/// Bare child of a [`PagePanel`] frame; its parent's frame pulses while that panel has input.
+#[derive(Component)]
+pub(super) struct PagePanelTag(pub(super) PagePanel);
 
 /// The page-specific pulse tag the shared party column carries.
 pub(super) enum PartyColumnTag {

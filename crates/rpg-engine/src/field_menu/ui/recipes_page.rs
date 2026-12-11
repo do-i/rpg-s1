@@ -209,6 +209,7 @@ pub(in crate::field_menu) fn spawn_recipe_list_column(
         "FORMULAE",
         font,
         |panel| {
+            panel.spawn(PagePanelTag(PagePanel::RecipeList));
             if recipes.is_empty() {
                 spawn_status_text(panel, "No recipes are known.", font, 18.0, status_muted());
                 spawn_status_text(

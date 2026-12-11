@@ -604,6 +604,7 @@ pub(in crate::field_menu) fn spawn_field_menu_quit_modal(
                     BorderColor::all(status_border_active()),
                 ))
                 .with_children(|modal| {
+                    modal.spawn(PagePanelTag(PagePanel::QuitConfirm));
                     spawn_status_text(modal, "QUIT GAME?", font, 14.0, status_gold());
                     spawn_section_rule(modal);
                     spawn_status_text(modal, "Exit to desktop?", font, 20.0, status_ink());
@@ -679,6 +680,7 @@ pub(in crate::field_menu) fn spawn_field_menu_character_modal(
                     BorderColor::all(status_border_active()),
                 ))
                 .with_children(|modal| {
+                    modal.spawn(PagePanelTag(PagePanel::CharacterSwitch));
                     spawn_status_text(modal, "SWITCH CHARACTER", font, 14.0, status_gold());
                     spawn_section_rule(modal);
                     for (index, member) in game.party().members().enumerate() {

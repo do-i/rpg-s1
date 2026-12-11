@@ -130,6 +130,7 @@ pub(in crate::field_menu) fn spawn_battle_page(
                     "PARTY",
                     font,
                     |panel| {
+                        panel.spawn(PagePanelTag(PagePanel::BattleParty));
                         for (index, member) in game.party().members().enumerate() {
                             spawn_battle_member_row(
                                 panel,
@@ -469,6 +470,7 @@ fn spawn_battle_orders(
         "ORDERS",
         font,
         |panel| {
+            panel.spawn(PagePanelTag(PagePanel::BattleOrders));
             let Some((current_label, current_description)) = choices.get(current) else {
                 return;
             };
@@ -532,6 +534,7 @@ fn spawn_battle_log_panel(
         "LAST BATTLE",
         font,
         |panel| {
+            panel.spawn(PagePanelTag(PagePanel::BattleLog));
             let lines = battle_log.lines();
             if lines.is_empty() {
                 spawn_status_text(
