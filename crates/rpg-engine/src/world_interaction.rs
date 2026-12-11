@@ -49,7 +49,10 @@ use crate::{
 use crate::dialogue_portrait::dialogue_portrait_crop;
 
 mod view;
-use view::{TreasureOverlayRoot, WorldDialogueRoot, sync_dialogue_overlay, sync_treasure_overlay};
+use view::{
+    TreasureOverlayRoot, WorldDialogueRoot, pulse_dialogue_choice_frame, sync_dialogue_overlay,
+    sync_treasure_overlay,
+};
 #[cfg(test)]
 use view::{
     WorldDialogueBody, WorldDialogueChoiceCursors, WorldDialogueChoices, WorldDialogueHint,
@@ -75,6 +78,7 @@ impl Plugin for WorldInteractionPlugin {
                     dismiss_treasure_reveal,
                     play_interaction_sfx,
                     sync_dialogue_overlay,
+                    pulse_dialogue_choice_frame,
                     sync_treasure_overlay,
                 )
                     .chain()

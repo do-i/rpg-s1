@@ -41,6 +41,32 @@ pub(super) struct WorldDialogueHint;
 #[derive(Component)]
 pub(super) struct WorldDialoguePageCount;
 
+/// Whether the dialogue box is waiting on the player to pick a choice.
+fn dialogue_choices_focused(phase: crate::world_dialogue::DialoguePhase) -> bool {
+    phase == crate::world_dialogue::DialoguePhase::Choosing
+}
+
+/// Pulses the dialogue box's border gold while the player is picking a choice, and rests it at
+/// the plain box border for narration.
+pub(super) fn pulse_dialogue_choice_frame(
+    state: Res<WorldInteractionState>,
+    theme: Res<UiTheme>,
+    time: Res<Time>,
+    mut frames: Query<&mut BorderColor, With<WorldDialogueRoot>>,
+) {
+    let choosing = state
+        .session()
+        .is_some_and(|session| dialogue_choices_focused(session.phase()));
+    let color = if choosing {
+        crate::menu_chrome::pulsing_border(time.elapsed_secs(), theme.name_entry_border_color)
+    } else {
+        theme.name_entry_border_color
+    };
+    for mut border in &mut frames {
+        border.set_all(color);
+    }
+}
+
 #[expect(
     clippy::too_many_arguments,
     clippy::type_complexity,
@@ -623,4 +649,17 @@ pub(super) fn spawn_treasure_overlay(
                     ));
                 });
         });
+}
+
+#[cfg(test)]
+mod pulse_tests {
+    use super::dialogue_choices_focused;
+    use crate::world_dialogue::DialoguePhase;
+
+    #[test]
+    fn the_dialogue_box_pulses_only_while_a_choice_is_open() {
+        assert!(dialogue_choices_focused(DialoguePhase::Choosing));
+        assert!(!dialogue_choices_focused(DialoguePhase::Typing));
+        assert!(!dialogue_choices_focused(DialoguePhase::Ready));
+    }
 }
