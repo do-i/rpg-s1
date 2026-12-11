@@ -100,6 +100,7 @@ impl Plugin for SaveUiPlugin {
                     refresh_save_slots,
                     handle_title_load_input,
                     sync_title_load_overlay,
+                    pulse_load_panel,
                 )
                     .chain()
                     .run_if(in_state(AppState::Title)),
@@ -219,6 +220,30 @@ impl TitleLoadMenu {
 
 #[derive(Component)]
 struct TitleLoadRoot;
+
+/// The load picker's frame, which pulses while the slot list takes input.
+#[derive(Component)]
+struct LoadPanelFrame;
+
+/// The slot list takes input whenever the picker is open.
+const fn load_panel_focused(open: bool) -> bool {
+    open
+}
+
+fn pulse_load_panel(
+    menu: Res<TitleLoadMenu>,
+    time: Res<Time>,
+    mut frames: Query<&mut BorderColor, With<LoadPanelFrame>>,
+) {
+    let on = load_panel_focused(menu.open);
+    for mut border in &mut frames {
+        border.set_all(if on {
+            crate::menu_chrome::pulsing_border(time.elapsed_secs(), status_border_active())
+        } else {
+            status_border_active()
+        });
+    }
+}
 
 #[derive(Component)]
 struct TitleLoadSlotRow;
@@ -540,6 +565,7 @@ fn spawn_load_panel(
             },
             BackgroundColor(Color::srgba_u8(22, 22, 28, 240)),
             BorderColor::all(status_border_active()),
+            LoadPanelFrame,
         ))
         .with_children(|panel| {
             spawn_load_header(panel, font, catalog, menu, load_icon);
@@ -952,6 +978,12 @@ fn cleanup_title_load_overlay(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn load_panel_has_focus_only_while_open() {
+        assert!(load_panel_focused(true));
+        assert!(!load_panel_focused(false));
+    }
 
     fn recorded_slot(index: usize, level: u32, playtime: u64, saved_at: Option<u64>) -> SaveSlot {
         SaveSlot {

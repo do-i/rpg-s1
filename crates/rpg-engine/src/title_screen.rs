@@ -51,6 +51,7 @@ impl Plugin for TitleScreenPlugin {
                     handle_menu_input,
                     observe_quit_playback,
                     update_menu_colors,
+                    pulse_title_panel,
                 )
                     .chain()
                     .run_if(in_state(AppState::Title)),
@@ -88,6 +89,31 @@ struct TitlePanel;
 
 #[derive(Component)]
 struct QuitConfirmSound;
+
+fn rest_border() -> Color {
+    crate::menu_chrome::status_border()
+}
+
+/// The menu panel takes input unless the load picker is open or Quit is already under way.
+const fn title_panel_focused(load_open: bool, quit_idle: bool) -> bool {
+    !load_open && quit_idle
+}
+
+fn pulse_title_panel(
+    quit: Res<QuitLifecycle>,
+    load_menu: Res<TitleLoadMenu>,
+    time: Res<Time>,
+    mut panels: Query<&mut BorderColor, With<TitlePanel>>,
+) {
+    let on = title_panel_focused(load_menu.open, quit.accepts_input());
+    for mut border in &mut panels {
+        border.set_all(if on {
+            crate::menu_chrome::pulsing_border(time.elapsed_secs(), rest_border())
+        } else {
+            rest_border()
+        });
+    }
+}
 
 #[derive(SystemParam)]
 struct TitleMenuInputOutput<'w, 's> {
@@ -267,11 +293,14 @@ fn setup_title_screen(
                     width: px(300),
                     flex_direction: FlexDirection::Column,
                     align_items: AlignItems::Center,
-                    padding: UiRect::axes(px(30), px(20)),
+                    // 2 px frame taken out of the 30/20 padding so the footprint is unchanged.
+                    padding: UiRect::axes(px(28), px(18)),
+                    border: UiRect::all(px(2)),
                     border_radius: BorderRadius::all(px(12)),
                     ..default()
                 },
                 BackgroundColor(theme.panel_color),
+                BorderColor::all(rest_border()),
                 TitlePanel,
             ))
             .with_children(|panel| {

@@ -46,7 +46,7 @@ impl Plugin for NameEntryPlugin {
             )
             .add_systems(
                 PostUpdate,
-                sync_name_entry_text.run_if(in_state(AppState::NameEntry)),
+                (sync_name_entry_text, pulse_name_entry_box).run_if(in_state(AppState::NameEntry)),
             )
             .add_systems(OnExit(AppState::NameEntry), cleanup_name_entry);
     }
@@ -98,6 +98,32 @@ struct NameEntryPrompt;
 
 #[derive(Component)]
 struct NameEntryInput;
+
+/// The input box's frame, which pulses while it takes typed text.
+#[derive(Component)]
+struct NameEntryBox {
+    rest: Color,
+}
+
+/// The input box takes text once the screen has rendered it; the failure screen has none.
+fn name_box_focused(view: &NameEntryViewState) -> bool {
+    *view == NameEntryViewState::Ready
+}
+
+fn pulse_name_entry_box(
+    view: Res<NameEntryViewState>,
+    time: Res<Time>,
+    mut boxes: Query<(&NameEntryBox, &mut BorderColor)>,
+) {
+    let on = name_box_focused(&view);
+    for (tag, mut border) in &mut boxes {
+        border.set_all(if on {
+            crate::menu_chrome::pulsing_border(time.elapsed_secs(), tag.rest)
+        } else {
+            tag.rest
+        });
+    }
+}
 
 #[derive(Component)]
 struct NameEntryCount;
@@ -323,6 +349,9 @@ fn spawn_name_entry(
                                 },
                                 BackgroundColor(theme.name_entry_box_color),
                                 BorderColor::all(theme.name_entry_border_color),
+                                NameEntryBox {
+                                    rest: theme.name_entry_border_color,
+                                },
                             ))
                             .with_children(|box_node| {
                                 box_node.spawn((
@@ -424,6 +453,14 @@ mod tests {
     use bevy::{input::keyboard::Key, text::FontSource};
 
     use super::*;
+
+    #[test]
+    fn name_box_has_focus_only_when_ready() {
+        assert!(name_box_focused(&NameEntryViewState::Ready));
+        assert!(!name_box_focused(&NameEntryViewState::Failed));
+        assert!(!name_box_focused(&NameEntryViewState::WaitingForManifest));
+    }
+
     use crate::{
         action_input::{ActionState, AppAction},
         app_state::{AppState, AppStateTransitionRequest},

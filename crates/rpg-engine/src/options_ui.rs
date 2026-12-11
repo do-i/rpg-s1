@@ -126,6 +126,30 @@ struct OptionsCellText {
 #[derive(Component)]
 struct OptionsStatusText;
 
+/// The options panel's frame, which pulses while the row list takes input.
+#[derive(Component)]
+struct OptionsPanelFrame;
+
+/// The single row list takes input whenever the cursor is on a real row.
+const fn options_panel_focused(selected: usize, row_count: usize) -> bool {
+    selected < row_count
+}
+
+fn pulse_options_panel(
+    screen: Res<OptionsScreen>,
+    time: Res<Time>,
+    mut frames: Query<&mut BorderColor, With<OptionsPanelFrame>>,
+) {
+    let on = options_panel_focused(screen.selected(), screen.rows().len());
+    for mut border in &mut frames {
+        border.set_all(if on {
+            crate::menu_chrome::pulsing_border(time.elapsed_secs(), status_border_active())
+        } else {
+            status_border_active()
+        });
+    }
+}
+
 #[derive(Component)]
 struct OptionsHintText;
 
@@ -146,7 +170,12 @@ impl Plugin for OptionsScreenPlugin {
             .add_systems(OnExit(AppState::Options), cleanup_options_screen)
             .add_systems(
                 Update,
-                (handle_options_input, persist_options, refresh_options_text)
+                (
+                    handle_options_input,
+                    persist_options,
+                    refresh_options_text,
+                    pulse_options_panel,
+                )
                     .chain()
                     .run_if(in_state(AppState::Options)),
             );
@@ -220,6 +249,7 @@ fn setup_options_screen(
                 },
                 BackgroundColor(Color::srgba_u8(22, 22, 28, 240)),
                 BorderColor::all(status_border_active()),
+                OptionsPanelFrame,
             ))
             .with_children(|panel| {
                 spawn_options_header(panel, &font);
@@ -606,6 +636,13 @@ fn persist_options(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn options_panel_has_focus_only_on_a_real_row() {
+        assert!(options_panel_focused(0, 3));
+        assert!(options_panel_focused(2, 3));
+        assert!(!options_panel_focused(3, 3));
+    }
     use crate::input_bindings::BindingTarget;
     use bevy::math::Affine2;
 

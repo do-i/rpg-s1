@@ -749,3 +749,10 @@ fn title_screen_is_removed_after_leaving_title() {
     );
     assert_eq!(world.query::<&TitleScreenEntity>().iter(world).count(), 4);
 }
+
+#[test]
+fn title_panel_has_focus_only_while_nothing_else_holds_input() {
+    assert!(title_panel_focused(false, true));
+    assert!(!title_panel_focused(true, true));
+    assert!(!title_panel_focused(false, false));
+}
