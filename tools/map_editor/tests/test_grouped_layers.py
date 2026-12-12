@@ -16,9 +16,9 @@ def _csv(cells: list[int], width: int) -> str:
 
 
 def grouped_map(
-    collision: list[int], *, foreground_visible: bool = True, portals: bool = True
+    collision: list[int], *, occlusion_visible: bool = True, portals: bool = True
 ) -> str:
-    hidden = "" if foreground_visible else ' visible="0"'
+    hidden = "" if occlusion_visible else ' visible="0"'
     portal_layer = """   <objectgroup id="5" name="portals">
     <object id="1" name="exit" x="0" y="0" width="32" height="32"/>
    </objectgroup>""" if portals else ""
@@ -39,8 +39,8 @@ def grouped_map(
 {zeros}
 </data></layer>
  </group>
- <group id="13" name="Foreground"{hidden}>
-  <layer id="3" name="Overhead" width="2" height="2"><data encoding="csv">
+ <group id="13" name="Occlusion"{hidden}>
+  <layer id="3" name="y-sorted" width="2" height="2"><data encoding="csv">
 {zeros}
 </data></layer>
  </group>
@@ -57,7 +57,7 @@ class GroupedLayerTests(unittest.TestCase):
         self._dir.cleanup()
 
     def test_layer_order_walks_groups_and_inherits_hidden_groups(self) -> None:
-        root = ET.fromstring(grouped_map([0] * 4, foreground_visible=False))
+        root = ET.fromstring(grouped_map([0] * 4, occlusion_visible=False))
         order, hidden = _layer_order(root)
         self.assertEqual(order, {"1": 0, "5": 1, "2": 2, "3": 3})
         self.assertEqual(hidden, {"3"})
@@ -97,7 +97,7 @@ class GroupedLayerTests(unittest.TestCase):
         tmx_writer.create_portal(self.path, (0, 0, 32, 32), "elsewhere", (1, 1))
         root = ET.parse(self.path).getroot()
         self.assertEqual([child.get("name") or child.tag for child in root],
-                         ["tileset", "Game Logic", "Ground", "Foreground"])
+                         ["tileset", "Game Logic", "Ground", "Occlusion"])
         self.assertIsNotNone(
             root.find("group[@name='Game Logic']/group[@name='Triggers']/objectgroup[@name='portals']")
         )

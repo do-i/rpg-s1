@@ -43,13 +43,13 @@ entries:
   - formation: [fallen_angel_ash_wing, fallen_angel_base]
     weight: 5
     chase_range: 0
-  - formation: [alien_invader_base]
+  - formation: [hearth_bellows_wretch]
     weight: 5
     chase_range: 0
-  - formation: [alien_invader_night_alien, alien_invader_base]
+  - formation: [tocsin_sexton, hearth_bellows_wretch]
     weight: 4
     chase_range: 0
-  - formation: [alien_invader_red_crystal_invader]
+  - formation: [rust_weathercock]
     weight: 3
     chase_range: 0
 

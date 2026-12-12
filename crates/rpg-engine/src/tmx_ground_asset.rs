@@ -304,7 +304,7 @@ impl TmxGroundAsset {
                     let rotation = apply_tiled_transform(&mut sprite, resolved.gid());
                     let center =
                         tmx_tile_center(column, row, header.tile_width(), header.tile_height());
-                    let z = if is_foreground_layer(layer)
+                    let z = if is_occlusion_layer(layer)
                         && let Some(base_y) = layer
                             .sort_base_y_at(column, row)
                             .or_else(|| atlas.metadata().sort_base_y(resolved.local_id()))
@@ -318,7 +318,7 @@ impl TmxGroundAsset {
                     } else {
                         tile_layer_z(
                             layer_index,
-                            is_foreground_layer(layer),
+                            is_occlusion_layer(layer),
                             header.height() as f32 * header.tile_height() as f32,
                         )
                     };
@@ -412,20 +412,20 @@ fn static_tile_z(layer_index: usize) -> f32 {
     GROUND_Z + STATIC_Z_SPAN * (index / (index + 1.0))
 }
 
-/// Foreground contains overhead art, while bases stay in ordinary layers below actors.
+/// Occlusion tiles without a sort base draw above actors. Ordinary layers draw below.
 /// Its depth follows the map height so actors at the bottom of tall maps stay behind it too.
-fn tile_layer_z(layer_index: usize, foreground: bool, map_pixel_height: f32) -> f32 {
+fn tile_layer_z(layer_index: usize, occlusion: bool, map_pixel_height: f32) -> f32 {
     let authored_z = static_tile_z(layer_index);
-    if foreground {
+    if occlusion {
         world_entity_y_z(-map_pixel_height, 64.0) + STATIC_Z_SPAN + authored_z
     } else {
         authored_z
     }
 }
 
-/// The `Foreground/Overhead` layer.
-fn is_foreground_layer(layer: &TmxTileLayer) -> bool {
-    layer.role() == Some(TmxLayerRole::Overhead)
+/// The `Occlusion/y-sorted` layer.
+fn is_occlusion_layer(layer: &TmxTileLayer) -> bool {
+    layer.role() == Some(TmxLayerRole::YSorted)
 }
 
 fn apply_tiled_transform(sprite: &mut Sprite, gid: crate::tmx_header::TmxTileGid) -> Quat {
@@ -960,7 +960,7 @@ mod tests {
                 .is_some_and(TmxLayerRole::is_game_logic)
         }));
         assert!(visible_names.contains(&"Base"));
-        assert!(visible_names.contains(&"Overhead"));
+        assert!(visible_names.contains(&"y-sorted"));
         let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
         assert!(
             map.visible_bundles(atlases)
@@ -1134,7 +1134,7 @@ mod tests {
                     (5, "Shadows"),
                     (6, "Structures"),
                     (7, "Objects"),
-                    (8, "Overhead")
+                    (8, "y-sorted")
                 ]
             );
             let collision = map
@@ -1214,7 +1214,7 @@ mod tests {
                 "Shadows",
                 "Structures",
                 "Objects",
-                "Overhead",
+                "y-sorted",
             ];
             assert_eq!(
                 transform.translation.z,
@@ -1222,11 +1222,11 @@ mod tests {
                     names[tile.layer_index()],
                     tile.global_id().checked_sub(outdoor_first_gid),
                 ) {
-                    ("Overhead", Some(0..=3)) => world_entity_y_z(expected.y, 48.0),
-                    ("Overhead", Some(16..=19)) => world_entity_y_z(expected.y, 16.0),
+                    ("y-sorted", Some(0..=3)) => world_entity_y_z(expected.y, 48.0),
+                    ("y-sorted", Some(16..=19)) => world_entity_y_z(expected.y, 16.0),
                     _ => tile_layer_z(
                         tile.layer_index(),
-                        names[tile.layer_index()] == "Overhead",
+                        names[tile.layer_index()] == "y-sorted",
                         640.0,
                     ),
                 }
@@ -1290,14 +1290,14 @@ mod tests {
     }
 
     #[test]
-    fn foreground_stays_above_actors_throughout_short_and_tall_maps() {
+    fn occlusion_without_sort_base_stays_above_actors_throughout_short_and_tall_maps() {
         for height in [576.0, 100_000.0] {
             let actor_at_top = world_entity_y_z(0.0, 32.0);
             let actor_at_bottom = world_entity_y_z(-height, 32.0);
             for index in [0, 1, 20, 99] {
-                let foreground = tile_layer_z(index, true, height);
-                assert!(foreground > actor_at_top);
-                assert!(foreground > actor_at_bottom);
+                let occlusion_z = tile_layer_z(index, true, height);
+                assert!(occlusion_z > actor_at_top);
+                assert!(occlusion_z > actor_at_bottom);
                 assert!(tile_layer_z(index, false, height) < actor_at_top);
                 assert!(tile_layer_z(index, false, height) < actor_at_top);
             }
@@ -1329,13 +1329,13 @@ mod tests {
             };
             let roof = first_gid("/roof.tsx");
             let outdoor = first_gid("/outdoor.tsx");
-            let foreground = document
+            let y_sorted = document
                 .tile_layers()
                 .iter()
-                .find(|layer| layer.name() == "Overhead")
+                .find(|layer| layer.name() == "y-sorted")
                 .unwrap();
             let is_roof = |column: u32, row: u32| {
-                foreground
+                y_sorted
                     .gid_at(column, row)
                     .unwrap()
                     .global_id()
@@ -1344,9 +1344,9 @@ mod tests {
             };
             let mut roof_count = 0;
             let mut tree_position = None;
-            for row in 0..foreground.height() {
-                for column in 0..foreground.width() {
-                    let gid = foreground.gid_at(column, row).unwrap().global_id();
+            for row in 0..y_sorted.height() {
+                for column in 0..y_sorted.width() {
+                    let gid = y_sorted.gid_at(column, row).unwrap().global_id();
                     // A roof's top row is a walk-behind eave: the player may stand there,
                     // hidden by the ridge. Every row below it is the building itself.
                     if is_roof(column, row) {
@@ -1388,9 +1388,9 @@ mod tests {
                         .find(|bundle| {
                             bundle.tile.column() == column + dx
                                 && bundle.tile.row() == row + dy
-                                && bundle.tile.layer_id() == foreground.id()
+                                && bundle.tile.layer_id() == y_sorted.id()
                         })
-                        .expect("every quarter of the tree is in foreground");
+                        .expect("every quarter of the tree is in y-sorted");
                     assert_eq!(tile.transform.translation.z, base_z);
                     assert!(tile.transform.translation.z > behind_z);
                     assert!(tile.transform.translation.z < front_z);
@@ -1427,7 +1427,7 @@ mod tests {
                     bundle.tile.column() == 2
                         && bundle.tile.row() == row
                         && document.tile_layers()[bundle.tile.layer_index()].name()
-                            == if row == 5 { "Objects" } else { "Overhead" }
+                            == if row == 5 { "Objects" } else { "y-sorted" }
                 })
                 .unwrap()
         };
@@ -1458,7 +1458,7 @@ mod tests {
         let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
         let bundles = map.visible_bundles(atlases).unwrap();
 
-        for (column, crown_row, root_row, foreground_last_row) in [
+        for (column, crown_row, root_row, last_y_sorted_row) in [
             (9_u32, 22_u32, 28_u32, 28_u32),
             (25, 21, 29, 29),
             (35, 21, 30, 30),
@@ -1477,16 +1477,16 @@ mod tests {
             let behind_z = world_entity_y_z(behind.sprite_center_world(0.0).y, 32.0);
             let front_z = world_entity_y_z(front.sprite_center_world(0.0).y, 32.0);
             let root_z = world_entity_y_z(-(((root_row + 1) * 32) as f32), 0.0);
-            for row in crown_row..=foreground_last_row {
+            for row in crown_row..=last_y_sorted_row {
                 let tile = bundles
                     .iter()
                     .find(|bundle| {
                         bundle.tile.column() == column
                             && bundle.tile.row() == row
                             && document.tile_layers()[bundle.tile.layer_index()].name()
-                                == "Overhead"
+                                == "y-sorted"
                     })
-                    .expect("each connected crown row renders in foreground");
+                    .expect("each connected crown row renders in y-sorted");
                 assert_eq!(
                     tile.transform.translation.z, root_z,
                     "tree at {column},{crown_row}; row {row}"
@@ -1542,11 +1542,11 @@ mod tests {
                             .find(|bundle| {
                                 bundle.tile.column() == column + dx
                                     && bundle.tile.row() == row + dy
-                                    && is_foreground_layer(
+                                    && is_occlusion_layer(
                                         &document.tile_layers()[bundle.tile.layer_index()],
                                     )
                             })
-                            .expect("all connecting crown tiles render in foreground");
+                            .expect("all connecting crown tiles render in y-sorted");
                         assert_eq!(tile.transform.translation.z, baseline);
                         assert!(baseline > behind_z && baseline < front_z);
                         assert_eq!(

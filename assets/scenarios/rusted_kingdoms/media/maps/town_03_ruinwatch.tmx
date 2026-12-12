@@ -365,8 +365,8 @@
 </data>
   </layer>
  </group>
- <group id="23" name="Foreground">
-  <layer id="13" name="Overhead" width="61" height="31">
+ <group id="23" name="Occlusion">
+  <layer id="13" name="y-sorted" width="61" height="31">
    <properties>
     <property name="sort_base_y_overrides" value="40,0:96 41,0:96"/>
    </properties>

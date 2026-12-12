@@ -127,7 +127,7 @@ pub(super) fn parse_tile_layer(
     }
 }
 
-/// Whitespace-separated `column,row:pixel_offset` entries on the existing foreground layer.
+/// Whitespace-separated `column,row:pixel_offset` entries on the tile layer.
 fn parse_sort_base_y_overrides(
     properties: &[TmxProperty],
     width: u32,

@@ -82,7 +82,7 @@ class RenderCacheTests(unittest.TestCase):
         for directory in (self.cache._cache_dir, self.cache._full_cache_dir):
             self.assertFalse(list(directory.glob('*.png')))
 
-    def test_chest_objects_supply_editor_positions_and_respect_foreground(self):
+    def test_chest_objects_supply_editor_positions_and_respect_occlusion(self):
         from tools.map_editor.graph.portal_graph import build_portal_graph
 
         root = ET.parse(self.path).getroot()
@@ -92,20 +92,20 @@ class RenderCacheTests(unittest.TestCase):
                                 x=x, y=y, width='32', height='32')
             props = ET.SubElement(obj, 'properties')
             ET.SubElement(props, 'property', name='item_box_id', value='supplies')
-        foreground_group = root.find("group[@name='Foreground']")
-        if foreground_group is None:
-            foreground_group = ET.SubElement(root, 'group', id='93', name='Foreground')
-            foreground = ET.SubElement(foreground_group, 'layer', id='94', name='Overhead',
+        occlusion_group = root.find("group[@name='Occlusion']")
+        if occlusion_group is None:
+            occlusion_group = ET.SubElement(root, 'group', id='93', name='Occlusion')
+            occlusion = ET.SubElement(occlusion_group, 'layer', id='94', name='y-sorted',
                                        width='4', height='4')
-            ET.SubElement(foreground, 'data', encoding='csv')
+            ET.SubElement(occlusion, 'data', encoding='csv')
             root.set('nextlayerid', '96')
-        foreground = foreground_group.find("layer[@name='Overhead']")
+        occlusion = occlusion_group.find("layer[@name='y-sorted']")
         environment = ET.Element('group', id='95', name='Environment')
         environment.append(layer)
-        root.insert(list(root).index(foreground_group), environment)
+        root.insert(list(root).index(occlusion_group), environment)
         gids = ['0'] * 16
         gids[5] = '1'
-        foreground.find('data').text = ','.join(gids)
+        occlusion.find('data').text = ','.join(gids)
         self.path.write_bytes(ET.tostring(root))
 
         surface = pygame.Surface((128, 128), pygame.SRCALPHA)

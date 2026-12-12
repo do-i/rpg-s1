@@ -8,7 +8,7 @@ and battle effects. Paths are relative to `assets/scenarios/rusted_kingdoms/`.
 - [Collision](#collision)
 - [Placing art](#placing-art)
 - [Buildings and doorways](#buildings-and-doorways)
-- [Foreground and tree sorting](#foreground-and-tree-sorting)
+- [Occlusion and Y-sorting](#occlusion-and-y-sorting)
 - [Treasure boxes](#treasure-boxes)
 - [Signs](#signs)
 - [NPCs](#npcs)
@@ -25,8 +25,8 @@ first). Any layer or group may be absent, but whatever is present must sit at th
 path and in this order; the loader rejects anything else.
 
 ```text
-Foreground            group
-└── Overhead          tile layer
+Occlusion             group
+└── y-sorted          tile layer
 Environment           group
 ├── item_boxes        object layer
 ├── Objects           tile layer
@@ -48,7 +48,7 @@ Game Logic            group
 
 | Layer | Rendering | Movement |
 | --- | --- | --- |
-| `Overhead` | Overhead art; complete trees sort at their authored base | Does not block |
+| `y-sorted` | Tiles with a sort base draw relative to actors; other tiles draw above actors | Does not block |
 | `item_boxes` | Chest tile objects below overhead art | Paint collision beneath each chest's center tile |
 | `Objects` | Below characters; candles, signs, low objects, and object bases | Does not block |
 | `Structures` | Below Objects; walls, buildings, and fixed supporting surfaces | Does not block |
@@ -70,7 +70,7 @@ layout that cannot fit these layers before adding one.
   counters. `Details` is for new ground scatter that must stay *under* structures, not
   for decoration.
 - `item_boxes` lives in `Environment` after `Objects`, so chests draw above the floor
-  and below `Foreground`.
+  and below `Occlusion`.
 - Groups may set only `id`, `name`, `visible` and `locked`. The loader rejects offsets,
   opacity, tint and parallax on a group rather than ignoring them.
 - Visibility is inherited: a layer renders only if it and every enclosing group are
@@ -164,12 +164,12 @@ such as `ancient_ruins/`. Use `shared/` for general-purpose sets and
   Freestanding low furniture and fallen logs stay in `Objects`.
 - Continue interior floor tiles beneath separated furniture to avoid transparent gaps.
 
-**Tall objects:** place the upper tiles in `Overhead`, the bottom tiles in
+**Tall objects:** place the upper tiles in `y-sorted`, the bottom tiles in
 `Objects`, and the solid footprint in `Collision`. For a three-tile-tall column,
 the upper two tiles can cover a character while their floor cells remain walkable.
 The bottom tile is drawn below characters and its cell is blocked, so a character
 standing below that base appears in front of it. Wall-backed furniture keeps the
-wall's collision even where its upper artwork is in `Overhead`.
+wall's collision even where its upper artwork is in `y-sorted`.
 
 ## Buildings and doorways
 
@@ -187,13 +187,13 @@ passage and walking north into every entrance with the player's foot rectangle.
 Regional map-edge transitions and interior exits keep their separately authored
 positions.
 
-## Foreground and tree sorting
+## Occlusion and Y-sorting
 
-`Foreground/Overhead` is the overhead layer. The engine draws ordinary overhead tiles
-above players, NPCs, enemies, and world objects. A hidden `Overhead` layer, or one in a
-hidden `Foreground` group, is not rendered.
+`Occlusion/y-sorted` lets tiles draw in front of or behind an actor according to their
+authored sort base. Tiles without a sort base draw above actors and world objects.
+Hiding the layer or its group disables its artwork.
 
-For trees, keep all four tiles in `Overhead`, including the lower canopy pixels that
+For trees, keep all four tiles in `y-sorted`, including the lower canopy pixels that
 share tiles with the trunk. The TSX integer property `sort_base_y` sets the sorting
 baseline in map pixels below each tile's top edge: `64` for the upper row and `32` for
 the lower row. Both rows then sort at the same root position, so characters behind the
@@ -215,7 +215,7 @@ The layer's string property `sort_base_y_overrides` holds whitespace-separated
 ## Treasure boxes
 
 Chests are tile objects in the `item_boxes` object layer inside `Environment`, below
-`Foreground` so canopies and roofs can cover them. Each object has a **Name** unique within its map,
+`Occlusion` so canopies and roofs can cover them. Each object has a **Name** unique within its map,
 which identifies the physical chest in saves, and a string property `item_box_id`,
 which selects a reusable contents definition. Objects on any map may share a definition
 while opening independently.

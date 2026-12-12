@@ -162,8 +162,8 @@
    </data>
   </layer>
  </group>
- <group id="21" name="Foreground">
-  <layer id="12" name="Overhead" width="25" height="13">
+ <group id="21" name="Occlusion">
+  <layer id="12" name="y-sorted" width="25" height="13">
    <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

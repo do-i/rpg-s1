@@ -567,8 +567,8 @@ targeting:
       target: all_party
 
 ---
-id: alien_invader_base
-name: Alien Invader
+id: hearth_bellows_wretch
+name: Bellows Wretch
 type: demon
 rank: SS
 size: small
@@ -604,8 +604,8 @@ targeting:
   default: random_alive
 
 ---
-id: alien_invader_night_alien
-name: Night Alien
+id: tocsin_sexton
+name: Tocsin Sexton
 type: demon
 rank: SS
 size: medium
@@ -644,8 +644,8 @@ targeting:
       target: all_party
 
 ---
-id: alien_invader_red_crystal_invader
-name: Red Crystal Invader
+id: rust_weathercock
+name: Rust Weathercock
 type: demon
 rank: SS
 size: small

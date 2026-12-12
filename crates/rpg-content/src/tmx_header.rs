@@ -317,7 +317,7 @@ impl TmxTileLayer {
         self.visible
     }
 
-    /// Per-cell baseline override for variable-height objects in the foreground layer.
+    /// Per-cell baseline override for variable-height objects in the `Occlusion/y-sorted` layer.
     pub fn sort_base_y_at(&self, column: u32, row: u32) -> Option<u32> {
         self.sort_base_y_overrides.get(&(column, row)).copied()
     }
@@ -1826,7 +1826,7 @@ mod tests {
                 r#"</group>"#,
                 r#"<group id="23" name="Ground">{base}{variation}{features}{details}</group>"#,
                 r#"<group id="24" name="Environment" locked="1">{shadows}{structures}{objects}<objectgroup id="31" name="item_boxes"/></group>"#,
-                r#"<group id="25" name="Foreground" visible="0">{overhead}</group>"#,
+                r#"<group id="25" name="Occlusion" visible="0">{y_sorted}</group>"#,
             ),
             collision = grouped_layer(1, "Collision", false),
             spawn = grouped_layer(2, "spawn_tile", false),
@@ -1837,7 +1837,7 @@ mod tests {
             shadows = grouped_layer(7, "Shadows", true),
             structures = grouped_layer(8, "Structures", true),
             objects = grouped_layer(9, "Objects", true),
-            overhead = grouped_layer(10, "Overhead", true),
+            y_sorted = grouped_layer(10, "y-sorted", true),
         )
     }
 
@@ -1852,11 +1852,11 @@ mod tests {
             .map(|layer| layer.role().unwrap())
             .collect();
         assert_eq!(roles, TmxLayerRole::ALL);
-        let overhead = document
-            .tile_layer_with_role(TmxLayerRole::Overhead)
+        let y_sorted = document
+            .tile_layer_with_role(TmxLayerRole::YSorted)
             .unwrap();
-        assert_eq!(overhead.group_path(), ["Foreground"]);
-        assert!(!overhead.visible(), "a hidden group hides its layers");
+        assert_eq!(y_sorted.group_path(), ["Occlusion"]);
+        assert!(!y_sorted.visible(), "a hidden group hides its layers");
         assert!(
             document
                 .tile_layer_with_role(TmxLayerRole::Objects)
@@ -1916,7 +1916,7 @@ mod tests {
     #[test]
     fn rejects_invalid_grouped_layouts() {
         let base = grouped_layer(1, "Base", true);
-        let overhead = grouped_layer(2, "Overhead", true);
+        let y_sorted = grouped_layer(2, "y-sorted", true);
         for (children, expected) in [
             (
                 format!(
@@ -1931,9 +1931,9 @@ mod tests {
             ),
             (
                 format!(
-                    r#"<group id="8" name="Foreground">{overhead}</group><group id="9" name="Ground">{base}</group>"#
+                    r#"<group id="8" name="Occlusion">{y_sorted}</group><group id="9" name="Ground">{base}</group>"#
                 ),
-                "map has tile layer `Base` after `Overhead`; expected layout order",
+                "map has tile layer `Base` after `y-sorted`; expected layout order",
             ),
             (
                 format!(
@@ -2310,10 +2310,10 @@ mod tests {
     }
 
     #[test]
-    fn foreground_cell_baselines_validate_coordinates_and_offsets() {
+    fn y_sorted_cell_baselines_validate_coordinates_and_offsets() {
         let xml = |property: &str| {
             invented_document(&format!(
-                r#"<group id="20" name="Foreground"><layer id="1" name="Overhead" width="3" height="2"><properties>{property}</properties><data encoding="csv">1,1,0,
+                r#"<group id="20" name="Occlusion"><layer id="1" name="y-sorted" width="3" height="2"><properties>{property}</properties><data encoding="csv">1,1,0,
 0,1,0</data></layer></group>"#
             )).replace(r#"width="9" height="7""#, r#"width="3" height="2""#)
         };
@@ -2355,9 +2355,9 @@ mod tests {
     }
 
     #[test]
-    fn erasing_foreground_tiles_leaves_harmless_baseline_properties() {
+    fn erasing_y_sorted_tiles_leaves_harmless_baseline_properties() {
         let original = invented_document(
-            r#"<group id="20" name="Foreground"><layer id="1" name="Overhead" width="3" height="2">
+            r#"<group id="20" name="Occlusion"><layer id="1" name="y-sorted" width="3" height="2">
 <properties><property name="sort_base_y_overrides" value="0,0:96 1,0:64 2,0:32"/></properties>
 <data encoding="csv">1,1,1,
 0,0,0</data></layer></group>"#,
@@ -2487,7 +2487,7 @@ mod tests {
             for role in [
                 TmxLayerRole::Base,
                 TmxLayerRole::Objects,
-                TmxLayerRole::Overhead,
+                TmxLayerRole::YSorted,
                 TmxLayerRole::Collision,
             ] {
                 assert!(

@@ -1,5 +1,5 @@
 //! Layer roles: the engine meaning of each layer in the Tiled layout
-//! (`Foreground` / `Environment` / `Ground` / `Game Logic`).
+//! (`Occlusion` / `Environment` / `Ground` / `Game Logic`).
 
 use super::*;
 
@@ -10,7 +10,7 @@ const GROUP_PATHS: [&[&str]; 6] = [
     &["Game Logic", "Spawn Points"],
     &["Ground"],
     &["Environment"],
-    &["Foreground"],
+    &["Occlusion"],
 ];
 
 /// What a tile layer does for the engine, independent of the layout that named it.
@@ -26,7 +26,7 @@ pub enum TmxLayerRole {
     Shadows,
     Structures,
     Objects,
-    Overhead,
+    YSorted,
 }
 
 impl TmxLayerRole {
@@ -40,7 +40,7 @@ impl TmxLayerRole {
         Self::Shadows,
         Self::Structures,
         Self::Objects,
-        Self::Overhead,
+        Self::YSorted,
     ];
 
     /// Leaf layer name in the layout.
@@ -55,7 +55,7 @@ impl TmxLayerRole {
             Self::Shadows => "Shadows",
             Self::Structures => "Structures",
             Self::Objects => "Objects",
-            Self::Overhead => "Overhead",
+            Self::YSorted => "y-sorted",
         }
     }
 
@@ -66,7 +66,7 @@ impl TmxLayerRole {
             Self::SpawnTile => &["Game Logic", "Spawn Points"],
             Self::Base | Self::Variation | Self::Features | Self::Details => &["Ground"],
             Self::Shadows | Self::Structures | Self::Objects => &["Environment"],
-            Self::Overhead => &["Foreground"],
+            Self::YSorted => &["Occlusion"],
         }
     }
 
