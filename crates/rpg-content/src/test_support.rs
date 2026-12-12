@@ -38,3 +38,10 @@ macro_rules! scenario_file {
 pub(crate) fn scenario_package_dir() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/scenarios/rusted_kingdoms")
 }
+
+/// Scratch previews belong in `temp/`; `.gitignore` would hide them under `assets/`.
+#[test]
+fn no_scratch_preview_folder_in_game_assets() {
+    let folder = scenario_package_dir().join("media/map_previews");
+    assert!(!folder.exists(), "move {} to temp/", folder.display());
+}

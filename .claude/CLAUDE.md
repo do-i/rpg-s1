@@ -7,6 +7,7 @@
 
 # Documentation
 
+- Never create `map_previews/` or any other scratch or preview folder under `assets/`. Intermediates and renders go in `temp/`; a playable proof the owner reviews in Tiled is `media/maps/poc-<map_id>.tmx` with its tilesets in `media/tilesets/`.
 - Do not add files to `docs/`; CI fails on anything outside the allowlist in `scripts/check_docs_allowlist.py`. Do not extend that allowlist unless the repository owner explicitly asks.
 - Put short-lived plans, notes, and reports in `temp/YYYYMMDD-HHMM-description/` (gitignored), lasting reference in an existing document, and follow-up work in a GitHub issue. See `docs/DO_NOT_ADD_FILES_HERE.md`.
 
