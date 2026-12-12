@@ -2442,7 +2442,8 @@ mod tests {
         // 585 since the same day: Final Stronghold props reuse wardens-vaults tiles.
         // 31 since the same day: terrain-v8 replaced terrain-v7 in every map.
         // 591 and 32 since 2026-12-07: six Hearth Descent maps use the shared stairs tileset.
-        assert_eq!(reference_count, 592);
+        // 640 since 2026-12-12: 48 interior maps cast floor shadows from shadow.tsx.
+        assert_eq!(reference_count, 640);
         assert_eq!(distinct_sources.len(), 32);
     }
 

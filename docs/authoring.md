@@ -297,8 +297,8 @@ transparent floor cells.
 
 | Group | IDs | Layout |
 | --- | --- | --- |
-| Frequently used wood | 0, 1 | First two cells of row 1 |
-| Other wood textures | 2–12 | Rest of row 1 |
+| Frequently used wood | 0 | First cell of row 1 |
+| Other wood textures | 2–6 | Row 1; cells 1 and 7–12 are empty |
 | Nave flagstones | 16, 17, 32, 33 | 2×2, rows 2–3, columns 1–2 |
 | Aisle flagstones | 18, 19, 34, 35 | 2×2, rows 2–3, columns 3–4 |
 | Sanctuary flagstones | 20, 21, 36, 37 | 2×2, rows 2–3, columns 5–6 |
@@ -311,6 +311,9 @@ transparent floor cells.
 | Rock object with rubble base | 83–85, 99–101, 115–117, 131–133 | 3×4, rows 6–9, columns 4–6 |
 | Blue stepping stones | 88, 89, 104, 105 | 2×2, rows 6–7, columns 9–10 |
 | Additional cave ground | 128–130 | Row 9, columns 1–3 |
+
+The floor atlas holds no pre-shaded tiles. Paint the plain floor tile and put the shadow
+on the `Shadows` layer with `shadow.tsx`; a wall on the left casts tile 1.
 
 Place the rock object and rope bridges as complete blocks, and author their collision
 separately. Repeat the row `109 110 111` to extend the vertical bridge. The stamps

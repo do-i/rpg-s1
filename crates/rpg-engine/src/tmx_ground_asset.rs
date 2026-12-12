@@ -835,6 +835,7 @@ mod tests {
     const ROOF_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/roof.tsx");
     const DOOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/door.tsx");
     const WINDOWS_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/windows.tsx");
+    const SHADOW_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/shadow.tsx");
     const OUTDOOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/outdoor.tsx");
     const SHOP_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/shop.tsx");
     const INTERIOR_TSX_ASSET_PATH: &str = scenario_asset!("media/tilesets/shared/interior.tsx");
@@ -992,6 +993,7 @@ mod tests {
                 FLOOR_TSX_ASSET_PATH.to_owned(),
                 WALL_TSX_ASSET_PATH.to_owned(),
                 WINDOWS_TSX_ASSET_PATH.to_owned(),
+                SHADOW_TSX_ASSET_PATH.to_owned(),
             ]
             .into_iter()
             .collect()

@@ -6,11 +6,6 @@
    <property name="desc" value="town tile 150" />
   </properties>
  </tile>
- <tile id="1">
-  <properties>
-   <property name="desc" value="town tile 165" />
-  </properties>
- </tile>
  <tile id="2">
   <properties>
    <property name="desc" value="interior tile 28" />
@@ -34,36 +29,6 @@
  <tile id="6">
   <properties>
    <property name="desc" value="interior tile 23" />
-  </properties>
- </tile>
- <tile id="7">
-  <properties>
-   <property name="desc" value="interior tile 30" />
-  </properties>
- </tile>
- <tile id="8">
-  <properties>
-   <property name="desc" value="interior tile 31" />
-  </properties>
- </tile>
- <tile id="9">
-  <properties>
-   <property name="desc" value="interior tile 32" />
-  </properties>
- </tile>
- <tile id="10">
-  <properties>
-   <property name="desc" value="interior tile 33" />
-  </properties>
- </tile>
- <tile id="11">
-  <properties>
-   <property name="desc" value="interior tile 34" />
-  </properties>
- </tile>
- <tile id="12">
-  <properties>
-   <property name="desc" value="interior tile 35" />
   </properties>
  </tile>
  <tile id="16">

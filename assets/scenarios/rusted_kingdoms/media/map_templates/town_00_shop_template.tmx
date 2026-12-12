@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="15" height="12" tilewidth="32" tileheight="32" infinite="0" nextlayerid="17" nextobjectid="8">
- <tileset firstgid="1" source="../tilesets/shop.tsx"/>
- <tileset firstgid="573" source="../tilesets/windows.tsx"/>
- <tileset firstgid="593" source="../tilesets/interior.tsx"/>
- <tileset firstgid="939" source="../tilesets/wall.tsx"/>
- <tileset firstgid="1119" source="../tilesets/floor.tsx"/>
- <tileset firstgid="1311" source="../tilesets/collision.tsx"/>
+ <tileset firstgid="1" source="../tilesets/shared/shop.tsx"/>
+ <tileset firstgid="573" source="../tilesets/shared/windows.tsx"/>
+ <tileset firstgid="593" source="../tilesets/shared/interior.tsx"/>
+ <tileset firstgid="939" source="../tilesets/shared/wall.tsx"/>
+ <tileset firstgid="1119" source="../tilesets/shared/floor.tsx"/>
+ <tileset firstgid="1311" source="../tilesets/shared/collision.tsx"/>
+ <tileset firstgid="1312" source="../tilesets/shared/shadow.tsx"/>
  <group id="7" name="Game Logic">
   <layer id="1" name="Collision" width="15" height="12" visible="0">
    <data encoding="csv">
@@ -45,13 +46,13 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,0,
-0,1120,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,0,
+0,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,1120,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,0,
-0,0,0,0,0,0,1120,1123,1123,0,0,0,0,0,0,
-0,0,0,0,0,0,1120,1123,1123,0,0,0,0,0,0,
-0,0,0,0,0,0,1120,1123,1123,0,0,0,0,0,0,
-0,0,0,0,0,0,1120,1123,1123,0,0,0,0,0,0
+0,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,1123,0,
+0,0,0,0,0,0,1123,1123,1123,0,0,0,0,0,0,
+0,0,0,0,0,0,1123,1123,1123,0,0,0,0,0,0,
+0,0,0,0,0,0,1123,1123,1123,0,0,0,0,0,0,
+0,0,0,0,0,0,1123,1123,1123,0,0,0,0,0,0
 </data>
   </layer>
   <layer id="11" name="Variation" width="15" height="12">
@@ -111,13 +112,13 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,1313,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+0,1313,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,1313,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,1313,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,1313,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,1313,0,0,0,0,0,0,0,0
 </data>
   </layer>
   <layer id="5" name="Structures" width="15" height="12">

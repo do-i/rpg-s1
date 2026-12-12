@@ -154,3 +154,8 @@ the retired downloaded sheets or terrain-v7. The other 63 tiles are classified
 from the owner's provenance statement and recorded generation history. An
 exact-match comparison does not independently identify modified source art.
 The atlas has 90 visible tiles; see docs/asset-license-reviews.md.
+
+Baked shadow removal, 2026-12-12: cleared tile 1 (tile 0 darkened) and the
+half-shaded planks 7-12, and removed their TSX properties. Maps now paint the
+plain floor tile and cast the shadow from shadow.tsx on the Shadows layer.
+The atlas has 83 visible tiles; dimensions, other IDs and pixels are unchanged.
