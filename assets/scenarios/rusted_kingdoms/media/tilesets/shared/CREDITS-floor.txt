@@ -159,3 +159,8 @@ Baked shadow removal, 2026-12-12: cleared tile 1 (tile 0 darkened) and the
 half-shaded planks 7-12, and removed their TSX properties. Maps now paint the
 plain floor tile and cast the shadow from shadow.tsx on the Shadows layer.
 The atlas has 83 visible tiles; dimensions, other IDs and pixels are unchanged.
+
+Dark plank removal, 2026-12-12: cleared tile 0 and removed its TSX
+properties. Its 1,527 placements in 22 maps now use tile 2, the lighter
+plank. The atlas has 82 visible tiles; dimensions, other IDs and pixels are
+unchanged.

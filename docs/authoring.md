@@ -297,8 +297,8 @@ transparent floor cells.
 
 | Group | IDs | Layout |
 | --- | --- | --- |
-| Frequently used wood | 0 | First cell of row 1 |
-| Other wood textures | 2–6 | Row 1; cells 1 and 7–12 are empty |
+| Frequently used wood | 2 | Row 1, column 3 |
+| Other wood textures | 3–6 | Row 1; columns 1–2 and 8–13 are empty |
 | Nave flagstones | 16, 17, 32, 33 | 2×2, rows 2–3, columns 1–2 |
 | Aisle flagstones | 18, 19, 34, 35 | 2×2, rows 2–3, columns 3–4 |
 | Sanctuary flagstones | 20, 21, 36, 37 | 2×2, rows 2–3, columns 5–6 |
