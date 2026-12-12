@@ -5,7 +5,7 @@
 # `boss_enemy` object in zone_10_hearth_core.tmx an enemy and a completion flag.
 id: zone_10_hearth_core
 name: The Hearth
-background: zone10-bg-1280x468
+background: hearth-core-bg-1280x468
 density: 0.0
 
 boss:

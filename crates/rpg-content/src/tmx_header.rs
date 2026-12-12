@@ -2442,7 +2442,7 @@ mod tests {
         // 585 since the same day: Final Stronghold props reuse wardens-vaults tiles.
         // 31 since the same day: terrain-v8 replaced terrain-v7 in every map.
         // 591 and 32 since 2026-12-07: six Hearth Descent maps use the shared stairs tileset.
-        assert_eq!(reference_count, 591);
+        assert_eq!(reference_count, 592);
         assert_eq!(distinct_sources.len(), 32);
     }
 
@@ -2543,11 +2543,11 @@ mod tests {
 
         assert_eq!(files.len(), 91);
         assert_eq!(layer_count, 834);
-        // Includes the 66x54 rebuilt Hearth Descent floor 5.
-        assert_eq!(gid_count, 1217838);
+        // Includes the Threshold and Hearth Core redesigns.
+        assert_eq!(gid_count, 1262613);
         assert_eq!(
             flip_combination_counts,
-            [1209312, 5317, 1199, 1108, 471, 246, 177, 8]
+            [1253838, 5330, 1210, 1123, 681, 246, 177, 8]
         );
     }
 

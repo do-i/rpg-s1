@@ -70,3 +70,7 @@
 - id: zone10-bg-1280x468
   ground_rect: { x: 40, y: 351, width: 1200, height: 117 }
   # ground_rect: { x: 60, y: 300, width: 1200, height: 117 }
+
+# The Ashen Crown stands on the flagstone court in front of the recessed hearth.
+- id: hearth-core-bg-1280x468
+  ground_rect: { x: 40, y: 318, width: 1200, height: 150 }

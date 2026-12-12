@@ -423,3 +423,10 @@ Terrain v7, are referenced directly and retain their existing credits.
 
 Floor 4 reuses the Wardens’ Vaults paving and masonry and the Watch Vault
 cap tiles (ALI-2022 through ALI-2025).
+
+## Ashen Crown battle backdrop
+
+The owner approved the dedicated Hearth Core background (ALI-2062) on
+December 12, 2026. It is an author-directed OpenAI ImageGen illustration
+exported as a 1280×468 lossless WebP. The exact approved export is used by
+the Ashen Crown encounter. It follows the repository's home-grown MIT policy.
