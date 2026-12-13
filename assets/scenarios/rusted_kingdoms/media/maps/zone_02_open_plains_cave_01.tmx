@@ -292,7 +292,7 @@
   </objectgroup>
  </group>
  <group id="20" name="Occlusion">
-  <layer id="8" name="y-sorted" width="30" height="23">
+  <layer id="8" name="Walls-sortable" width="30" height="23">
    <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

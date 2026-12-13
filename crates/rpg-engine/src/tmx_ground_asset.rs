@@ -958,7 +958,7 @@ mod tests {
                 .is_some_and(TmxLayerRole::is_game_logic)
         }));
         assert!(visible_names.contains(&"Base"));
-        assert!(visible_names.contains(&"y-sorted"));
+        assert!(visible_names.contains(&"Walls-sortable"));
         let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
         assert!(
             map.visible_bundles(atlases)
@@ -1064,6 +1064,7 @@ mod tests {
                     TERRAIN_TSX_ASSET_PATH.to_owned(),
                     ROOF_TSX_ASSET_PATH.to_owned(),
                     DOOR_TSX_ASSET_PATH.to_owned(),
+                    SHADOW_TSX_ASSET_PATH.to_owned(),
                 ]
                 .into_iter()
                 .collect()
@@ -1132,7 +1133,7 @@ mod tests {
                     (5, "Shadows"),
                     (6, "Structures"),
                     (7, "Objects"),
-                    (8, "y-sorted")
+                    (8, "Walls-sortable")
                 ]
             );
             let collision = map
@@ -1197,7 +1198,7 @@ mod tests {
                 .iter()
                 .map(|(tile, _, _)| tile.layer_index())
                 .collect::<std::collections::BTreeSet<_>>(),
-            [1, 3, 6, 7, 8].into_iter().collect()
+            [1, 3, 5, 6, 7, 8].into_iter().collect()
         );
         for (tile, sprite, transform) in rendered {
             let expected = tmx_tile_center(tile.column(), tile.row(), 32, 32);
@@ -1212,7 +1213,7 @@ mod tests {
                 "Shadows",
                 "Structures",
                 "Objects",
-                "y-sorted",
+                "Walls-sortable",
             ];
             assert_eq!(
                 transform.translation.z,
@@ -1220,13 +1221,9 @@ mod tests {
                     names[tile.layer_index()],
                     tile.global_id().checked_sub(outdoor_first_gid),
                 ) {
-                    ("y-sorted", Some(0..=3)) => world_entity_y_z(expected.y, 48.0),
-                    ("y-sorted", Some(16..=19)) => world_entity_y_z(expected.y, 16.0),
-                    _ => tile_layer_z(
-                        tile.layer_index(),
-                        names[tile.layer_index()] == "y-sorted",
-                        640.0,
-                    ),
+                    ("Walls-sortable", Some(0..=3)) => world_entity_y_z(expected.y, 48.0),
+                    ("Walls-sortable", _) => world_entity_y_z(expected.y, 16.0),
+                    _ => static_tile_z(tile.layer_index()),
                 }
             );
             assert_eq!(
@@ -1313,7 +1310,6 @@ mod tests {
             "media/maps/town_02_millhaven.tmx",
         ] {
             let handle = load_map(&mut app, path);
-            set_test_layer_name(&mut app, &handle, path, "y-sorted", "Crowns-sortable");
             let maps = app.world().resource::<Assets<TmxGroundAsset>>();
             let map = maps.get(&handle).unwrap();
             let document = map.document();
@@ -1331,7 +1327,7 @@ mod tests {
             let y_sorted = document
                 .tile_layers()
                 .iter()
-                .find(|layer| layer.name() == "Crowns-sortable")
+                .find(|layer| layer.name() == "Walls-sortable")
                 .unwrap();
             let is_roof = |column: u32, row: u32| {
                 y_sorted
@@ -1464,9 +1460,8 @@ mod tests {
     }
 
     #[test]
-    fn shrine_column_hides_characters_behind_its_upper_tiles_but_not_in_front_of_its_base() {
-        use crate::scenario_spatial::{Position, collision_occupancy::CollisionOccupancy};
-        use crate::world_player::WorldPlayerMotion;
+    fn shrine_column_art_sorts_without_blocking_its_walkable_projection() {
+        use crate::scenario_spatial::collision_occupancy::CollisionOccupancy;
 
         let mut app = ground_app();
         let handle = load_map(&mut app, "media/maps/town_01_ardel_shrine.tmx");
@@ -1476,30 +1471,24 @@ mod tests {
         let collision = CollisionOccupancy::from_tmx_document(document).unwrap();
         let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
         let bundles = map.visible_bundles(atlases).unwrap();
-        assert!(bundles.iter().all(|bundle| {
-            document.tile_layers()[bundle.tile.layer_index()].role()
-                != Some(TmxLayerRole::Collision)
-        }));
-        let column_tile = |row| {
-            bundles
+
+        for row in 2..=5 {
+            let tile = bundles
                 .iter()
                 .find(|bundle| {
                     bundle.tile.column() == 2
                         && bundle.tile.row() == row
                         && document.tile_layers()[bundle.tile.layer_index()].name()
-                            == if row == 5 { "Objects" } else { "y-sorted" }
+                            == "Walls-sortable"
                 })
-                .unwrap()
-        };
-        let behind = WorldPlayerMotion::from_tile(Position::new(2, 4));
-        let in_front = WorldPlayerMotion::from_tile(Position::new(2, 6));
-        let behind_z = world_entity_y_z(behind.sprite_center_world(0.0).y, 32.0);
-        let in_front_z = world_entity_y_z(in_front.sprite_center_world(0.0).y, 32.0);
-        for row in [3, 4] {
-            assert!(column_tile(row).transform.translation.z > behind_z);
-            assert_eq!(collision.is_open(2, row as i32), Some(true));
+                .unwrap();
+            assert_eq!(
+                tile.transform.translation.z,
+                world_entity_y_z(-((row + 1) as f32 * 32.0), 0.0)
+            );
         }
-        assert!(column_tile(5).transform.translation.z < in_front_z);
+        assert_eq!(collision.is_open(2, 3), Some(true));
+        assert_eq!(collision.is_open(2, 4), Some(true));
         assert_eq!(collision.is_blocked(2, 5), Some(true));
         assert_eq!(collision.is_open(2, 6), Some(true));
     }
@@ -1512,7 +1501,6 @@ mod tests {
         let mut app = ground_app();
         let path = "media/maps/zone_01_starting_forest.tmx";
         let handle = load_map(&mut app, path);
-        set_test_layer_name(&mut app, &handle, path, "y-sorted", "Crowns-sortable");
         let maps = app.world().resource::<Assets<TmxGroundAsset>>();
         let map = maps.get(&handle).unwrap();
         let document = map.document();
@@ -1546,7 +1534,7 @@ mod tests {
                         bundle.tile.column() == column
                             && bundle.tile.row() == row
                             && document.tile_layers()[bundle.tile.layer_index()].name()
-                                == "Crowns-sortable"
+                                == "Walls-sortable"
                     })
                     .expect("each connected crown row renders in y-sorted");
                 assert_eq!(
@@ -1577,7 +1565,6 @@ mod tests {
         ] {
             let mut app = ground_app();
             let handle = load_map(&mut app, path);
-            set_test_layer_name(&mut app, &handle, path, "y-sorted", "Crowns-sortable");
             let maps = app.world().resource::<Assets<TmxGroundAsset>>();
             let map = maps.get(&handle).unwrap();
             let document = map.document();
@@ -1608,7 +1595,7 @@ mod tests {
                                     && document.tile_layers()[bundle.tile.layer_index()].role()
                                         == Some(TmxLayerRole::SortableArt)
                             })
-                            .expect("all connecting crown tiles render in y-sorted");
+                            .expect("all connecting crown tiles render in Walls-sortable");
                         assert_eq!(tile.transform.translation.z, baseline);
                         assert!(baseline > behind_z && baseline < front_z);
                         assert_eq!(

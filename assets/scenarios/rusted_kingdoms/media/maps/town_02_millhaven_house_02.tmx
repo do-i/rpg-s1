@@ -131,7 +131,7 @@
   </layer>
  </group>
  <group id="16" name="Occlusion">
-  <layer id="6" name="y-sorted" width="10" height="9">
+  <layer id="6" name="Walls-sortable" width="10" height="9">
    <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,

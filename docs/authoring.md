@@ -26,7 +26,7 @@ path and in this order; the loader rejects anything else.
 
 ```text
 Occlusion             group
-└── y-sorted          tile layer
+└── Walls-sortable    tile layer
 Environment           group
 ├── item_boxes        object layer
 ├── Objects           tile layer
@@ -48,7 +48,7 @@ Game Logic            group
 
 | Layer | Rendering | Movement |
 | --- | --- | --- |
-| `y-sorted` | Tiles with a sort base draw relative to actors; other tiles draw above actors | Does not block |
+| `Walls-sortable` | Visible art sorts relative to actors at its footing | Does not block |
 | `item_boxes` | Chest tile objects below overhead art | Paint collision beneath each chest's center tile |
 | `Objects` | Below characters; candles, signs, low objects, and object bases | Does not block |
 | `Structures` | Below Objects; walls, buildings, and fixed supporting surfaces | Does not block |
@@ -164,12 +164,12 @@ such as `ancient_ruins/`. Use `shared/` for general-purpose sets and
   Freestanding low furniture and fallen logs stay in `Objects`.
 - Continue interior floor tiles beneath separated furniture to avoid transparent gaps.
 
-**Tall objects:** place the upper tiles in `y-sorted`, the bottom tiles in
-`Objects`, and the solid footprint in `Collision`. For a three-tile-tall column,
-the upper two tiles can cover a character while their floor cells remain walkable.
-The bottom tile is drawn below characters and its cell is blocked, so a character
-standing below that base appears in front of it. Wall-backed furniture keeps the
-wall's collision even where its upper artwork is in `y-sorted`.
+**Tall objects:** put the full artwork on a sortable layer, and paint the solid
+footprint in `Collision`. Trees, columns, and other props can share
+`Environment / Objects-sortable` wherever their artwork occupies different
+cells. Add another sortable layer when two art tiles need to overlap in the
+same cell. Keep fixed, low props in `Objects`; place static overhead art in
+an unsuffixed layer under `Occlusion`.
 
 ## Buildings and doorways
 

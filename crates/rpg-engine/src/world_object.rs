@@ -464,8 +464,10 @@ fn drive_world_object_load(
             );
             let above_occlusion = map
                 .document()
-                .tile_layers_with_role(crate::tmx_header::TmxLayerRole::YSorted)
-                .any(|(index, _)| index < placement.tile_layer_index);
+                .tile_layers()
+                .iter()
+                .take(placement.tile_layer_index)
+                .any(|layer| layer.group_path() == ["Occlusion"]);
             let z = if above_occlusion {
                 world_entity_y_z(
                     -(map.document().header().height() as f32 * TILE_SIZE as f32),
