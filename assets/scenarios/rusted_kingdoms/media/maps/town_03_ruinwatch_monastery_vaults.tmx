@@ -45,13 +45,6 @@
       <property name="target_position_y" type="int" value="16"/>
      </properties>
     </object>
-    <object id="2" name="poc-ruinwatch_excavation" x="100" y="616" width="24" height="16">
-     <properties>
-      <property name="target_map" value="poc-ruinwatch_excavation"/>
-      <property name="target_position_x" type="int" value="12"/>
-      <property name="target_position_y" type="int" value="22"/>
-     </properties>
-    </object>
    </objectgroup>
   </group>
   <group id="9" name="Spawn Points"/>

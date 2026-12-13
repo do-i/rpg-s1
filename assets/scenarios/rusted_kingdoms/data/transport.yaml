@@ -57,7 +57,6 @@ regions:
       - { id: town_03_ruinwatch, outdoor: true }
       - { id: town_03_ruinwatch_inn }
       - { id: town_03_ruinwatch_monastery_vaults }
-      - { id: poc-ruinwatch_excavation }
       - { id: town_03_ruinwatch_shop }
       - { id: town_03_ruinwatch_shop_weapon }
       - { id: town_03_ruinwatch_shop_armor }

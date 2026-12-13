@@ -2339,7 +2339,7 @@ mod tests {
                 .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
         }
 
-        assert_eq!(files.len(), 93);
+        assert_eq!(files.len(), 91);
     }
 
     #[test]
@@ -2459,8 +2459,8 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 93);
-        assert_eq!(parsed_documents, 93);
+        assert_eq!(files.len(), 91);
+        assert_eq!(parsed_documents, 91);
         // Zero: every shipped map references its tilesets externally, so the parser's inline
         // branch has no production exercise; keep the count asserted so that reappearing is a decision rather than a surprise.
         assert_eq!(inline_tilesets, 0);
@@ -2477,8 +2477,8 @@ mod tests {
         // 591 and 32 since 2026-12-07: six Hearth Descent maps use the shared stairs tileset.
         // 640 since 2026-12-12: 48 interior maps cast floor shadows from shadow.tsx.
         // The excavation and spiral previews are also present in the playable map directory.
-        assert_eq!(reference_count, 655);
-        assert_eq!(distinct_sources.len(), 33);
+        assert_eq!(reference_count, 648);
+        assert_eq!(distinct_sources.len(), 32);
     }
 
     #[test]
@@ -2522,23 +2522,20 @@ mod tests {
                     layer.name()
                 );
             }
-            // A pattern walkthrough can contain only ground, collision, and sortable walls.
-            if !logical.as_str().ends_with("/poc-pattern-11-spiral.tmx") {
-                assert!(
-                    document
-                        .tile_layer_with_role(TmxLayerRole::Structures)
-                        .or_else(|| document.tile_layer_with_role(TmxLayerRole::Features))
-                        .is_some(),
-                    "{logical}: missing an architecture or terrain layer"
-                );
-                assert!(
-                    document
-                        .tile_layer_with_role(TmxLayerRole::Objects)
-                        .or_else(|| document.tile_layer_with_role(TmxLayerRole::SortableArt))
-                        .is_some(),
-                    "{logical}: missing an objects or sortable art layer"
-                );
-            }
+            assert!(
+                document
+                    .tile_layer_with_role(TmxLayerRole::Structures)
+                    .or_else(|| document.tile_layer_with_role(TmxLayerRole::Features))
+                    .is_some(),
+                "{logical}: missing an architecture or terrain layer"
+            );
+            assert!(
+                document
+                    .tile_layer_with_role(TmxLayerRole::Objects)
+                    .or_else(|| document.tile_layer_with_role(TmxLayerRole::SortableArt))
+                    .is_some(),
+                "{logical}: missing an objects or sortable art layer"
+            );
             for role in [TmxLayerRole::Base, TmxLayerRole::Collision] {
                 assert!(
                     document.tile_layer_with_role(role).is_some(),
@@ -2592,12 +2589,12 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 93);
-        assert_eq!(layer_count, 757);
-        assert_eq!(gid_count, 952806);
+        assert_eq!(files.len(), 91);
+        assert_eq!(layer_count, 746);
+        assert_eq!(gid_count, 946466);
         assert_eq!(
             flip_combination_counts,
-            [943670, 5681, 1213, 1126, 730, 199, 179, 8]
+            [937391, 5677, 1210, 1123, 681, 199, 177, 8]
         );
     }
 
@@ -2665,16 +2662,16 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 93);
-        assert_eq!(portal_groups, 91);
+        assert_eq!(files.len(), 91);
+        assert_eq!(portal_groups, 90);
         assert_eq!(boss_groups, 11);
         assert_eq!(box_groups, 19);
-        assert_eq!(objects, 265);
+        assert_eq!(objects, 263);
         assert_eq!(zero_sized_objects, 4);
-        assert_eq!(runtime_portals, 184);
-        assert_eq!(properties, 620);
-        assert_eq!(property_strings, 252);
-        assert_eq!(property_integers, 368);
+        assert_eq!(runtime_portals, 182);
+        assert_eq!(properties, 614);
+        assert_eq!(property_strings, 250);
+        assert_eq!(property_integers, 364);
         assert_eq!(property_floats, 0);
         assert_eq!(property_booleans, 0);
     }
