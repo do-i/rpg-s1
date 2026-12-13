@@ -1852,7 +1852,7 @@ mod tests {
                     grouped_layer(12, "Decoration-sortable", true),
                 ),
             )
-            .replace("name=\"y-sorted\"", "name=\"Walls-sortable\"");
+            .replace("name=\"y-sorted\"", "name=\"Structures-sortable\"");
         let document =
             parse_tmx_map_document(&invented_document(&children), &invented_path()).unwrap();
         let sortable = document
@@ -1864,7 +1864,7 @@ mod tests {
             [
                 "Architecture-sortable",
                 "Decoration-sortable",
-                "Walls-sortable"
+                "Structures-sortable"
             ]
         );
         assert!(
@@ -2515,8 +2515,12 @@ mod tests {
                 .iter()
                 .filter(|layer| layer.group_path() == ["Occlusion"])
             {
-                assert_eq!(layer.name(), "Walls-sortable", "{logical}: occlusion layer");
-                assert_eq!(layer.role(), Some(TmxLayerRole::SortableArt));
+                assert_eq!(
+                    layer.role(),
+                    Some(TmxLayerRole::SortableArt),
+                    "{logical}: occlusion layer {}",
+                    layer.name()
+                );
             }
             // A pattern walkthrough can contain only ground, collision, and sortable walls.
             if !logical.as_str().ends_with("/poc-pattern-11-spiral.tmx") {
@@ -2530,7 +2534,9 @@ mod tests {
                 assert!(
                     document
                         .tile_layer_with_role(TmxLayerRole::Objects)
-                        .is_some()
+                        .or_else(|| document.tile_layer_with_role(TmxLayerRole::SortableArt))
+                        .is_some(),
+                    "{logical}: missing an objects or sortable art layer"
                 );
             }
             for role in [TmxLayerRole::Base, TmxLayerRole::Collision] {
@@ -2587,11 +2593,11 @@ mod tests {
         }
 
         assert_eq!(files.len(), 93);
-        assert_eq!(layer_count, 832);
-        assert_eq!(gid_count, 1219431);
+        assert_eq!(layer_count, 831);
+        assert_eq!(gid_count, 1217681);
         assert_eq!(
             flip_combination_counts,
-            [1210383, 5593, 1213, 1126, 730, 199, 179, 8]
+            [1208545, 5681, 1213, 1126, 730, 199, 179, 8]
         );
     }
 

@@ -958,7 +958,7 @@ mod tests {
                 .is_some_and(TmxLayerRole::is_game_logic)
         }));
         assert!(visible_names.contains(&"Base"));
-        assert!(visible_names.contains(&"Walls-sortable"));
+        assert!(visible_names.contains(&"Structures-sortable"));
         let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
         assert!(
             map.visible_bundles(atlases)
@@ -1133,7 +1133,7 @@ mod tests {
                     (5, "Shadows"),
                     (6, "Structures"),
                     (7, "Objects"),
-                    (8, "Walls-sortable")
+                    (8, "Structures-sortable")
                 ]
             );
             let collision = map
@@ -1213,7 +1213,7 @@ mod tests {
                 "Shadows",
                 "Structures",
                 "Objects",
-                "Walls-sortable",
+                "Structures-sortable",
             ];
             assert_eq!(
                 transform.translation.z,
@@ -1221,8 +1221,8 @@ mod tests {
                     names[tile.layer_index()],
                     tile.global_id().checked_sub(outdoor_first_gid),
                 ) {
-                    ("Walls-sortable", Some(0..=3)) => world_entity_y_z(expected.y, 48.0),
-                    ("Walls-sortable", _) => world_entity_y_z(expected.y, 16.0),
+                    ("Structures-sortable", Some(0..=3)) => world_entity_y_z(expected.y, 48.0),
+                    ("Structures-sortable", _) => world_entity_y_z(expected.y, 16.0),
                     _ => static_tile_z(tile.layer_index()),
                 }
             );
@@ -1327,7 +1327,7 @@ mod tests {
             let y_sorted = document
                 .tile_layers()
                 .iter()
-                .find(|layer| layer.name() == "Walls-sortable")
+                .find(|layer| layer.name() == "Structures-sortable")
                 .unwrap();
             let is_roof = |column: u32, row: u32| {
                 y_sorted
@@ -1412,7 +1412,7 @@ mod tests {
                 .document()
                 .tile_layers()
                 .iter()
-                .find(|layer| matches!(layer.name(), "Walls" | "Walls-sortable"))
+                .find(|layer| matches!(layer.name(), "Walls" | "Structures-sortable"))
                 .unwrap();
             bundles
                 .iter()
@@ -1431,7 +1431,7 @@ mod tests {
         }
 
         // Change the name in memory while keeping the art and its TSX baselines.
-        set_test_layer_name(&mut app, &handle, path, "Walls-sortable", "Walls");
+        set_test_layer_name(&mut app, &handle, path, "Structures-sortable", "Walls");
         let fixed = wall_depths(&app);
         assert_eq!(fixed[&2], fixed[&3]);
         assert_eq!(fixed[&3], fixed[&4]);
@@ -1479,7 +1479,7 @@ mod tests {
                     bundle.tile.column() == 2
                         && bundle.tile.row() == row
                         && document.tile_layers()[bundle.tile.layer_index()].name()
-                            == "Walls-sortable"
+                            == "Structures-sortable"
                 })
                 .unwrap();
             assert_eq!(
@@ -1534,7 +1534,7 @@ mod tests {
                         bundle.tile.column() == column
                             && bundle.tile.row() == row
                             && document.tile_layers()[bundle.tile.layer_index()].name()
-                                == "Walls-sortable"
+                                == "Structures-sortable"
                     })
                     .expect("each connected crown row renders in y-sorted");
                 assert_eq!(
@@ -1595,7 +1595,7 @@ mod tests {
                                     && document.tile_layers()[bundle.tile.layer_index()].role()
                                         == Some(TmxLayerRole::SortableArt)
                             })
-                            .expect("all connecting crown tiles render in Walls-sortable");
+                            .expect("all connecting crown tiles render in Structures-sortable");
                         assert_eq!(tile.transform.translation.z, baseline);
                         assert!(baseline > behind_z && baseline < front_z);
                         assert_eq!(

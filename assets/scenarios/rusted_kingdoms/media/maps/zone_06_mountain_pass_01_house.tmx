@@ -189,7 +189,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
   </layer>
-  <layer id="3" name="Objects" width="22" height="17">
+  <layer id="3" name="Decorations" width="22" height="17">
    <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -212,7 +212,7 @@
   </layer>
  </group>
  <group id="17" name="Occlusion">
-  <layer id="4" name="Walls-sortable" width="22" height="17">
+  <layer id="4" name="Structures-sortable" width="22" height="17">
    <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

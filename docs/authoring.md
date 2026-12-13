@@ -26,10 +26,11 @@ path and in this order; the loader rejects anything else.
 
 ```text
 Occlusion             group
-└── Walls-sortable    tile layer
+├── Structures-sortable    tile layer
+└── Overlaps-sortable      optional tile layer
 Environment           group
 ├── item_boxes        object layer
-├── Objects           tile layer
+├── Decorations       tile layer
 ├── Structures        tile layer
 └── Shadows           tile layer
 Ground                group
@@ -48,10 +49,10 @@ Game Logic            group
 
 | Layer | Rendering | Movement |
 | --- | --- | --- |
-| `Walls-sortable` | Visible art sorts relative to actors at its footing | Does not block |
+| `Structures-sortable` | Visible art sorts relative to actors at its footing | Does not block |
 | `item_boxes` | Chest tile objects below overhead art | Paint collision beneath each chest's center tile |
-| `Objects` | Below characters; candles, signs, low objects, and object bases | Does not block |
-| `Structures` | Below Objects; walls, buildings, and fixed supporting surfaces | Does not block |
+| `Decorations` | Below characters; candles, signs, low objects, and object bases | Does not block |
+| `Structures` | Below Decorations; walls, buildings, and fixed supporting surfaces | Does not block |
 | `Shadows` | Cast shadows above the ground, below structures | Does not block |
 | `Details` | Flat ground scatter (flowers, pebbles) that must stay under structures | Does not block |
 | `Features` | Paths and terrain overlays, where needed | Does not block |
@@ -66,10 +67,10 @@ Group and layer names are exact and case-sensitive, and each appears at most onc
 map. **New layer or group names require the owner's explicit permission.** Discuss a
 layout that cannot fit these layers before adding one.
 
-- `Objects` draws above `Structures` so signs and cookware can sit on walls and
+- `Decorations` draws above `Structures` so signs and cookware can sit on walls and
   counters. `Details` is for new ground scatter that must stay *under* structures, not
   for decoration.
-- `item_boxes` lives in `Environment` after `Objects`, so chests draw above the floor
+- `item_boxes` lives in `Environment` after `Decorations`, so chests draw above the floor
   and below `Occlusion`.
 - Groups may set only `id`, `name`, `visible` and `locked`. The loader rejects offsets,
   opacity, tint and parallax on a group rather than ignoring them.
@@ -156,20 +157,24 @@ such as `ancient_ruins/`. Use `shared/` for general-purpose sets and
 
 - Put terrain artwork in `Features` and its opaque backing in `Base`. Keep
   structural tiles in `Structures`, above terrain on every map.
-- Keep wall tiles in `Structures` and candles or signs in `Objects`. Their
+- Keep wall tiles in `Structures` and candles or signs in `Decorations`. Their
   transparent pixels reveal the wall beneath, so an inn sign can share a cell with
   its building wall.
 - Fixed surfaces can support decoration in the same cell: a kitchen counter belongs
-  in `Structures` when separate cookware occupies `Objects` above it.
-  Freestanding low furniture and fallen logs stay in `Objects`.
+  in `Structures` when separate cookware occupies `Decorations` above it.
+  Freestanding low furniture and fallen logs stay in `Decorations`. Older maps
+  may use the equivalent `Objects` layer.
 - Continue interior floor tiles beneath separated furniture to avoid transparent gaps.
+
+Keep every complete object instance on one art layer. When two instances overlap,
+move the whole rear instance to a secondary layer so it stays together.
 
 **Tall objects:** put the full artwork on a sortable layer, and paint the solid
 footprint in `Collision`. Trees, columns, and other props can share
-`Environment / Objects-sortable` wherever their artwork occupies different
-cells. Add another sortable layer when two art tiles need to overlap in the
-same cell. Keep fixed, low props in `Objects`; place static overhead art in
-an unsuffixed layer under `Occlusion`.
+`Occlusion / Structures-sortable` wherever their artwork occupies different
+cells. Put whole rear objects on `Occlusion / Overlaps-sortable` when they share
+cells with front objects. Place it directly below `Structures-sortable` in Tiled. Keep fixed, low props in `Decorations` and place static
+overhead art in an unsuffixed layer under `Occlusion`.
 
 ## Buildings and doorways
 
@@ -195,7 +200,7 @@ behind him. Append the exact suffix `-sortable` to an art layer in any of
 those three groups to sort its tiles against Aric's feet.
 
 For example, Pattern 11 puts the wall cap, face, and base artwork together
-in `Occlusion / Walls-sortable`. Keep fixed and sortable artwork in separate
+in `Occlusion / Structures-sortable`. Keep fixed and sortable artwork in separate
 layers when they occur in the same group. Put the visible tiles of trees, walls,
 and buildings that Aric can walk around on sortable layers, so he can pass
 behind and in front of the whole object. Red `Collision` tiles still control

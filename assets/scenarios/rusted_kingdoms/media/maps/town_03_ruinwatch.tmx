@@ -366,7 +366,7 @@
   </layer>
  </group>
  <group id="23" name="Occlusion">
-  <layer id="13" name="Walls-sortable" width="61" height="31">
+  <layer id="13" name="Structures-sortable" width="61" height="31">
    <properties>
     <property name="sort_base_y_overrides" value="40,0:96 41,0:96"/>
    </properties>

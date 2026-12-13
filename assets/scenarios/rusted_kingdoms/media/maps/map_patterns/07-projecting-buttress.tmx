@@ -43,7 +43,7 @@
  </group>
  <group id="5" name="Environment" />
  <group id="6" name="Occlusion">
-  <layer id="7" name="Walls-sortable" width="15" height="13">
+  <layer id="7" name="Structures-sortable" width="15" height="13">
    <properties>
     <property name="sort_base_y_overrides" value="2,4:96 2,5:64 2,6:32 3,4:96 3,5:64 3,6:32 4,4:96 4,5:64 4,6:32 5,4:96 5,5:64 5,6:32 6,4:96 6,5:96 6,6:96 6,7:64 6,8:32 7,4:96 7,5:96 7,6:96 7,7:64 7,8:32 8,4:96 8,5:96 8,6:96 8,7:64 8,8:32 9,4:96 9,5:64 9,6:32 10,4:96 10,5:64 10,6:32 11,4:96 11,5:64 11,6:32 12,4:96 12,5:64 12,6:32" />
    </properties>

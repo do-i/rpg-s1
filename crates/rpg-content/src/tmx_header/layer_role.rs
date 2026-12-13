@@ -56,7 +56,7 @@ impl TmxLayerRole {
             Self::Details => "Details",
             Self::Shadows => "Shadows",
             Self::Structures => "Structures",
-            Self::Objects => "Objects",
+            Self::Objects => "Decorations",
             Self::YSorted => "y-sorted",
             Self::SortableArt => "*-sortable",
         }
@@ -124,7 +124,8 @@ impl TmxTileLayer {
         }
         TmxLayerRole::ALL.into_iter().find(|role| {
             (role.layer_name() == self.name
-                || (*role == TmxLayerRole::YSorted && self.name == "Walls"))
+                || (*role == TmxLayerRole::YSorted && self.name == "Walls")
+                || (*role == TmxLayerRole::Objects && self.name == "Objects"))
                 && path_matches(&self.group_path, role.group_path())
         })
     }
