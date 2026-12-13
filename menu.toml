@@ -57,6 +57,15 @@ tags = ["run", "map", "debug", "ardel", "position", "author"]
 description = "Validate the debug start and launch directly on a walkable Ardel tile"
 
 [[items]]
+id = "run-map-pattern-11"
+label = "Run map - Pattern 11 spiral"
+key = "1"
+command = ["./target/debug/rpg-s1", "play", "rusted_kingdoms", "--start-map", "poc-pattern-11-spiral", "--start-position", "3,19", "--party-preset", "solo"]
+group = "Play"
+tags = ["run", "map", "debug", "pattern", "spiral", "y-sort"]
+description = "Start Aric solo at the south entrance of the Pattern 11 spiral"
+
+[[items]]
 id = "record-author-check"
 label = "Record - Author check"
 key = "c"

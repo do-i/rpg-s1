@@ -212,6 +212,20 @@ The layer's string property `sort_base_y_overrides` holds whitespace-separated
   (`32`) baseline: a walkable upper crown must still cover a player behind it. A base
   drawn in `Objects` also counts when determining the baseline.
 
+### Wall sorting with footing markers
+
+Pattern 11 uses `Occlusion / Walls` for visible wall art and the hidden
+`Game Logic / y-sorted` layer for blue footing markers from `sort-bases.tsx`.
+Paint the markers on the tile cells where the walls meet the floor. The bottom
+edge of a marked cell is its sort baseline. The red `Collision` layer still
+controls movement.
+
+On maps with a marker layer, artwork with no marker in its connected column
+sorts at its own bottom edge unless the tileset provides a baseline. When wall
+faces overlap in one column, a reusable tileset baseline limits how far down
+the renderer looks for the footing. Existing maps can still use
+`Occlusion / y-sorted` for artwork and retain their existing sorting behavior.
+
 ## Treasure boxes
 
 Chests are tile objects in the `item_boxes` object layer inside `Environment`, below

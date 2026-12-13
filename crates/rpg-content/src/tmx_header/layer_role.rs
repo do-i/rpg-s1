@@ -19,6 +19,7 @@ const GROUP_PATHS: [&[&str]; 6] = [
 pub enum TmxLayerRole {
     Collision,
     SpawnTile,
+    SortBases,
     Base,
     Variation,
     Features,
@@ -30,9 +31,10 @@ pub enum TmxLayerRole {
 }
 
 impl TmxLayerRole {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Collision,
         Self::SpawnTile,
+        Self::SortBases,
         Self::Base,
         Self::Variation,
         Self::Features,
@@ -48,6 +50,7 @@ impl TmxLayerRole {
         match self {
             Self::Collision => "Collision",
             Self::SpawnTile => "spawn_tile",
+            Self::SortBases => "y-sorted",
             Self::Base => "Base",
             Self::Variation => "Variation",
             Self::Features => "Features",
@@ -62,7 +65,7 @@ impl TmxLayerRole {
     /// Enclosing groups of this role's layer in the layout, outermost first.
     pub const fn group_path(self) -> &'static [&'static str] {
         match self {
-            Self::Collision => &["Game Logic"],
+            Self::Collision | Self::SortBases => &["Game Logic"],
             Self::SpawnTile => &["Game Logic", "Spawn Points"],
             Self::Base | Self::Variation | Self::Features | Self::Details => &["Ground"],
             Self::Shadows | Self::Structures | Self::Objects => &["Environment"],
@@ -72,7 +75,7 @@ impl TmxLayerRole {
 
     /// Gameplay data layers that never render as artwork.
     pub const fn is_game_logic(self) -> bool {
-        matches!(self, Self::Collision | Self::SpawnTile)
+        matches!(self, Self::Collision | Self::SpawnTile | Self::SortBases)
     }
 }
 
@@ -107,7 +110,9 @@ impl TmxTileLayer {
     /// The engine role this layer's name and placement select, if any.
     pub fn role(&self) -> Option<TmxLayerRole> {
         TmxLayerRole::ALL.into_iter().find(|role| {
-            role.layer_name() == self.name && path_matches(&self.group_path, role.group_path())
+            (role.layer_name() == self.name
+                || (*role == TmxLayerRole::YSorted && self.name == "Walls"))
+                && path_matches(&self.group_path, role.group_path())
         })
     }
 }

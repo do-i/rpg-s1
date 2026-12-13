@@ -265,6 +265,7 @@ impl TmxGroundAsset {
         let ranges =
             TmxTilesetRanges::try_new(references).map_err(StaticLayerBuildError::GidResolution)?;
         let header = self.document.header();
+        let sort_bases = self.document.tile_layer_with_role(TmxLayerRole::SortBases);
         let capacity = layer_indices.iter().fold(0usize, |capacity, &index| {
             capacity.saturating_add(self.document.tile_layers()[index].gids().len())
         });
@@ -305,10 +306,19 @@ impl TmxGroundAsset {
                     let center =
                         tmx_tile_center(column, row, header.tile_width(), header.tile_height());
                     let z = if is_occlusion_layer(layer)
-                        && let Some(base_y) = layer
-                            .sort_base_y_at(column, row)
-                            .or_else(|| atlas.metadata().sort_base_y(resolved.local_id()))
-                    {
+                        && let Some(base_y) = layer.sort_base_y_at(column, row).or_else(|| {
+                            let tile_base = atlas.metadata().sort_base_y(resolved.local_id());
+                            sort_bases.map_or(tile_base, |bases| {
+                                Some(guided_sort_base(
+                                    bases,
+                                    layer,
+                                    column,
+                                    row,
+                                    header.tile_height(),
+                                    tile_base,
+                                ))
+                            })
+                        }) {
                         // Keep every row of an object at one baseline. This draws the full
                         // transparent silhouette above actors behind it and below actors in front.
                         world_entity_y_z(
@@ -423,7 +433,38 @@ fn tile_layer_z(layer_index: usize, occlusion: bool, map_pixel_height: f32) -> f
     }
 }
 
-/// The `Occlusion/y-sorted` layer.
+/// Find an authored footing in the same column. A reusable tile baseline bounds
+/// the search when projected wall faces overlap. Plain art follows contiguous cells.
+fn guided_sort_base(
+    bases: &TmxTileLayer,
+    art: &TmxTileLayer,
+    column: u32,
+    row: u32,
+    tile_height: u32,
+    tile_base: Option<u32>,
+) -> u32 {
+    let marked = |r| bases.gid_at(column, r).is_some_and(|gid| !gid.is_empty());
+    if let Some(pixel_offset) = tile_base {
+        let last = row
+            .saturating_add((pixel_offset / tile_height).saturating_sub(1))
+            .min(bases.height() - 1);
+        return (row..=last)
+            .rev()
+            .find(|&r| marked(r))
+            .map_or(pixel_offset, |r| (r - row + 1) * tile_height);
+    }
+    for r in row..bases.height() {
+        if marked(r) {
+            return (r - row + 1) * tile_height;
+        }
+        if art.gid_at(column, r).is_none_or(|gid| gid.is_empty()) {
+            break;
+        }
+    }
+    tile_height
+}
+
+/// The actor-occluding layer under `Occlusion`.
 fn is_occlusion_layer(layer: &TmxTileLayer) -> bool {
     layer.role() == Some(TmxLayerRole::YSorted)
 }
@@ -676,7 +717,9 @@ pub(crate) fn visible_layer_indices(document: &TmxMapDocument) -> Vec<usize> {
         .tile_layers()
         .iter()
         .enumerate()
-        .filter_map(|(index, layer)| layer.visible().then_some(index))
+        .filter_map(|(index, layer)| {
+            (layer.visible() && layer.role() != Some(TmxLayerRole::SortBases)).then_some(index)
+        })
         .collect()
 }
 
@@ -1401,6 +1444,52 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn spiral_walls_sort_at_their_marked_footings() {
+        let mut app = ground_app();
+        let handle = load_map(&mut app, "media/maps/map_patterns/11-one-tile-spiral.tmx");
+        let maps = app.world().resource::<Assets<TmxGroundAsset>>();
+        let map = maps.get(&handle).unwrap();
+        let walls = map
+            .document()
+            .tile_layer_with_role(TmxLayerRole::YSorted)
+            .unwrap();
+        let markers = map
+            .document()
+            .tile_layer_with_role(TmxLayerRole::SortBases)
+            .unwrap();
+        assert_eq!(walls.name(), "Walls");
+        assert_eq!(markers.name(), "y-sorted");
+        let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
+        let bundles = map.visible_bundles(atlases).unwrap();
+        assert!(
+            bundles
+                .iter()
+                .all(|bundle| bundle.tile.layer_id() != markers.id())
+        );
+        let wall_z = |column, row| {
+            bundles
+                .iter()
+                .find(|bundle| {
+                    bundle.tile.layer_id() == walls.id()
+                        && bundle.tile.column() == column
+                        && bundle.tile.row() == row
+                })
+                .unwrap()
+                .transform
+                .translation
+                .z
+        };
+        // The cap, face and footing share a baseline. On the side return the
+        // neighboring projected courses reach different footing rows.
+        let footing_z = world_entity_y_z(-160.0, 0.0);
+        for row in 2..=4 {
+            assert_eq!(wall_z(3, row), footing_z);
+        }
+        assert_eq!(wall_z(2, 2), footing_z);
+        assert_eq!(wall_z(2, 3), world_entity_y_z(-192.0, 0.0));
     }
 
     #[test]
