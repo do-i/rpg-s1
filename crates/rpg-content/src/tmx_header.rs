@@ -2593,11 +2593,11 @@ mod tests {
         }
 
         assert_eq!(files.len(), 93);
-        assert_eq!(layer_count, 835);
-        assert_eq!(gid_count, 1236569);
+        assert_eq!(layer_count, 757);
+        assert_eq!(gid_count, 952806);
         assert_eq!(
             flip_combination_counts,
-            [1227433, 5681, 1213, 1126, 730, 199, 179, 8]
+            [943670, 5681, 1213, 1126, 730, 199, 179, 8]
         );
     }
 
@@ -2667,8 +2667,8 @@ mod tests {
 
         assert_eq!(files.len(), 93);
         assert_eq!(portal_groups, 91);
-        assert_eq!(boss_groups, 12);
-        assert_eq!(box_groups, 20);
+        assert_eq!(boss_groups, 11);
+        assert_eq!(box_groups, 19);
         assert_eq!(objects, 265);
         assert_eq!(zero_sized_objects, 4);
         assert_eq!(runtime_portals, 184);

@@ -112,7 +112,6 @@
     </object>
    </objectgroup>
   </group>
-  <group id="5" name="Spawn Points"/>
  </group>
  <group id="6" name="Ground">
   <layer id="7" name="Base" width="92" height="80">
