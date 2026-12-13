@@ -1842,6 +1842,39 @@ mod tests {
     }
 
     #[test]
+    fn sortable_art_layers_can_share_groups_with_fixed_art() {
+        let children = grouped_children()
+            .replace(
+                "<objectgroup id=\"31\"",
+                &format!(
+                    "{}{}<objectgroup id=\"31\"",
+                    grouped_layer(11, "Architecture-sortable", true),
+                    grouped_layer(12, "Decoration-sortable", true),
+                ),
+            )
+            .replace("name=\"y-sorted\"", "name=\"Walls-sortable\"");
+        let document =
+            parse_tmx_map_document(&invented_document(&children), &invented_path()).unwrap();
+        let sortable = document
+            .tile_layers_with_role(TmxLayerRole::SortableArt)
+            .map(|(_, layer)| layer.name())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            sortable,
+            [
+                "Architecture-sortable",
+                "Decoration-sortable",
+                "Walls-sortable"
+            ]
+        );
+        assert!(
+            document
+                .tile_layer_with_role(TmxLayerRole::Structures)
+                .is_some()
+        );
+    }
+
+    #[test]
     fn parses_grouped_layout_roles_paths_and_inherited_visibility() {
         let document =
             parse_tmx_map_document(&invented_document(&grouped_children()), &invented_path())

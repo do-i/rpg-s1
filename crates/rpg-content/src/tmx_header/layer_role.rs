@@ -19,7 +19,6 @@ const GROUP_PATHS: [&[&str]; 6] = [
 pub enum TmxLayerRole {
     Collision,
     SpawnTile,
-    SortBases,
     Base,
     Variation,
     Features,
@@ -28,13 +27,14 @@ pub enum TmxLayerRole {
     Structures,
     Objects,
     YSorted,
+    SortableArt,
 }
 
 impl TmxLayerRole {
-    pub const ALL: [Self; 11] = [
+    /// Canonical layer roles in layout order. Sortable artwork uses authored order.
+    pub const ALL: [Self; 10] = [
         Self::Collision,
         Self::SpawnTile,
-        Self::SortBases,
         Self::Base,
         Self::Variation,
         Self::Features,
@@ -50,7 +50,6 @@ impl TmxLayerRole {
         match self {
             Self::Collision => "Collision",
             Self::SpawnTile => "spawn_tile",
-            Self::SortBases => "y-sorted",
             Self::Base => "Base",
             Self::Variation => "Variation",
             Self::Features => "Features",
@@ -59,23 +58,25 @@ impl TmxLayerRole {
             Self::Structures => "Structures",
             Self::Objects => "Objects",
             Self::YSorted => "y-sorted",
+            Self::SortableArt => "*-sortable",
         }
     }
 
     /// Enclosing groups of this role's layer in the layout, outermost first.
     pub const fn group_path(self) -> &'static [&'static str] {
         match self {
-            Self::Collision | Self::SortBases => &["Game Logic"],
+            Self::Collision => &["Game Logic"],
             Self::SpawnTile => &["Game Logic", "Spawn Points"],
             Self::Base | Self::Variation | Self::Features | Self::Details => &["Ground"],
             Self::Shadows | Self::Structures | Self::Objects => &["Environment"],
             Self::YSorted => &["Occlusion"],
+            Self::SortableArt => &[],
         }
     }
 
     /// Gameplay data layers that never render as artwork.
     pub const fn is_game_logic(self) -> bool {
-        matches!(self, Self::Collision | Self::SpawnTile | Self::SortBases)
+        matches!(self, Self::Collision | Self::SpawnTile)
     }
 }
 
@@ -109,6 +110,18 @@ impl TmxTileLayer {
 
     /// The engine role this layer's name and placement select, if any.
     pub fn role(&self) -> Option<TmxLayerRole> {
+        if self.group_path.len() == 1
+            && matches!(
+                self.group_path[0].as_str(),
+                "Ground" | "Environment" | "Occlusion"
+            )
+            && self
+                .name
+                .strip_suffix("-sortable")
+                .is_some_and(|name| !name.is_empty())
+        {
+            return Some(TmxLayerRole::SortableArt);
+        }
         TmxLayerRole::ALL.into_iter().find(|role| {
             (role.layer_name() == self.name
                 || (*role == TmxLayerRole::YSorted && self.name == "Walls"))
@@ -150,6 +163,7 @@ pub(super) fn validate_layout(
     offset: u64,
 ) -> Result<(), TmxMapDocumentError> {
     let mut previous: Option<TmxLayerRole> = None;
+    let mut sortable_names = HashSet::new();
     for layer in &document.tile_layers {
         let Some(role) = layer.role().filter(|_| !layer.group_path.is_empty()) else {
             return Err(TmxMapDocumentError::new(
@@ -161,6 +175,19 @@ pub(super) fn validate_layout(
                 ),
             ));
         };
+        if role == TmxLayerRole::SortableArt {
+            if !sortable_names.insert((layer.group_path(), layer.name())) {
+                return Err(TmxMapDocumentError::new(
+                    offset,
+                    format!(
+                        "duplicate sortable layer `{}` at `{}`",
+                        layer.name(),
+                        display_path(&layer.group_path)
+                    ),
+                ));
+            }
+            continue;
+        }
         if let Some(previous) = previous
             && previous >= role
         {

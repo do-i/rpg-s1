@@ -189,42 +189,28 @@ positions.
 
 ## Occlusion and Y-sorting
 
-`Occlusion/y-sorted` lets tiles draw in front of or behind an actor according to their
-authored sort base. Tiles without a sort base draw above actors and world objects.
-Hiding the layer or its group disables its artwork.
+Unsuffixed tile layers under `Occlusion` draw at a fixed depth in front of
+Aric. Unsuffixed art under `Ground` and `Environment` draws at a fixed depth
+behind him. Append the exact suffix `-sortable` to an art layer in any of
+those three groups to sort its tiles against Aric's feet.
 
-For trees, keep all four tiles in `y-sorted`, including the lower canopy pixels that
-share tiles with the trunk. The TSX integer property `sort_base_y` sets the sorting
-baseline in map pixels below each tile's top edge: `64` for the upper row and `32` for
-the lower row. Both rows then sort at the same root position, so characters behind the
-tree are covered and characters in front are drawn above it. Tiles without the property
-stay fixed overhead art.
+For example, Pattern 11 puts the wall cap, face, and base artwork together
+in `Occlusion / Walls-sortable`. Keep fixed and sortable artwork in separate
+layers when they occur in the same group. Put the visible tiles of trees, walls,
+and buildings that Aric can walk around on sortable layers, so he can pass
+behind and in front of the whole object. Red `Collision` tiles still control
+movement.
 
-Taller trees use repeated crown rows, as in the Starting Forest and Corrupted Forest.
-The layer's string property `sort_base_y_overrides` holds whitespace-separated
-`column,row:pixel_offset` entries in zero-based map coordinates. For example,
-`13,4:96 13,5:64 13,6:32` places three rows at one root baseline.
+A sortable tile defaults to sorting at the bottom edge of its cell. For a
+multi-row prop, set the TSX integer property `sort_base_y` in pixels from each
+tile's top edge so the entire prop sorts at one footing. A three-tile-high
+wall can use offsets of 96, 64, and 32 pixels from top to bottom. Solid wall
+footings should align with the collision tiles. The existing per-cell
+`sort_base_y_overrides` property still takes precedence on sortable layers
+if a placement needs an exception.
 
-- An entry overrides the TSX baseline only at its occupied cell.
-- Entries on empty cells are ignored, so erasing tiles does not prevent map loading.
-  Duplicate or out-of-bounds coordinates and negative or malformed offsets are errors.
-- Crowns sort at their actual root or bottom edge. Do not give upper tiles a one-row
-  (`32`) baseline: a walkable upper crown must still cover a player behind it. A base
-  drawn in `Objects` also counts when determining the baseline.
-
-### Wall sorting with footing markers
-
-Pattern 11 uses `Occlusion / Walls` for visible wall art and the hidden
-`Game Logic / y-sorted` layer for blue footing markers from `sort-bases.tsx`.
-Paint the markers on the tile cells where the walls meet the floor. The bottom
-edge of a marked cell is its sort baseline. The red `Collision` layer still
-controls movement.
-
-On maps with a marker layer, artwork with no marker in its connected column
-sorts at its own bottom edge unless the tileset provides a baseline. When wall
-faces overlap in one column, a reusable tileset baseline limits how far down
-the renderer looks for the footing. Existing maps can still use
-`Occlusion / y-sorted` for artwork and retain their existing sorting behavior.
+To walk Pattern 11 in game, run
+`scripts/map-pattern-test.sh 11-one-tile-spiral` after building the debug game.
 
 ## Treasure boxes
 

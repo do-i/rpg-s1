@@ -1972,10 +1972,8 @@ Everything not listed above. Shared fields for every row:
 | ALI-2072 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/rust_weathercock-status.tsx` | `745b8df1fda098a23c5c915ecd13468e88ceb31d14f1da1edfa0d1f9df85ec40` | Tiled tileset / rust_weathercock v2 status sheet |
 | ALI-2073 | AI-generated (Grok), author-directed | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/rust_weathercock-attack.png` | `060f18c8a5ee5403c2ff493cec357715823db269712c0752ec8fb50e9fcfad8f` | enemy battler sheet / rust_weathercock v2 attack poses; 512x256 transparent PNG, 2 attack tiles of 256px |
 | ALI-2074 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/rust_weathercock-attack.tsx` | `0c95c3e27d50fbd067c883596731784a63e4609b2cf84fd4954cc562387fca3c` | Tiled tileset / rust_weathercock v2 attack sheet |
-| ALI-2075 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/sort-bases.png` | `f6dfa82ef963e08420584d852c821018ff79a6cdcb49627892cf01c54a471a83` | image / blue Y-sort footing marker |
-| ALI-2076 | author / Codex | `assets/scenarios/rusted_kingdoms/media/tilesets/shared/sort-bases.tsx` | `adf5e3c631bee9fddc7687b3f2aebc9cf58b86168d0a425543ad87c69a56a97c` | Tiled tileset / Y-sort footing marker |
-| ALI-2077 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/map_patterns/11-one-tile-spiral.tmx` | `1ebf04eb70a47f3a8e5e3d016e602ee0edabe608a9f4cba58658fee29780babf` | Tiled authoring pattern / one-tile spiral with Y-sort footing markers |
-| ALI-2078 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/poc-pattern-11-spiral.tmx` | `6917966054fdd7481be8c14784c29acb08b90e3ae264eda573d4d47f0c4e932d` | Tiled map / playable Pattern 11 sorting preview |
+| ALI-2077 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/map_patterns/11-one-tile-spiral.tmx` | `b749162ca24c324d068e4dc0e79fe20b08b27089f6635a939387e82c6c5a0917` | Tiled authoring pattern / one-tile spiral with suffix-based wall sorting |
+| ALI-2078 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/poc-pattern-11-spiral.tmx` | `db4d80b73870e7cb4bf9e297b86e4550a49b93da344cef955b2d91da665e707b` | Tiled map / playable Pattern 11 sorting preview |
 | ALI-2079 | author / Codex | `assets/scenarios/rusted_kingdoms/data/maps/poc-pattern-11-spiral.yaml` | `98ab718f5222c9aa43f89bd59aa3c28fd8c726db7b3af7a81dc15d6694a668ad` | Map metadata / playable Pattern 11 sorting preview |
 
 ## Third-party: LPC attribution records
