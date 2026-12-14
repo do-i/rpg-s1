@@ -32,7 +32,10 @@ pub(crate) const CHARACTER_COLLISION_WIDTH: f32 = 20.0;
 pub(crate) const CHARACTER_COLLISION_HEIGHT: f32 = 18.0;
 pub(crate) const CHARACTER_COLLISION_OFFSET_X: f32 = 22.0;
 pub(crate) const CHARACTER_COLLISION_OFFSET_Y: f32 = 41.0;
-const PLAYER_SPRITE_HALF_HEIGHT: f32 = 32.0;
+/// The player Y-sorts at its collision centre, below the sprite centre. Its feet can never cross
+/// a wall's collision edge, so it cannot sort past a footing it cannot walk past.
+pub(crate) const PLAYER_SORT_OFFSET: f32 =
+    CHARACTER_COLLISION_OFFSET_Y + CHARACTER_COLLISION_HEIGHT / 2.0 - CHARACTER_SPRITE_SIZE / 2.0;
 
 /// Loads and owns the one visible World player for the active session.
 pub(crate) struct WorldPlayerPlugin;
@@ -560,8 +563,7 @@ fn spawn_world_player(
         .pending_motion
         .unwrap_or_else(|| WorldPlayerMotion::from_tile(tile));
     let visual_y = -(motion.top_left().y + CHARACTER_SPRITE_SIZE / 2.0);
-    let translation =
-        motion.sprite_center_world(world_entity_y_z(visual_y, PLAYER_SPRITE_HALF_HEIGHT));
+    let translation = motion.sprite_center_world(world_entity_y_z(visual_y, PLAYER_SORT_OFFSET));
 
     // Publish only after the atlas, image dependency, strict character profile, runtime map, selected
     // base frame, and world position have all succeeded.
@@ -586,7 +588,7 @@ fn spawn_world_player(
 
 fn update_world_player_y_order(mut players: Query<&mut Transform, With<WorldPlayer>>) {
     for mut transform in &mut players {
-        let z = world_entity_y_z(transform.translation.y, PLAYER_SPRITE_HALF_HEIGHT);
+        let z = world_entity_y_z(transform.translation.y, PLAYER_SORT_OFFSET);
         if transform.translation.z != z {
             transform.translation.z = z;
         }
@@ -789,7 +791,7 @@ mod tests {
     }
 
     #[test]
-    fn moving_player_depth_tracks_sprite_bottom_without_changing_world_xy() {
+    fn moving_player_depth_tracks_collision_centre_without_changing_world_xy() {
         let mut app = App::new();
         let player = app
             .world_mut()
@@ -800,7 +802,7 @@ mod tests {
             .run_system_once(update_world_player_y_order)
             .unwrap();
         let first = *app.world().entity(player).get::<Transform>().unwrap();
-        assert_eq!(first.translation, Vec3::new(80.0, -48.0, 10.08));
+        assert_eq!(first.translation, Vec3::new(80.0, -48.0, 10.066));
 
         app.world_mut()
             .entity_mut(player)
@@ -812,7 +814,7 @@ mod tests {
             .run_system_once(update_world_player_y_order)
             .unwrap();
         let second = app.world().entity(player).get::<Transform>().unwrap();
-        assert_eq!(second.translation, Vec3::new(80.0, -240.0, 10.272));
+        assert_eq!(second.translation, Vec3::new(80.0, -240.0, 10.258));
         assert!(second.translation.z > first.translation.z);
     }
 
@@ -832,7 +834,7 @@ mod tests {
             .unwrap()
             .translation
             .z;
-        assert_eq!(settled, 10.08);
+        assert_eq!(settled, 10.066);
 
         let mut transforms = app
             .world_mut()
@@ -878,7 +880,7 @@ mod tests {
         wait_for_status(&mut app, WorldPlayerSpawnStatus::Spawned);
 
         let (entity, transform, atlas_index) = one_player(&mut app);
-        assert_eq!(transform.translation, Vec3::new(464.0, -158.0, 10.19));
+        assert_eq!(transform.translation, Vec3::new(464.0, -158.0, 10.176));
         assert_eq!(atlas_index, 18);
         assert_eq!(player_count(&mut app), 1);
         assert_eq!(
@@ -1021,7 +1023,7 @@ mod tests {
         wait_for_status(&mut app, WorldPlayerSpawnStatus::Spawned);
 
         let (_, transform, atlas_index) = one_player(&mut app);
-        assert_eq!(transform.translation, Vec3::new(112.0, -222.0, 10.254));
+        assert_eq!(transform.translation, Vec3::new(112.0, -222.0, 10.24));
         assert_eq!(atlas_index, 9);
     }
 

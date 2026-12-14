@@ -112,7 +112,7 @@ fn move_world_player(
     let visual_y = -(motion.top_left().y + crate::world_player::CHARACTER_SPRITE_SIZE / 2.0);
     let z = crate::tmx_ground_asset::world_entity_y_z(
         visual_y,
-        crate::world_player::CHARACTER_SPRITE_SIZE / 2.0,
+        crate::world_player::PLAYER_SORT_OFFSET,
     );
     player_transform.translation = motion.sprite_center_world(z);
 }
