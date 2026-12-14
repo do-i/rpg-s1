@@ -1820,7 +1820,7 @@ mod tests {
     fn grouped_children() -> String {
         format!(
             concat!(
-                r#"<group id="20" name="Game Logic">{collision}"#,
+                r#"<group id="20" name="Game Logic">{collision}{sort_break}"#,
                 r#"<group id="21" name="Triggers"><objectgroup id="30" name="portals"/></group>"#,
                 r#"<group id="22" name="Spawn Points">{spawn}<objectgroup id="32" name="boss_enemy"/></group>"#,
                 r#"</group>"#,
@@ -1829,6 +1829,7 @@ mod tests {
                 r#"<group id="25" name="Occlusion" visible="0">{y_sorted}</group>"#,
             ),
             collision = grouped_layer(1, "Collision", false),
+            sort_break = grouped_layer(11, "Sort Break", false),
             spawn = grouped_layer(2, "spawn_tile", false),
             base = grouped_layer(3, "Base", true),
             variation = grouped_layer(4, "Variation", true),
@@ -1914,9 +1915,9 @@ mod tests {
         assert_eq!(
             groups,
             [
-                ("portals", "Game Logic/Triggers".to_owned(), 1),
-                ("boss_enemy", "Game Logic/Spawn Points".to_owned(), 2),
-                ("item_boxes", "Environment".to_owned(), 9),
+                ("portals", "Game Logic/Triggers".to_owned(), 2),
+                ("boss_enemy", "Game Logic/Spawn Points".to_owned(), 3),
+                ("item_boxes", "Environment".to_owned(), 10),
             ]
         );
     }

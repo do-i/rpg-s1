@@ -269,6 +269,8 @@ impl TmxGroundAsset {
             capacity.saturating_add(self.document.tile_layers()[index].gids().len())
         });
         let mut bundles = Vec::with_capacity(capacity);
+        let collision = self.document.tile_layer_with_role(TmxLayerRole::Collision);
+        let sort_break = self.document.tile_layer_with_role(TmxLayerRole::SortBreak);
 
         for &layer_index in layer_indices {
             let layer = &self.document.tile_layers()[layer_index];
@@ -305,10 +307,14 @@ impl TmxGroundAsset {
                     let center =
                         tmx_tile_center(column, row, header.tile_width(), header.tile_height());
                     let z = if layer.role() == Some(TmxLayerRole::SortableArt) {
-                        let base_y = layer
-                            .sort_base_y_at(column, row)
-                            .or_else(|| atlas.metadata().sort_base_y(resolved.local_id()))
-                            .unwrap_or(header.tile_height());
+                        let base_y = derived_sort_base_y(
+                            layer,
+                            collision,
+                            sort_break,
+                            column,
+                            row,
+                            header.tile_height(),
+                        );
                         world_entity_y_z(
                             center.y,
                             base_y as f32 - header.tile_height() as f32 / 2.0,
@@ -398,6 +404,72 @@ pub(crate) struct StaticMapTileBundle {
 /// Marks the one fixed-canvas camera owned by the active static World map.
 #[derive(Component)]
 pub(crate) struct WorldMapCamera;
+
+/// Pixels from a sortable tile's top edge to the footing it sorts at.
+///
+/// The footing comes only from map layout. Walk down this column through the unbroken
+/// run of tiles on the same sortable layer and use the bottom of the first run of
+/// Collision cells, so stacked objects keep their own roots. Collision that already
+/// continues above the object's top tile belongs to something behind it, such as a
+/// wall behind a column, and is skipped unless the object has no other footing. A tile
+/// with no collision beneath it sorts at its own bottom edge.
+fn derived_sort_base_y(
+    layer: &TmxTileLayer,
+    collision: Option<&TmxTileLayer>,
+    sort_break: Option<&TmxTileLayer>,
+    column: u32,
+    row: u32,
+    tile_height: u32,
+) -> u32 {
+    let occupied =
+        |layer: &TmxTileLayer, r: u32| layer.gid_at(column, r).is_some_and(|gid| !gid.is_empty());
+    let Some(collision) = collision else {
+        return tile_height;
+    };
+    // A Sort Break cell starts a new object: the art above it is a different object.
+    let marked = |r: u32| sort_break.is_some_and(|layer| occupied(layer, r));
+    let mut top = row;
+    while !marked(top) && top > 0 && occupied(layer, top - 1) {
+        top -= 1;
+    }
+    let mut bottom = row;
+    while bottom + 1 < layer.height() && occupied(layer, bottom + 1) && !marked(bottom + 1) {
+        bottom += 1;
+    }
+    let art = |r: u32| r >= top && r <= bottom;
+    // Collision under a Sort Break cell belongs to the object above, whose base it covers.
+    let blocked = |r: u32| occupied(collision, r) && !(r == top && marked(r));
+    // Rows of a blocked run that starts above the object's top: background collision.
+    let mut background_end = None;
+    if top > 0 && !marked(top) && occupied(collision, top - 1) {
+        let mut r = top;
+        while art(r) && blocked(r) {
+            background_end = Some(r);
+            r += 1;
+        }
+    }
+    let mut own = None;
+    let mut r = background_end.map_or(row, |end| (end + 1).max(row));
+    while art(r) {
+        if blocked(r) {
+            own = Some(r);
+        } else if own.is_some() {
+            break;
+        }
+        r += 1;
+    }
+    let next = bottom + 1;
+    let footing = own
+        .or(background_end.filter(|&end| end >= row))
+        .or((next < layer.height() && marked(next) && occupied(collision, next)).then_some(next));
+    // No collision: art cut off by a Sort Break stands on the break; anything else on its own edge.
+    let unblocked = if next < layer.height() && marked(next) {
+        (bottom - row + 1) * tile_height
+    } else {
+        tile_height
+    };
+    footing.map_or(unblocked, |blocked| (blocked - row + 1) * tile_height)
+}
 
 /// Places a dynamic entity in the shared bottom-of-sprite Y-sort band.
 pub(crate) fn world_entity_y_z(world_y: f32, sprite_half_height: f32) -> f32 {
@@ -1117,7 +1189,7 @@ mod tests {
         let mut app = ground_app();
         let map_handle = load_ardel(&mut app);
 
-        let (expected_count, outdoor_first_gid) = {
+        let (expected_count, sortable_base_y) = {
             let maps = app.world().resource::<Assets<TmxGroundAsset>>();
             let map = maps.get(&map_handle).unwrap();
             assert_eq!(
@@ -1165,16 +1237,17 @@ mod tests {
                     .windows(2)
                     .all(|pair| { pair[0].tile.layer_index() <= pair[1].tile.layer_index() })
             );
-            let outdoor_first_gid = map
-                .document()
-                .external_tilesets()
-                .iter()
-                .find(|reference| {
-                    reference.source().as_str() == "media/tilesets/shared/outdoor.tsx"
+            let document = map.document();
+            let sortable = &document.tile_layers()[8];
+            let collision = document.tile_layer_with_role(TmxLayerRole::Collision);
+            let sortable_base_y = (0..sortable.height())
+                .flat_map(|row| (0..sortable.width()).map(move |column| (column, row)))
+                .map(|(column, row)| {
+                    let base_y = derived_sort_base_y(sortable, collision, None, column, row, 32);
+                    ((column, row), base_y)
                 })
-                .unwrap()
-                .first_gid();
-            (expected_count, outdoor_first_gid)
+                .collect::<BTreeMap<_, _>>();
+            (expected_count, sortable_base_y)
         };
         *app.world_mut().resource_mut::<StaticMapRenderState>() = StaticMapRenderState {
             map_id: Some("town_01_ardel".to_owned()),
@@ -1217,12 +1290,11 @@ mod tests {
             ];
             assert_eq!(
                 transform.translation.z,
-                match (
-                    names[tile.layer_index()],
-                    tile.global_id().checked_sub(outdoor_first_gid),
-                ) {
-                    ("Structures-sortable", Some(0..=3)) => world_entity_y_z(expected.y, 48.0),
-                    ("Structures-sortable", _) => world_entity_y_z(expected.y, 16.0),
+                match names[tile.layer_index()] {
+                    "Structures-sortable" => world_entity_y_z(
+                        expected.y,
+                        sortable_base_y[&(tile.column(), tile.row())] as f32 - 16.0,
+                    ),
                     _ => static_tile_z(tile.layer_index()),
                 }
             );
@@ -1438,6 +1510,38 @@ mod tests {
         assert!(fixed[&4] > actor_in_front);
     }
 
+    #[test]
+    fn sort_break_starts_the_next_spiral_wall_on_a_shared_row() {
+        let mut app = ground_app();
+        let handle = load_map(&mut app, "media/maps/map_patterns/11-one-tile-spiral.tmx");
+        let maps = app.world().resource::<Assets<TmxGroundAsset>>();
+        let map = maps.get(&handle).unwrap();
+        let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
+        let wall = map
+            .document()
+            .tile_layer_with_role(TmxLayerRole::SortableArt)
+            .unwrap();
+        let depths: BTreeMap<_, _> = map
+            .visible_bundles(atlases)
+            .unwrap()
+            .iter()
+            .filter(|bundle| bundle.tile.layer_id() == wall.id() && bundle.tile.column() == 5)
+            .map(|bundle| (bundle.tile.row(), bundle.transform.translation.z))
+            .collect();
+
+        // Row 4 holds the inner wall's cap over the outer wall's base and collision.
+        let outer = world_entity_y_z(-160.0, 0.0);
+        let inner = world_entity_y_z(-224.0, 0.0);
+        let actor_on_row_5 = world_entity_y_z(-184.0, 0.0);
+        assert!(outer < actor_on_row_5 && actor_on_row_5 < inner);
+        for row in 2..=3 {
+            assert_eq!(depths[&row], outer, "row {row}");
+        }
+        for row in 4..=6 {
+            assert_eq!(depths[&row], inner, "row {row}");
+        }
+    }
+
     fn set_test_layer_name(
         app: &mut App,
         handle: &Handle<TmxGroundAsset>,
@@ -1482,10 +1586,8 @@ mod tests {
                             == "Structures-sortable"
                 })
                 .unwrap();
-            assert_eq!(
-                tile.transform.translation.z,
-                world_entity_y_z(-((row + 1) as f32 * 32.0), 0.0)
-            );
+            // The whole column sorts at the bottom of its blocked base on row 5.
+            assert_eq!(tile.transform.translation.z, world_entity_y_z(-192.0, 0.0));
         }
         assert_eq!(collision.is_open(2, 3), Some(true));
         assert_eq!(collision.is_open(2, 4), Some(true));

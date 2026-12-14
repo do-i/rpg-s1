@@ -18,6 +18,7 @@ const GROUP_PATHS: [&[&str]; 6] = [
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum TmxLayerRole {
     Collision,
+    SortBreak,
     SpawnTile,
     Base,
     Variation,
@@ -32,8 +33,9 @@ pub enum TmxLayerRole {
 
 impl TmxLayerRole {
     /// Canonical layer roles in layout order. Sortable artwork uses authored order.
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Collision,
+        Self::SortBreak,
         Self::SpawnTile,
         Self::Base,
         Self::Variation,
@@ -49,6 +51,7 @@ impl TmxLayerRole {
     pub const fn layer_name(self) -> &'static str {
         match self {
             Self::Collision => "Collision",
+            Self::SortBreak => "Sort Break",
             Self::SpawnTile => "spawn_tile",
             Self::Base => "Base",
             Self::Variation => "Variation",
@@ -65,7 +68,7 @@ impl TmxLayerRole {
     /// Enclosing groups of this role's layer in the layout, outermost first.
     pub const fn group_path(self) -> &'static [&'static str] {
         match self {
-            Self::Collision => &["Game Logic"],
+            Self::Collision | Self::SortBreak => &["Game Logic"],
             Self::SpawnTile => &["Game Logic", "Spawn Points"],
             Self::Base | Self::Variation | Self::Features | Self::Details => &["Ground"],
             Self::Shadows | Self::Structures | Self::Objects => &["Environment"],
@@ -76,7 +79,7 @@ impl TmxLayerRole {
 
     /// Gameplay data layers that never render as artwork.
     pub const fn is_game_logic(self) -> bool {
-        matches!(self, Self::Collision | Self::SpawnTile)
+        matches!(self, Self::Collision | Self::SortBreak | Self::SpawnTile)
     }
 }
 
