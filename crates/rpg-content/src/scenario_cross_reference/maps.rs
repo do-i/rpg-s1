@@ -193,6 +193,44 @@ impl<'a> Validator<'a> {
         }
     }
 
+    /// Maps carry no hidden data: an object property must be a portal target or an item box id.
+    pub(super) fn validate_tmx_custom_properties(&mut self, logical: &str) {
+        let Some(xml) = self.read_text(logical) else {
+            return;
+        };
+        let Ok(path) = ScenarioRelativePath::try_from(logical) else {
+            return;
+        };
+        // Unparseable maps are reported by the loaders that need them.
+        let Ok(document) = crate::tmx_header::parse_tmx_map_document(&xml, &path) else {
+            return;
+        };
+        let mut unlisted = Vec::new();
+        for group in document.object_groups() {
+            for object in group.objects() {
+                for property in object.properties() {
+                    if !crate::tmx_header::ALLOWED_MAP_PROPERTIES.contains(&property.name()) {
+                        unlisted.push((
+                            format!("{}.{}", group.name(), object.id()),
+                            property.name().to_owned(),
+                        ));
+                    }
+                }
+            }
+        }
+        for (field, name) in unlisted {
+            self.error(
+                "tmx.custom_property",
+                logical,
+                field,
+                format!(
+                    "custom property `{name}` is not allowed; maps may only carry {}",
+                    crate::tmx_header::ALLOWED_MAP_PROPERTIES.join(", ")
+                ),
+            );
+        }
+    }
+
     pub(super) fn validate_tmx_item_boxes(&mut self, logical: &str) {
         let Some(xml) = self.read_text(logical) else {
             return;

@@ -408,8 +408,9 @@ impl<'a> Validator<'a> {
                 && let Some(stem) = path.file_stem().and_then(|stem| stem.to_str())
             {
                 index.maps.insert(stem.to_owned());
+                let logical = format!("{}/{stem}.tmx", index.tmx_root);
+                self.validate_tmx_custom_properties(&logical);
                 if self.catalogs.item_boxes.is_some() {
-                    let logical = format!("{}/{stem}.tmx", index.tmx_root);
                     self.validate_tmx_item_boxes(&logical);
                 }
             }

@@ -271,9 +271,19 @@ impl TmxGroundAsset {
         let mut bundles = Vec::with_capacity(capacity);
         let collision = self.document.tile_layer_with_role(TmxLayerRole::Collision);
         let sort_break = self.document.tile_layer_with_role(TmxLayerRole::SortBreak);
+        let sortable_layers: Vec<&TmxTileLayer> = self
+            .document
+            .tile_layers_with_role(TmxLayerRole::SortableArt)
+            .map(|(_, layer)| layer)
+            .collect();
 
         for &layer_index in layer_indices {
             let layer = &self.document.tile_layers()[layer_index];
+            let other_sortables: Vec<&TmxTileLayer> = sortable_layers
+                .iter()
+                .copied()
+                .filter(|other| other.id() != layer.id())
+                .collect();
             for row in 0..layer.height() {
                 for column in 0..layer.width() {
                     let gid = layer
@@ -311,6 +321,7 @@ impl TmxGroundAsset {
                             layer,
                             collision,
                             sort_break,
+                            &other_sortables,
                             column,
                             row,
                             header.tile_height(),
@@ -417,6 +428,7 @@ fn derived_sort_base_y(
     layer: &TmxTileLayer,
     collision: Option<&TmxTileLayer>,
     sort_break: Option<&TmxTileLayer>,
+    other_sortables: &[&TmxTileLayer],
     column: u32,
     row: u32,
     tile_height: u32,
@@ -437,8 +449,21 @@ fn derived_sort_base_y(
         bottom += 1;
     }
     let art = |r: u32| r >= top && r <= bottom;
+    // Collision belongs to the sortable layer whose object ends on it: when this object's art
+    // continues below a blocked run while another sortable layer's art stops there, the run is
+    // that other object's footing (a tree root behind a roof), not this one's.
+    let foreign = |r: u32| {
+        let mut end = r;
+        while end + 1 < layer.height() && occupied(collision, end + 1) {
+            end += 1;
+        }
+        art(end + 1)
+            && other_sortables
+                .iter()
+                .any(|other| occupied(other, end) && !occupied(other, end + 1))
+    };
     // Collision under a Sort Break cell belongs to the object above, whose base it covers.
-    let blocked = |r: u32| occupied(collision, r) && !(r == top && marked(r));
+    let blocked = |r: u32| occupied(collision, r) && !(r == top && marked(r)) && !foreign(r);
     // Rows of a blocked run that starts above the object's top: background collision.
     let mut background_end = None;
     if top > 0 && !marked(top) && occupied(collision, top - 1) {
@@ -1243,7 +1268,8 @@ mod tests {
             let sortable_base_y = (0..sortable.height())
                 .flat_map(|row| (0..sortable.width()).map(move |column| (column, row)))
                 .map(|(column, row)| {
-                    let base_y = derived_sort_base_y(sortable, collision, None, column, row, 32);
+                    let base_y =
+                        derived_sort_base_y(sortable, collision, None, &[], column, row, 32);
                     ((column, row), base_y)
                 })
                 .collect::<BTreeMap<_, _>>();
@@ -1539,6 +1565,41 @@ mod tests {
         }
         for row in 4..=6 {
             assert_eq!(depths[&row], inner, "row {row}");
+        }
+    }
+
+    #[test]
+    fn tree_root_behind_a_tower_belongs_to_the_overlaps_layer() {
+        let mut app = ground_app();
+        let handle = load_map(&mut app, "media/maps/zone_04_ancient_ruins_01_gate.tmx");
+        let maps = app.world().resource::<Assets<TmxGroundAsset>>();
+        let map = maps.get(&handle).unwrap();
+        let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
+        let bundles = map.visible_bundles(atlases).unwrap();
+        let depths = |name: &str| -> BTreeMap<u32, f32> {
+            let layer = map
+                .document()
+                .tile_layers()
+                .iter()
+                .find(|layer| layer.name() == name)
+                .unwrap();
+            bundles
+                .iter()
+                .filter(|bundle| bundle.tile.layer_id() == layer.id() && bundle.tile.column() == 30)
+                .map(|bundle| (bundle.tile.row(), bundle.transform.translation.z))
+                .collect()
+        };
+
+        // Column 30: the tree's root collision (row 13) sits inside the tower's art.
+        let tower = depths("Structures-sortable");
+        let tree = depths("Overlaps-sortable");
+        let tower_base = world_entity_y_z(-27.0 * 32.0, 0.0);
+        let tree_root = world_entity_y_z(-14.0 * 32.0, 0.0);
+        for row in 13..=26 {
+            assert_eq!(tower[&row], tower_base, "tower row {row}");
+        }
+        for row in 11..=13 {
+            assert_eq!(tree[&row], tree_root, "tree row {row}");
         }
     }
 

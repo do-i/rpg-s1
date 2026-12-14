@@ -1170,6 +1170,34 @@ fn portal_rules_require_one_matching_property_bearing_object_name() {
     }
 }
 
+#[test]
+fn map_objects_may_only_carry_portal_and_item_box_properties() {
+    let fixture = InventedScenario::new();
+    let map = |properties: &str| {
+        format!(
+            r#"<map orientation="orthogonal" width="4" height="4" tilewidth="32" tileheight="32"><group id="2" name="Game Logic"><group id="3" name="Spawn Points"><objectgroup id="1" name="boss_enemy"><object id="1" name="boss" x="0" y="0" width="32" height="32">{properties}</object></objectgroup></group></group></map>"#
+        )
+    };
+    let custom = |fixture: &InventedScenario| {
+        validate_scenario_directory(&ScenarioRoot::default(), &fixture.0)
+            .errors()
+            .filter(|finding| finding.code == "tmx.custom_property")
+            .map(|finding| finding.message.clone())
+            .collect::<Vec<_>>()
+    };
+
+    fixture.write("media/maps/village.tmx", &map(""));
+    assert!(custom(&fixture).is_empty());
+
+    fixture.write(
+        "media/maps/village.tmx",
+        &map(r#"<properties><property name="sort_base_y" type="int" value="32"/></properties>"#),
+    );
+    let errors = custom(&fixture);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(errors[0].contains("`sort_base_y`"), "{errors:?}");
+}
+
 /// The level at which the shipped story ends (Phase 0b measurement: about 46-47 on the stretched
 /// level curve). Class-ability guard tests below measure unlock levels against this one number.
 const L_FINAL: u32 = 46;

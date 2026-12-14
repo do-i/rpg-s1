@@ -4,10 +4,7 @@
 //! additionally scans direct external tileset references, finite CSV tile layers, and direct
 //! rectangle object groups, decoding orthogonal tile transforms from each raw GID.
 
-use std::{
-    collections::{BTreeMap, HashSet},
-    fmt, str,
-};
+use std::{collections::HashSet, fmt, str};
 
 use quick_xml::{Reader, XmlVersion, events::Event};
 
@@ -189,7 +186,6 @@ pub struct TmxTileLayer {
     width: u32,
     height: u32,
     visible: bool,
-    sort_base_y_overrides: BTreeMap<(u32, u32), u32>,
     gids: Vec<TmxTileGid>,
     group_path: Vec<String>,
 }
@@ -315,11 +311,6 @@ impl TmxTileLayer {
 
     pub const fn visible(&self) -> bool {
         self.visible
-    }
-
-    /// Per-cell baseline override for variable-height objects in the `Occlusion/y-sorted` layer.
-    pub fn sort_base_y_at(&self, column: u32, row: u32) -> Option<u32> {
-        self.sort_base_y_overrides.get(&(column, row)).copied()
     }
 
     pub fn gids(&self) -> &[TmxTileGid] {
@@ -620,6 +611,15 @@ pub fn parse_tmx_map_document(
         Ok(scan.document)
     }
 }
+
+/// The only custom properties a map may carry: portal destinations and item box ids. Sorting,
+/// collision and grouping come from layers, never from hidden per-cell or per-tile values.
+pub const ALLOWED_MAP_PROPERTIES: [&str; 4] = [
+    "target_map",
+    "target_position_x",
+    "target_position_y",
+    "item_box_id",
+];
 
 fn parse_typed_properties(
     reader: &mut Reader<&[u8]>,
@@ -2344,67 +2344,21 @@ mod tests {
     }
 
     #[test]
-    fn y_sorted_cell_baselines_validate_coordinates_and_offsets() {
-        let xml = |property: &str| {
-            invented_document(&format!(
-                r#"<group id="20" name="Occlusion"><layer id="1" name="y-sorted" width="3" height="2"><properties>{property}</properties><data encoding="csv">1,1,0,
-0,1,0</data></layer></group>"#
-            )).replace(r#"width="9" height="7""#, r#"width="3" height="2""#)
-        };
-        let document = parse_tmx_map_document(
-            &xml(r#"<property name="sort_base_y_overrides" value="0,0:96 1,0:64 1,1:0"/>"#),
-            &invented_path(),
-        )
-        .unwrap();
-        let layer = &document.tile_layers()[0];
-        assert_eq!(layer.sort_base_y_at(0, 0), Some(96));
-        assert_eq!(layer.sort_base_y_at(1, 0), Some(64));
-        assert_eq!(layer.sort_base_y_at(1, 1), Some(0));
-        assert_eq!(layer.sort_base_y_at(0, 1), None);
-        let document = parse_tmx_map_document(&xml(""), &invented_path()).unwrap();
-        assert_eq!(document.tile_layers()[0].sort_base_y_at(0, 0), None);
-        for entry in [
-            "0,0:-1",
-            "0,0:4294967296",
-            "3,0:64",
-            "0,2:64",
-            "0,0:64 0,0:96",
-            "0:64",
-            "0,0",
-            "x,0:64",
+    fn tile_layers_reject_every_custom_property() {
+        for property in [
+            r#"<property name="sort_base_y_overrides" value="0,0:96"/>"#,
+            r#"<property name="target_map" value="next_map"/>"#,
         ] {
-            let property = format!(r#"<property name="sort_base_y_overrides" value="{entry}"/>"#);
+            let xml = invented_document(&format!(
+                r#"<group id="20" name="Occlusion"><layer id="1" name="Walls-sortable" width="9" height="7"><properties>{property}</properties><data encoding="csv">{}</data></layer></group>"#,
+                vec![["0"; 9].join(","); 7].join(",\n")
+            ));
+            let error = parse_tmx_map_document(&xml, &invented_path()).unwrap_err();
             assert!(
-                parse_tmx_map_document(&xml(&property), &invented_path()).is_err(),
-                "{entry}"
+                error.to_string().contains("custom propert"),
+                "{property}: {error}"
             );
         }
-        assert!(
-            parse_tmx_map_document(
-                &xml(r#"<property name="sort_base_y_overrides" type="int" value="96"/>"#),
-                &invented_path()
-            )
-            .is_err()
-        );
-    }
-
-    #[test]
-    fn erasing_y_sorted_tiles_leaves_harmless_baseline_properties() {
-        let original = invented_document(
-            r#"<group id="20" name="Occlusion"><layer id="1" name="y-sorted" width="3" height="2">
-<properties><property name="sort_base_y_overrides" value="0,0:96 1,0:64 2,0:32"/></properties>
-<data encoding="csv">1,1,1,
-0,0,0</data></layer></group>"#,
-        )
-        .replace(r#"width="9" height="7""#, r#"width="3" height="2""#);
-        let edited = original.replace("1,1,1,", "0,1,0,");
-        let original = parse_tmx_map_document(&original, &invented_path()).unwrap();
-        let edited = parse_tmx_map_document(&edited, &invented_path()).unwrap();
-        assert_eq!(original.tile_layers()[0].sort_base_y_at(0, 0), Some(96));
-        let layer = &edited.tile_layers()[0];
-        assert_eq!(layer.sort_base_y_at(0, 0), None);
-        assert_eq!(layer.sort_base_y_at(1, 0), Some(64));
-        assert_eq!(layer.sort_base_y_at(2, 0), None);
     }
 
     #[test]

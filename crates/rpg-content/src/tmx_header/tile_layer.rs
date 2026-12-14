@@ -97,20 +97,21 @@ pub(super) fn parse_tile_layer(
                     )
                 })?;
                 let gids = parse_csv_gids(&csv, width, height, offset, name)?;
-                let sort_base_y_overrides = parse_sort_base_y_overrides(
-                    properties.as_deref().unwrap_or_default(),
-                    width,
-                    height,
-                    &gids,
-                    offset,
-                )?;
+                if let Some(property) = properties.as_deref().and_then(<[_]>::first) {
+                    return Err(TmxMapDocumentError::new(
+                        offset,
+                        format!(
+                            "tile layer `{name}` may not carry custom properties; found `{}`",
+                            property.name
+                        ),
+                    ));
+                }
                 return Ok(TmxTileLayer {
                     id,
                     name: name.to_owned(),
                     width,
                     height,
                     visible,
-                    sort_base_y_overrides,
                     gids,
                     group_path: Vec::new(),
                 });
@@ -125,53 +126,6 @@ pub(super) fn parse_tile_layer(
             _ => {}
         }
     }
-}
-
-/// Whitespace-separated `column,row:pixel_offset` entries on the tile layer.
-fn parse_sort_base_y_overrides(
-    properties: &[TmxProperty],
-    width: u32,
-    height: u32,
-    gids: &[TmxTileGid],
-    offset: u64,
-) -> Result<BTreeMap<(u32, u32), u32>, TmxMapDocumentError> {
-    let mut overrides = BTreeMap::new();
-    let Some(property) = properties
-        .iter()
-        .find(|p| p.name == "sort_base_y_overrides")
-    else {
-        return Ok(overrides);
-    };
-    let TmxPropertyValue::String(entries) = &property.value else {
-        return Err(TmxMapDocumentError::new(
-            offset,
-            "layer `sort_base_y_overrides` must have type `string`",
-        ));
-    };
-    for entry in entries.split_whitespace() {
-        let invalid = || {
-            TmxMapDocumentError::new(
-                offset,
-                format!(
-                    "invalid `sort_base_y_overrides` entry `{entry}`: expected unique in-bounds column,row:offset with nonnegative u32 values"
-                ),
-            )
-        };
-        let (cell, baseline) = entry.split_once(':').ok_or_else(invalid)?;
-        let (column, row) = cell.split_once(',').ok_or_else(invalid)?;
-        let column = column.parse::<u32>().map_err(|_| invalid())?;
-        let row = row.parse::<u32>().map_err(|_| invalid())?;
-        let baseline = baseline.parse::<u32>().map_err(|_| invalid())?;
-        if column >= width || row >= height || overrides.insert((column, row), baseline).is_some() {
-            return Err(invalid());
-        }
-    }
-    // Tiled preserves layer properties when tiles are erased or moved. Stale
-    // overrides on empty cells have no effect and must not prevent map loading.
-    overrides.retain(|&(column, row), _| {
-        !gids[(u64::from(row) * u64::from(width) + u64::from(column)) as usize].is_empty()
-    });
-    Ok(overrides)
 }
 
 fn validate_csv_data_attributes(

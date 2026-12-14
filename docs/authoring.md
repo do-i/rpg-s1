@@ -206,13 +206,26 @@ and buildings that Aric can walk around on sortable layers, so he can pass
 behind and in front of the whole object. Red `Collision` tiles still control
 movement.
 
-A sortable tile defaults to sorting at the bottom edge of its cell. For a
-multi-row prop, set the TSX integer property `sort_base_y` in pixels from each
-tile's top edge so the entire prop sorts at one footing. A three-tile-high
-wall can use offsets of 96, 64, and 32 pixels from top to bottom. Solid wall
-footings should align with the collision tiles. The existing per-cell
-`sort_base_y_overrides` property still takes precedence on sortable layers
-if a placement needs an exception.
+The engine derives each sortable tile's footing from the map itself. It walks
+down the tile's column through the object's art to the first `Collision` cell,
+and the bottom edge of that cell is the footing. Aric draws in front of the
+tile when his collision centre is below that line, and behind it otherwise. A
+tile with no collision below it sorts at its own bottom edge.
+
+Collision belongs to the sortable layer whose object ends on it. A tree root
+on `Overlaps-sortable` behind a roof on `Structures-sortable` is the tree's
+footing, not the roof's.
+
+When one object's top cell shares a row with the object above it on the same
+layer, such as a spiral wall's cap sitting on the previous wall's base, paint
+that cell in the hidden `Game Logic / Sort Break` tile layer. A painted cell
+starts a new object: the art above it is one object, and the painted cell and
+the art below it are the next. A map has at most one `Sort Break` layer, shared
+by every sortable layer.
+
+Maps and tile sheets carry no other sorting data. Tile sheets may not have
+custom properties. Map objects may only carry `target_map`,
+`target_position_x`, `target_position_y` and `item_box_id`, and tile layers none.
 
 To walk Pattern 11 in game, run
 `scripts/map-pattern-test.sh 11-one-tile-spiral` after building the debug game.
