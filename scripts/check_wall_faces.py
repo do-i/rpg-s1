@@ -53,6 +53,8 @@ WALL_TILES: dict[str, dict[str, set[int]]] = {
         "face": set(range(4)) | set(range(12, 22)) | set(range(30, 54)) | set(range(58, 87))
         | {90} | set(range(96, 105)) | {108},
     },
+    "snowbound_lodge_wall": {"cap": set(), "face": set(range(6))},
+    "snowbound_lodge": {"cap": set(), "face": {6}},  # side wall; 0-3 floor, rest props
 }
 
 
