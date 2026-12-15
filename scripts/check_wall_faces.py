@@ -47,6 +47,12 @@ WALL_TILES: dict[str, dict[str, set[int]]] = {
     "jeps-shaft": {"cap": set(range(12)), "face": set(range(12, 18))},
     "watch-vault-wall-top": {"cap": set(range(14)), "face": set()},
     "wardens-vaults": {"cap": set(), "face": {0, 1, 2, 3, 6, 7, 8, 9}},
+    # town facades and interior walls; dark panels are interior wall tops; 109+ are props
+    "wall": {
+        "cap": set(range(4, 12)) | set(range(22, 27)),
+        "face": set(range(4)) | set(range(12, 22)) | set(range(30, 54)) | set(range(58, 87))
+        | {90} | set(range(96, 105)) | {108},
+    },
 }
 
 
