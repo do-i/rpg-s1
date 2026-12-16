@@ -19,7 +19,8 @@
 #                                        step 1 pauses ENEMY_GEN_DELAY between enemies; the first failure stops the batch
 # Settings come from ~/.imggen.env (or the environment):
 #   IMGGEN_STAGE   work area; each enemy gets STAGE/ID/
-#   ENEMY_CONCEPTS concepts file (ID|description|keep-list|item per line); with no arguments, imggen lists its ids not yet in v2/
+#   ENEMY_CONCEPTS concepts file (ID|description|keep-list|item|optional poison pose|optional silence pose per line)
+#                  With no arguments, imggen lists its ids not yet in v2/
 #                  For a one-image experiment: ID|complete prompt|single_image|aspect ratio|optional reference image
 #   ENEMY_GEN_CMD  image generator, one image per call: $ENEMY_GEN_CMD OUT.jpg PROMPT_FILE [REF.jpg]
 #                  no REF = new image; REF = edit seeded from it. Request settings arrive as env vars
@@ -154,8 +155,10 @@ gen_one() {
 # generate [POSE...]: ready.jpg (unless re-rolling poses with one present), then the poses one by one,
 # each an edit seeded from ready.jpg. Prompts are kept in DIR/prompts/.
 generate() {
-  local name canon keep p i rc
+  local name canon keep poison_prompt silence_prompt pose_prompt p i rc
   name=${id//_/ }; canon=$(concept 2); keep=$(concept 3)
+  poison_prompt=$(concept 5)
+  silence_prompt=$(concept 6)
   [ -n "$canon" ] && [ -n "$keep" ] || { echo "no concept for $id in $ENEMY_CONCEPTS" >&2; return 1; }
   mkdir -p "$raw/prompts"
   if [ $# -eq 0 ] || [ ! -s "$raw/ready.jpg" ]; then
@@ -167,7 +170,12 @@ generate() {
   local want=("$@"); [ $# -gt 0 ] || want=("${POSES[@]}")
   for p in "${want[@]}"; do
     i=$(pose_index "$p")
-    printf '%s' "Keep this exact $name and the same hand-painted battler: $keep. Same proportions and paint. Change only the pose: ${POSE_PROMPTS[$i]}. Exactly two arms and two legs. $FRAME and the held item. $FIELD" > "$raw/prompts/$p.txt"
+    pose_prompt=${POSE_PROMPTS[$i]}
+    case "$p" in
+      poison) pose_prompt=${poison_prompt:-$pose_prompt} ;;
+      silence) pose_prompt=${silence_prompt:-$pose_prompt} ;;
+    esac
+    printf '%s' "Keep this exact $name and the same hand-painted battler: $keep. Same proportions and paint. Change only the pose: $pose_prompt. Exactly two arms and two legs. $FRAME and the held item. $FIELD" > "$raw/prompts/$p.txt"
     echo "$p"
     gen_one "$(pose_file "$p")" "$raw/prompts/$p.txt" "$raw/ready.jpg"; rc=$?
     [ $rc -eq 3 ] && { echo "  $p: authentication recovery failed; stopping (resolve the diagnostic above, then re-roll the missing poses)" >&2; return 3; }
