@@ -137,26 +137,23 @@ fn smooth_step(
     boxes: &Query<&WorldItemBox>,
 ) -> (Vec2, bool) {
     let before = character_collision_rect(current);
-    let full = clamp_top_left(current + delta, collision);
-    let surface_after = |position| {
-        collision.bridge_after_step(before, character_collision_rect(position), on_bridge)
+    // Deck walkers pass over floor occupants; everyone else stops at them.
+    let step = |position: Vec2| {
+        let surface = collision.walk_step(before, character_collision_rect(position), on_bridge)?;
+        (surface || !dynamic_collision(position, collision, npcs, boxes)).then_some(surface)
     };
-    let surface = surface_after(full);
+    let full = clamp_top_left(current + delta, collision);
+    let surface = collision.walk_step(before, character_collision_rect(full), on_bridge);
+    // Bumping a floor occupant head-on stops the step instead of sliding around it.
     if !surface.unwrap_or(on_bridge) && dynamic_collision(full, collision, npcs, boxes) {
         return (current, on_bridge);
     }
-    if let Some(surface) = surface
-        && !tile_collision(full, collision)
-    {
+    if let Some(surface) = surface {
         return (full, surface);
     }
-
     for slide in [Vec2::new(delta.x, 0.0), Vec2::new(0.0, delta.y)] {
         let candidate = clamp_top_left(current + slide, collision);
-        if let Some(surface) = surface_after(candidate)
-            && (surface || !dynamic_collision(candidate, collision, npcs, boxes))
-            && !tile_collision(candidate, collision)
-        {
+        if let Some(surface) = step(candidate) {
             return (candidate, surface);
         }
     }
@@ -178,11 +175,6 @@ fn clamp_top_left(position: Vec2, collision: &CollisionOccupancy) -> Vec2 {
                 - CHARACTER_COLLISION_HEIGHT,
         ),
     )
-}
-
-fn tile_collision(top_left: Vec2, collision: &CollisionOccupancy) -> bool {
-    let rect = character_collision_rect(top_left);
-    collision.is_rect_blocked(rect.x, rect.y, rect.width, rect.height)
 }
 
 fn dynamic_collision(

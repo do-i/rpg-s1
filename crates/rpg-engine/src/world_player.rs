@@ -23,7 +23,7 @@ use crate::{
     scenario_spatial::{
         cardinal_character_atlas::CardinalCharacterAtlas, world_collision::WorldCollision,
     },
-    tmx_ground_asset::{below_structure_z, world_entity_y_z},
+    tmx_ground_asset::world_entity_y_z,
     tsx_atlas_asset::TsxAtlasAsset,
     world_publication::WorldLayerState,
 };
@@ -31,8 +31,6 @@ use crate::{
 const MAP_TILE_WIDTH: u32 = 32;
 const MAP_TILE_HEIGHT: u32 = 32;
 pub(crate) const CHARACTER_SPRITE_SIZE: f32 = 64.0;
-/// Widest opaque extent to either side in the party's 64px walk frames.
-pub(crate) const CHARACTER_WALK_HALF_WIDTH: f32 = 21.0;
 pub(crate) const CHARACTER_COLLISION_WIDTH: f32 = 20.0;
 pub(crate) const CHARACTER_COLLISION_HEIGHT: f32 = 18.0;
 pub(crate) const CHARACTER_COLLISION_OFFSET_X: f32 = 22.0;
@@ -612,20 +610,14 @@ fn update_world_player_rendering(
                 .bridge_at(motion.collision_center())
                 .map_or(normal_z, |deck| world_entity_y_z(-deck.sort_y(), 0.5)),
             (Some(map), Some(motion), false) => {
-                // Floor sprites stay behind the deck until the frame clears.
-                // The south landing is the top of the abutment.
+                // Beneath a deck the whole sprite stays behind it until the frame clears.
                 let top_left = motion.top_left();
-                let feet = motion.collision_center();
-                if let Some(layer) = map.north_abutment_layer(feet, top_left.y) {
-                    below_structure_z(layer)
-                } else {
-                    let bounds =
-                        Rect::from_corners(top_left, top_left + Vec2::splat(CHARACTER_SPRITE_SIZE));
-                    map.bridge_in_front_of_sprite(bounds, feet)
-                        .map_or(normal_z, |deck| {
-                            normal_z.min(world_entity_y_z(-deck.sort_y(), -0.5))
-                        })
-                }
+                let bounds =
+                    Rect::from_corners(top_left, top_left + Vec2::splat(CHARACTER_SPRITE_SIZE));
+                map.bridge_over(bounds, motion.collision_center())
+                    .map_or(normal_z, |deck| {
+                        normal_z.min(world_entity_y_z(-deck.sort_y(), -0.5))
+                    })
             }
             _ => normal_z,
         };
@@ -929,6 +921,24 @@ mod tests {
             let transform = world.entity(player).get::<Transform>().unwrap();
             assert!((transform.translation.z - expected_z).abs() < 0.00001);
         }
+
+        // Beyond a short edge the sprite still overlaps the deck, but nothing is above it.
+        let landing = WorldPlayerMotion::from_tile(Position::new(0, 2));
+        let world = app.world_mut();
+        world
+            .resource_mut::<GameState>()
+            .map_mut()
+            .set_walk_position(landing.tile_position(), false);
+        let center = landing.sprite_center_world(0.0);
+        world
+            .entity_mut(player)
+            .insert((landing, Transform::from_translation(center)));
+        world
+            .run_system_once(update_world_player_rendering)
+            .unwrap();
+        let transform = world.entity(player).get::<Transform>().unwrap();
+        let normal = world_entity_y_z(center.y, PLAYER_SORT_OFFSET);
+        assert!((transform.translation.z - normal).abs() < 0.00001);
     }
 
     #[test]

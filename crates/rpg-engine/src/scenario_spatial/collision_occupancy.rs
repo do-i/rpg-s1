@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use bevy::prelude::{Rect, UVec2, Vec2};
+use bevy::prelude::{Rect, URect, UVec2, Vec2};
 
 use crate::{
     tmx_header::{TmxLayerRole, TmxMapDocument},
@@ -20,7 +20,6 @@ pub(crate) struct CollisionOccupancy {
     tile_height: u32,
     blocked: Vec<bool>,
     bridges: Vec<BridgeDeck>,
-    structures_layer: Option<usize>,
 }
 
 impl CollisionOccupancy {
@@ -71,18 +70,16 @@ impl CollisionOccupancy {
             tile_height: document.header().tile_height(),
             blocked: layer.gids().iter().map(|gid| !gid.is_empty()).collect(),
             bridges,
-            structures_layer: document
-                .tile_layers_with_role(TmxLayerRole::Structures)
-                .next()
-                .map(|(index, _)| index),
         };
+        // Collision under a deck describes the floor beneath it. Only the landings, where the
+        // deck is entered, must be open.
         let grid = UVec2::new(occupancy.tile_width, occupancy.tile_height);
-        for deck in &occupancy.bridges {
-            let cells = deck.floor_cells(grid);
+        for landing in occupancy.bridges.iter().flat_map(|deck| deck.landings()) {
+            let cells = URect::from_corners(landing.min / grid, landing.max / grid);
             for y in cells.min.y..cells.max.y {
                 for x in cells.min.x..cells.max.x {
                     if occupancy.is_open(x as i32, y as i32) != Some(true) {
-                        return Err(CollisionOccupancyError::BlockedBridgeFloor { x, y });
+                        return Err(CollisionOccupancyError::BlockedBridgeLanding { x, y });
                     }
                 }
             }
@@ -133,66 +130,82 @@ impl CollisionOccupancy {
             .find(|deck| deck.contains(point))
     }
 
-    pub(crate) fn bridge_in_front_of_sprite(
-        &self,
-        sprite_bounds: Rect,
-        feet: Vec2,
-    ) -> Option<BridgeDeck> {
+    /// The deck that hides an actor beneath it: one whose art overlaps the sprite while the feet
+    /// are level with its span. Anyone beyond a short edge stands on a landing and sorts normally.
+    pub(crate) fn bridge_over(&self, sprite_bounds: Rect, feet: Vec2) -> Option<BridgeDeck> {
         self.bridges
             .iter()
             .copied()
-            .filter(|deck| deck.overlaps(sprite_bounds) && !deck.is_south_landing(feet))
+            .filter(|deck| deck.overlaps(sprite_bounds) && deck.spans(feet))
             .min_by(|a, b| a.sort_y().total_cmp(&b.sort_y()))
     }
 
-    pub(crate) fn north_abutment_layer(&self, feet: Vec2, sprite_top: f32) -> Option<usize> {
-        self.bridge_at(feet)
-            .filter(|deck| deck.north_abutment_overlaps(feet, sprite_top))?;
-        self.structures_layer
-    }
-
-    /// Computes the surface for an already bounded movement step.
-    /// None means the actor hit a rail or tried to leave the underpass through an abutment.
-    pub(super) fn bridge_after_step(
+    /// Checks one bounded movement step of a feet rectangle, including Collision, and returns
+    /// the surface it ends on: `Some(true)` the deck, `Some(false)` the floor, `None` blocked.
+    ///
+    /// The deck is entered only from a landing, and there its side rails are the only walls.
+    /// Anyone else on a deck is beneath it: Collision applies and the landings are walls.
+    pub(super) fn walk_step(
         &self,
         before: CharacterCollisionRect,
         after: CharacterCollisionRect,
         on_bridge: bool,
     ) -> Option<bool> {
-        if let Some(deck) = self.bridge_at(before.center()) {
-            if on_bridge {
-                return deck
-                    .clears_rails(after)
-                    .then(|| deck.contains(after.center()));
-            }
-            if deck.beyond_end(after.center()) {
-                return None;
-            }
+        let (from, to) = (before.center(), after.center());
+        if on_bridge && let Some(deck) = self.bridge_at(from) {
+            return deck.clears_rails(after).then(|| deck.contains(to));
         }
-        if let Some(deck) = self.bridge_at(after.center()) {
-            if deck.beyond_end(before.center()) {
-                return deck.clears_rails(after).then_some(true);
-            }
-            if deck.blocks_underpass_wall(before, after) {
-                return None;
-            }
+        if let Some(deck) = self.bridge_at(to)
+            && deck.landing_contains(from)
+        {
+            return deck.clears_rails(after).then_some(true);
         }
-        Some(false)
+        let beneath = self
+            .bridges
+            .iter()
+            .any(|deck| (deck.contains(from) || deck.contains(to)) && deck.landing_overlaps(after));
+        // Feet still on a landing may reach over the deck's own cells while stepping onto it.
+        let landing = self
+            .bridges
+            .iter()
+            .copied()
+            .find(|deck| deck.landing_contains(to));
+        let blocked = rect_corners(after).into_iter().any(|corner| {
+            !landing.is_some_and(|deck| deck.contains(corner)) && self.is_point_blocked(corner)
+        });
+        (!beneath && !blocked).then_some(false)
+    }
+
+    fn is_point_blocked(&self, point: Vec2) -> bool {
+        self.is_blocked(
+            (point.x / self.tile_width as f32).floor() as i32,
+            (point.y / self.tile_height as f32).floor() as i32,
+        ) != Some(false)
     }
 
     /// Checks the four corners of a source-pixel collision rectangle.
     pub(crate) fn is_rect_blocked(&self, x: f32, y: f32, width: f32, height: f32) -> bool {
-        let right = x + width - 1.0;
-        let bottom = y + height - 1.0;
-        [[x, y], [right, y], [x, bottom], [right, bottom]]
-            .into_iter()
-            .any(|[px, py]| {
-                self.is_blocked(
-                    (px / self.tile_width as f32).floor() as i32,
-                    (py / self.tile_height as f32).floor() as i32,
-                ) != Some(false)
-            })
+        rect_corners(CharacterCollisionRect {
+            x,
+            y,
+            width,
+            height,
+        })
+        .into_iter()
+        .any(|corner| self.is_point_blocked(corner))
     }
+}
+
+/// The four corner pixels of a source-pixel rectangle.
+fn rect_corners(rect: CharacterCollisionRect) -> [Vec2; 4] {
+    let right = rect.x + rect.width - 1.0;
+    let bottom = rect.y + rect.height - 1.0;
+    [
+        Vec2::new(rect.x, rect.y),
+        Vec2::new(right, rect.y),
+        Vec2::new(rect.x, bottom),
+        Vec2::new(right, bottom),
+    ]
 }
 
 /// A strict reserved-layer contract failure while building collision occupancy.
@@ -201,7 +214,7 @@ pub(crate) enum CollisionOccupancyError {
     MissingCollisionLayer,
     MultipleCollisionLayers,
     InvalidBridge(u32),
-    BlockedBridgeFloor {
+    BlockedBridgeLanding {
         x: u32,
         y: u32,
     },
@@ -231,9 +244,9 @@ impl fmt::Display for CollisionOccupancyError {
                 formatter,
                 "Bridges object {id} must be a tile-aligned, non-square rectangle with room for both landings and no overlapping decks"
             ),
-            Self::BlockedBridgeFloor { x, y } => write!(
+            Self::BlockedBridgeLanding { x, y } => write!(
                 formatter,
-                "bridge underpass and landings must be open in Collision, found a blocked tile at [{x}, {y}]"
+                "bridge landings must be open in Collision, found a blocked tile at [{x}, {y}]"
             ),
             Self::DimensionsTooLarge { width, height } => {
                 write!(formatter, "map dimensions {width}x{height} are too large")
@@ -355,78 +368,154 @@ mod tests {
         );
     }
 
-    #[test]
-    fn bridge_crossings_keep_the_floor_and_deck_separate_in_both_orientations() {
-        let floor = ["0,0,0,0,0,0,0,0,0"; 9].join(",\n");
+    fn bridge_map(collision: &str, bridges: &str) -> CollisionOccupancy {
         let xml = format!(
             r#"<map orientation="orthogonal" width="9" height="9" tilewidth="32" tileheight="32">
                 <group id="900" name="Game Logic">
                     <layer id="1" name="Collision" width="9" height="9">
-                        <data encoding="csv">{floor}</data>
+                        <data encoding="csv">{collision}</data>
                     </layer>
-                    <objectgroup id="2" name="Bridges">
-                        <object id="1" x="32" y="64" width="96" height="32"/>
-                        <object id="2" x="192" y="128" width="32" height="128"/>
-                    </objectgroup>
+                    <objectgroup id="2" name="Bridges">{bridges}</objectgroup>
                 </group>
             </map>"#,
         );
         let document = parse_tmx_map_document(&xml, &invented_path()).unwrap();
-        let occupancy = CollisionOccupancy::from_tmx_document(&document).unwrap();
+        CollisionOccupancy::from_tmx_document(&document).unwrap()
+    }
+
+    fn feet_at(center: Vec2) -> CharacterCollisionRect {
+        CharacterCollisionRect {
+            x: center.x - 10.0,
+            y: center.y - 9.0,
+            width: 20.0,
+            height: 18.0,
+        }
+    }
+
+    #[test]
+    fn bridge_crossings_keep_the_floor_and_deck_separate_in_both_orientations() {
+        let occupancy = bridge_map(
+            &["0,0,0,0,0,0,0,0,0"; 9].join(",\n"),
+            r#"<object id="1" x="32" y="64" width="96" height="32"/>
+               <object id="2" x="192" y="128" width="32" height="128"/>"#,
+        );
         for (origin, length, axis, side) in [
             (Vec2::new(32.0, 64.0), 96.0, Vec2::X, Vec2::Y),
             (Vec2::new(192.0, 128.0), 128.0, Vec2::Y, Vec2::X),
         ] {
-            let feet = |along: f32, across: f32| {
-                let center = origin + axis * along + side * across;
-                CharacterCollisionRect {
-                    x: center.x - 10.0,
-                    y: center.y - 9.0,
-                    width: 20.0,
-                    height: 18.0,
-                }
-            };
+            let feet = |along: f32, across: f32| feet_at(origin + axis * along + side * across);
             for (outside, inside) in [(-2.0, 2.0), (length + 2.0, length - 2.0)] {
                 let landing = feet(outside, 16.0);
                 let end = feet(inside, 16.0);
-                assert_eq!(occupancy.bridge_after_step(landing, end, false), Some(true));
-                assert_eq!(occupancy.bridge_after_step(end, landing, true), Some(false));
-                assert_eq!(occupancy.bridge_after_step(end, landing, false), None);
+                assert_eq!(occupancy.walk_step(landing, end, false), Some(true));
+                assert_eq!(occupancy.walk_step(end, landing, true), Some(false));
+                assert_eq!(occupancy.walk_step(end, landing, false), None);
             }
 
             let middle = length / 2.0;
             assert_eq!(
-                occupancy.bridge_after_step(feet(middle, 12.0), feet(middle + 4.0, 8.0), true),
+                occupancy.walk_step(feet(middle, 12.0), feet(middle + 4.0, 8.0), true),
                 None,
             );
             for (outside, inside) in [(-2.0, 2.0), (34.0, 30.0)] {
                 let floor = feet(middle, outside);
                 let under = feet(middle, inside);
-                assert_eq!(
-                    occupancy.bridge_after_step(floor, under, false),
-                    Some(false)
-                );
-                assert_eq!(
-                    occupancy.bridge_after_step(under, floor, false),
-                    Some(false)
-                );
+                assert_eq!(occupancy.walk_step(floor, under, false), Some(false));
+                assert_eq!(occupancy.walk_step(under, floor, false), Some(false));
             }
-            let corner = occupancy.bridge_after_step(feet(-2.0, -2.0), feet(2.0, 2.0), false);
-            if axis == Vec2::X {
-                assert_eq!(corner, None);
-                for (safe, too_close) in [(21.0, 20.0), (length - 21.0, length - 20.0)] {
-                    let clear = feet(safe, 16.0);
-                    let blocked = feet(too_close, 16.0);
-                    assert_eq!(occupancy.bridge_after_step(clear, blocked, false), None);
-                    assert_eq!(
-                        occupancy.bridge_after_step(blocked, clear, false),
-                        Some(false)
-                    );
-                }
-            } else {
-                assert_eq!(corner, Some(false));
+            // A diagonal step from beside a landing reaches the underpass through the abutment.
+            assert_eq!(
+                occupancy.walk_step(feet(-2.0, -2.0), feet(2.0, 2.0), false),
+                None
+            );
+            // Beneath the deck the landings are walls for the whole feet rectangle.
+            for (clear, touching) in [(12.0, 8.0), (length - 12.0, length - 8.0)] {
+                assert_eq!(
+                    occupancy.walk_step(feet(middle, 16.0), feet(clear, 16.0), false),
+                    Some(false)
+                );
+                assert_eq!(
+                    occupancy.walk_step(feet(clear, 16.0), feet(touching, 16.0), false),
+                    None
+                );
             }
         }
+    }
+
+    #[test]
+    fn collision_under_a_deck_blocks_the_floor_but_not_the_deck() {
+        // The north end of a vertical deck crosses a cliff face, blocked at [6, 4].
+        let mut rows = ["0,0,0,0,0,0,0,0,0"; 9];
+        rows[4] = "0,0,0,0,0,0,1,0,0";
+        let occupancy = bridge_map(
+            &rows.join(",\n"),
+            r#"<object id="1" x="192" y="128" width="32" height="128"/>"#,
+        );
+        let at = |y: f32| feet_at(Vec2::new(208.0, y));
+
+        assert_eq!(
+            occupancy.walk_step(at(110.0), at(120.0), false),
+            Some(false)
+        );
+        assert_eq!(occupancy.walk_step(at(120.0), at(130.0), false), Some(true));
+        assert_eq!(occupancy.walk_step(at(130.0), at(140.0), true), Some(true));
+        assert_eq!(occupancy.walk_step(at(176.0), at(150.0), false), None);
+        assert_eq!(
+            occupancy.walk_step(feet_at(Vec2::new(190.0, 120.0)), at(132.0), false),
+            None
+        );
+    }
+
+    #[test]
+    fn bridge_landings_must_be_open() {
+        let mut rows = ["0,0,0,0,0,0,0,0,0"; 9];
+        rows[3] = "0,0,0,0,0,0,1,0,0";
+        let xml = format!(
+            r#"<map orientation="orthogonal" width="9" height="9" tilewidth="32" tileheight="32">
+                <group id="900" name="Game Logic">
+                    <layer id="1" name="Collision" width="9" height="9">
+                        <data encoding="csv">{}</data>
+                    </layer>
+                    <objectgroup id="2" name="Bridges">
+                        <object id="1" x="192" y="128" width="32" height="128"/>
+                    </objectgroup>
+                </group>
+            </map>"#,
+            rows.join(",\n")
+        );
+        let document = parse_tmx_map_document(&xml, &invented_path()).unwrap();
+        assert_eq!(
+            CollisionOccupancy::from_tmx_document(&document),
+            Err(CollisionOccupancyError::BlockedBridgeLanding { x: 6, y: 3 })
+        );
+    }
+
+    #[test]
+    fn island_bridge_pattern_crosses_on_and_under_both_decks() {
+        let maps = scenario_package_dir().join("media/maps");
+        let path = Path::new(&maps).join("map_patterns/19-island-bridges.tmx");
+        let logical =
+            ScenarioRelativePath::try_from("media/maps/map_patterns/19-island-bridges.tmx")
+                .unwrap();
+        let xml = fs::read_to_string(path).expect("bridge pattern should be readable");
+        let document = parse_tmx_map_document(&xml, &logical).unwrap();
+        let occupancy = CollisionOccupancy::from_tmx_document(&document).unwrap();
+        let step = |from: [f32; 2], to: [f32; 2], on_bridge: bool| {
+            occupancy.walk_step(
+                feet_at(Vec2::from(from)),
+                feet_at(Vec2::from(to)),
+                on_bridge,
+            )
+        };
+
+        // East-west deck: onto it from the west terrace, under it along the gap.
+        assert_eq!(step([300.0, 240.0], [330.0, 240.0], false), Some(true));
+        assert_eq!(step([400.0, 280.0], [400.0, 250.0], false), Some(false));
+        // North-south deck: across the cliff face on top, but not into it from below.
+        assert_eq!(step([1072.0, 270.0], [1072.0, 296.0], false), Some(true));
+        assert_eq!(step([1072.0, 300.0], [1072.0, 330.0], true), Some(true));
+        assert_eq!(step([1072.0, 400.0], [1072.0, 370.0], false), Some(false));
+        assert_eq!(step([1072.0, 370.0], [1072.0, 340.0], false), None);
     }
 
     #[test]

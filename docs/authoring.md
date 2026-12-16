@@ -39,6 +39,7 @@ Ground                group
 ├── Variation         tile layer
 └── Base              tile layer
 Game Logic            group
+├── Bridges           optional object layer, hidden
 ├── Collision         tile layer, hidden
 ├── Triggers          group
 │   └── portals       object layer
@@ -229,6 +230,25 @@ custom properties. Map objects may only carry `target_map`,
 
 To walk Pattern 11 in game, run
 `scripts/map-pattern-test.sh 11-one-tile-spiral` after building the debug game.
+
+## Bridges
+
+Aric can walk on a bridge and under it. Draw one tile-aligned rectangle per deck in
+`Game Logic / Bridges`, covering the deck art between the two terraces. A bridge is one
+tile wide: its long side gives the direction of travel, and the cell just past each short
+end is a landing.
+
+- Stepping onto the deck from a landing puts Aric on top. Only the side rails stop him
+  there, so Collision is ignored on the deck.
+- Entering the rectangle from a long side puts him under the deck. Collision applies, and
+  both landings act as walls.
+- Collision under a deck describes the floor only. Leave the passage open and block any
+  cliff face the deck crosses. Landings must be open.
+- Keep the deck art on a sortable layer. Inside the rectangle it sorts at the deck's south
+  edge, so it covers anyone under the deck and stays below Aric when he is on top.
+
+Portals, NPC talk and enemy contact are off while Aric is on a deck. Pattern 19
+(`map_patterns/19-island-bridges.tmx`) shows both orientations.
 
 ## Treasure boxes
 

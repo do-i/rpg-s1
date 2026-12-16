@@ -283,11 +283,7 @@ impl TmxGroundAsset {
 
         for &layer_index in layer_indices {
             let layer = &self.document.tile_layers()[layer_index];
-            let deck_art = layer.name() == "Structures-sortable"
-                && layer
-                    .group_path()
-                    .first()
-                    .is_some_and(|name| name == "Occlusion");
+            let deck_art = layer.role() == Some(TmxLayerRole::SortableArt);
             let other_sortables: Vec<&TmxTileLayer> = sortable_layers
                 .iter()
                 .copied()
@@ -523,11 +519,6 @@ pub(crate) fn world_entity_y_z(world_y: f32, sprite_half_height: f32) -> f32 {
 fn static_tile_z(layer_index: usize) -> f32 {
     let index = layer_index as f32;
     GROUND_Z + STATIC_Z_SPAN * (index / (index + 1.0))
-}
-
-/// Draw passage occupants between the floor and the authored structure art.
-pub(crate) fn below_structure_z(layer_index: usize) -> f32 {
-    (static_tile_z(layer_index.saturating_sub(1)) + static_tile_z(layer_index)) / 2.0
 }
 
 /// Fixed Occlusion artwork draws above actors. Other fixed artwork draws below.

@@ -1,13 +1,7 @@
 //! Bridge footprints from the Game Logic / Bridges rectangle objects.
 use bevy::prelude::{Rect, URect, UVec2, Vec2};
 
-use crate::{
-    tmx_header::TmxMapDocument,
-    world_player::{
-        CHARACTER_COLLISION_OFFSET_Y, CHARACTER_SPRITE_SIZE, CHARACTER_WALK_HALF_WIDTH,
-        CharacterCollisionRect,
-    },
-};
+use crate::{tmx_header::TmxMapDocument, world_player::CharacterCollisionRect};
 
 pub(crate) const OBJECT_LAYER: &str = "Bridges";
 
@@ -15,6 +9,8 @@ pub(crate) const OBJECT_LAYER: &str = "Bridges";
 pub(crate) struct BridgeDeck {
     bounds: URect,
     axis: usize,
+    /// The cell immediately beyond each short edge, in pixels.
+    landings: [URect; 2],
 }
 
 impl BridgeDeck {
@@ -59,7 +55,17 @@ impl BridgeDeck {
             }) {
                 return Err(object.id());
             }
-            decks.push(Self { bounds, axis });
+            let step = grid[axis];
+            let (mut first, mut second) = (bounds, bounds);
+            first.max[axis] = bounds.min[axis];
+            first.min[axis] = bounds.min[axis] - step;
+            second.min[axis] = bounds.max[axis];
+            second.max[axis] = bounds.max[axis] + step;
+            decks.push(Self {
+                bounds,
+                axis,
+                landings: [first, second],
+            });
         }
         Ok(decks)
     }
@@ -77,52 +83,30 @@ impl BridgeDeck {
         !self.bounds.as_rect().intersect(sprite_bounds).is_empty()
     }
 
-    /// The footprint and the landing immediately beyond each short edge.
-    pub(super) fn floor_cells(self, grid: UVec2) -> URect {
-        let mut min = self.bounds.min / grid;
-        let mut max = self.bounds.max / grid;
-        min[self.axis] -= 1;
-        max[self.axis] += 1;
-        URect::from_corners(min, max)
+    pub(super) const fn landings(self) -> [URect; 2] {
+        self.landings
     }
 
-    /// Is this point outside the deck through a short edge?
-    pub(super) fn beyond_end(self, point: Vec2) -> bool {
+    /// Is this point on one of the landings?
+    pub(super) fn landing_contains(self, point: Vec2) -> bool {
+        self.landings.iter().any(|landing| {
+            point.cmpge(landing.min.as_vec2()).all() && point.cmplt(landing.max.as_vec2()).all()
+        })
+    }
+
+    /// Does this rectangle touch either landing?
+    pub(super) fn landing_overlaps(self, feet: CharacterCollisionRect) -> bool {
+        let feet = Rect::new(feet.x, feet.y, feet.x + feet.width, feet.y + feet.height);
+        self.landings
+            .iter()
+            .any(|landing| !landing.as_rect().intersect(feet).is_empty())
+    }
+
+    /// Is this point level with the deck's span, between its two short edges?
+    pub(super) fn spans(self, point: Vec2) -> bool {
         let along = self.axis;
-        let across = 1 - along;
-        let min = self.bounds.min.as_vec2();
-        let max = self.bounds.max.as_vec2();
-        point[across] >= min[across]
-            && point[across] < max[across]
-            && (point[along] < min[along] || point[along] >= max[along])
-    }
-
-    pub(super) fn north_abutment_overlaps(self, feet: Vec2, sprite_top: f32) -> bool {
-        self.axis == 1 && self.contains(feet) && sprite_top < self.bounds.min.y as f32
-    }
-
-    pub(super) fn is_south_landing(self, point: Vec2) -> bool {
-        self.axis == 1 && point.y >= self.sort_y() && self.beyond_end(point)
-    }
-
-    /// The underpass walls block the head at the side abutments and the toes at the south one.
-    pub(super) fn blocks_underpass_wall(
-        self,
-        before: CharacterCollisionRect,
-        after: CharacterCollisionRect,
-    ) -> bool {
-        let feet = after.center();
-        let entering = !self.contains(before.center());
-        if self.axis == 0 {
-            let crosses_left = (entering || after.x < before.x)
-                && feet.x - CHARACTER_WALK_HALF_WIDTH < self.bounds.min.x as f32;
-            let crosses_right = (entering || after.x > before.x)
-                && feet.x + CHARACTER_WALK_HALF_WIDTH > self.bounds.max.x as f32;
-            crosses_left || crosses_right
-        } else {
-            (entering || after.y > before.y)
-                && after.y + (CHARACTER_SPRITE_SIZE - CHARACTER_COLLISION_OFFSET_Y) > self.sort_y()
-        }
+        point[along] >= self.bounds.min[along] as f32
+            && point[along] < self.bounds.max[along] as f32
     }
 
     /// Side rails constrain the whole feet rectangle, including during a diagonal step.
