@@ -1619,6 +1619,48 @@ mod tests {
         }
     }
 
+    #[test]
+    fn island_cliff_faces_sort_at_their_base_beside_the_bridge_underpass() {
+        let mut app = ground_app();
+        let handle = load_map(&mut app, "media/maps/map_patterns/19-island-bridges.tmx");
+        let maps = app.world().resource::<Assets<TmxGroundAsset>>();
+        let map = maps.get(&handle).unwrap();
+        let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
+        let bundles = map.visible_bundles(atlases).unwrap();
+        let layer = map
+            .document()
+            .tile_layers()
+            .iter()
+            .find(|layer| layer.name() == "Structures-sortable")
+            .unwrap();
+        let face_z = |column: u32, row: u32| {
+            bundles
+                .iter()
+                .find(|bundle| {
+                    bundle.tile.layer_id() == layer.id()
+                        && bundle.tile.column() == column
+                        && bundle.tile.row() == row
+                })
+                .unwrap()
+                .transform
+                .translation
+                .z
+        };
+
+        // The north island's face flanks the north-south deck's slot (rows 9-10, base y 352).
+        let base = world_entity_y_z(-352.0, 0.0);
+        let in_slot = world_entity_y_z(-300.0, 0.0);
+        let on_row_11 = world_entity_y_z(-365.0, 0.0);
+        for column in [32, 34] {
+            for row in 9..=10 {
+                let z = face_z(column, row);
+                assert_eq!(z, base, "column {column} row {row}");
+                assert!(in_slot < z, "face covers an actor in the slot");
+                assert!(z < on_row_11, "an actor on row 11 draws over the face");
+            }
+        }
+    }
+
     fn set_test_layer_name(
         app: &mut App,
         handle: &Handle<TmxGroundAsset>,
