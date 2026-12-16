@@ -130,6 +130,14 @@ impl CollisionOccupancy {
             .find(|deck| deck.contains(point))
     }
 
+    /// The deck whose landing holds this point: an actor there stands level with the deck.
+    pub(crate) fn bridge_landing_at(&self, point: Vec2) -> Option<BridgeDeck> {
+        self.bridges
+            .iter()
+            .copied()
+            .find(|deck| deck.landing_contains(point))
+    }
+
     /// The deck that hides an actor beneath it: one whose art overlaps the sprite while the feet
     /// are level with its span. Anyone beyond a short edge stands on a landing and sorts normally.
     pub(crate) fn bridge_over(&self, sprite_bounds: Rect, feet: Vec2) -> Option<BridgeDeck> {

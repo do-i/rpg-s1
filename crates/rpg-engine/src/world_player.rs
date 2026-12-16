@@ -610,14 +610,19 @@ fn update_world_player_rendering(
                 .bridge_at(motion.collision_center())
                 .map_or(normal_z, |deck| world_entity_y_z(-deck.sort_y(), 0.5)),
             (Some(map), Some(motion), false) => {
-                // Beneath a deck the whole sprite stays behind it until the frame clears.
-                let top_left = motion.top_left();
-                let bounds =
-                    Rect::from_corners(top_left, top_left + Vec2::splat(CHARACTER_SPRITE_SIZE));
-                map.bridge_over(bounds, motion.collision_center())
-                    .map_or(normal_z, |deck| {
+                let feet = motion.collision_center();
+                if let Some(deck) = map.bridge_landing_at(feet) {
+                    // On a landing the feet are level with the deck: the sprite draws over it.
+                    normal_z.max(world_entity_y_z(-deck.sort_y(), 0.5))
+                } else {
+                    // Beneath a deck the whole sprite stays behind it until the frame clears.
+                    let top_left = motion.top_left();
+                    let bounds =
+                        Rect::from_corners(top_left, top_left + Vec2::splat(CHARACTER_SPRITE_SIZE));
+                    map.bridge_over(bounds, feet).map_or(normal_z, |deck| {
                         normal_z.min(world_entity_y_z(-deck.sort_y(), -0.5))
                     })
+                }
             }
             _ => normal_z,
         };
@@ -922,8 +927,8 @@ mod tests {
             assert!((transform.translation.z - expected_z).abs() < 0.00001);
         }
 
-        // Beyond a short edge the sprite still overlaps the deck, but nothing is above it.
-        let landing = WorldPlayerMotion::from_tile(Position::new(0, 2));
+        // Approaching from the west landing, the toes over the deck's first tile stay in front.
+        let landing = WorldPlayerMotion::from_tile(Position::new(0, 1));
         let world = app.world_mut();
         world
             .resource_mut::<GameState>()
@@ -937,8 +942,7 @@ mod tests {
             .run_system_once(update_world_player_rendering)
             .unwrap();
         let transform = world.entity(player).get::<Transform>().unwrap();
-        let normal = world_entity_y_z(center.y, PLAYER_SORT_OFFSET);
-        assert!((transform.translation.z - normal).abs() < 0.00001);
+        assert!((transform.translation.z - (deck_z + 0.0005)).abs() < 0.00001);
     }
 
     #[test]
