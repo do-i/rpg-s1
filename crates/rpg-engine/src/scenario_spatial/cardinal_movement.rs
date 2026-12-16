@@ -94,12 +94,17 @@ fn move_world_player(
     };
     let direction = movement_vector(direction);
     let seconds = delta_time.as_secs_f32().min(MAX_MOVEMENT_DELTA_SECONDS);
+    let mut on_bridge = game.map().on_bridge()
+        && occupancy
+            .bridge_at(motion.collision_rect().center())
+            .is_some();
     let mut remaining = direction * PLAYER_SPEED_PIXELS_PER_SECOND * seconds;
     while remaining.abs().max_element() > f32::EPSILON {
         let fraction = (MAX_COLLISION_STEP_PIXELS / remaining.abs().max_element()).min(1.0);
         let step = remaining * fraction;
         let before = motion.top_left();
-        let after = smooth_step(before, step, occupancy, &npcs, &boxes);
+        let (after, surface) = smooth_step(before, step, on_bridge, occupancy, &npcs, &boxes);
+        on_bridge = surface;
         motion.set_top_left(after);
         remaining -= step;
         if after == before {
@@ -108,7 +113,7 @@ fn move_world_player(
     }
 
     let tile = motion.tile_position();
-    game.map_mut().set_position(tile);
+    game.map_mut().set_walk_position(tile, on_bridge);
     let visual_y = -(motion.top_left().y + crate::world_player::CHARACTER_SPRITE_SIZE / 2.0);
     let z = crate::tmx_ground_asset::world_entity_y_z(
         visual_y,
@@ -126,30 +131,36 @@ fn set_atlas_tile(sprite: &mut Sprite, tile_id: u32) {
 fn smooth_step(
     current: Vec2,
     delta: Vec2,
+    on_bridge: bool,
     collision: &CollisionOccupancy,
     npcs: &Query<&WorldNpc>,
     boxes: &Query<&WorldItemBox>,
-) -> Vec2 {
+) -> (Vec2, bool) {
+    let before = character_collision_rect(current);
     let full = clamp_top_left(current + delta, collision);
-    if dynamic_collision(full, collision, npcs, boxes) {
-        return current;
+    let surface_after = |position| {
+        collision.bridge_after_step(before, character_collision_rect(position), on_bridge)
+    };
+    let surface = surface_after(full);
+    if !surface.unwrap_or(on_bridge) && dynamic_collision(full, collision, npcs, boxes) {
+        return (current, on_bridge);
     }
-    if !tile_collision(full, collision) {
-        return full;
+    if let Some(surface) = surface
+        && !tile_collision(full, collision)
+    {
+        return (full, surface);
     }
 
-    let horizontal = clamp_top_left(current + Vec2::new(delta.x, 0.0), collision);
-    if !dynamic_collision(horizontal, collision, npcs, boxes)
-        && !tile_collision(horizontal, collision)
-    {
-        return horizontal;
+    for slide in [Vec2::new(delta.x, 0.0), Vec2::new(0.0, delta.y)] {
+        let candidate = clamp_top_left(current + slide, collision);
+        if let Some(surface) = surface_after(candidate)
+            && (surface || !dynamic_collision(candidate, collision, npcs, boxes))
+            && !tile_collision(candidate, collision)
+        {
+            return (candidate, surface);
+        }
     }
-    let vertical = clamp_top_left(current + Vec2::new(0.0, delta.y), collision);
-    if !dynamic_collision(vertical, collision, npcs, boxes) && !tile_collision(vertical, collision)
-    {
-        return vertical;
-    }
-    current
+    (current, on_bridge)
 }
 
 fn clamp_top_left(position: Vec2, collision: &CollisionOccupancy) -> Vec2 {

@@ -10,6 +10,7 @@ use bevy::{
     asset::{AssetServer, Assets, Handle},
     ecs::schedule::ApplyDeferred,
     prelude::*,
+    transform::TransformSystems,
 };
 
 use crate::{
@@ -19,8 +20,10 @@ use crate::{
     scenario_manifest::Manifest,
     scenario_manifest_asset::{ActiveManifestLoad, ActiveManifestStatus},
     scenario_root::ScenarioRoot,
-    scenario_spatial::cardinal_character_atlas::CardinalCharacterAtlas,
-    tmx_ground_asset::world_entity_y_z,
+    scenario_spatial::{
+        cardinal_character_atlas::CardinalCharacterAtlas, world_collision::WorldCollision,
+    },
+    tmx_ground_asset::{below_structure_z, world_entity_y_z},
     tsx_atlas_asset::TsxAtlasAsset,
     world_publication::WorldLayerState,
 };
@@ -28,6 +31,8 @@ use crate::{
 const MAP_TILE_WIDTH: u32 = 32;
 const MAP_TILE_HEIGHT: u32 = 32;
 pub(crate) const CHARACTER_SPRITE_SIZE: f32 = 64.0;
+/// Widest opaque extent to either side in the party's 64px walk frames.
+pub(crate) const CHARACTER_WALK_HALF_WIDTH: f32 = 21.0;
 pub(crate) const CHARACTER_COLLISION_WIDTH: f32 = 20.0;
 pub(crate) const CHARACTER_COLLISION_HEIGHT: f32 = 18.0;
 pub(crate) const CHARACTER_COLLISION_OFFSET_X: f32 = 22.0;
@@ -62,7 +67,9 @@ impl Plugin for WorldPlayerPlugin {
             )
             .add_systems(
                 PostUpdate,
-                update_world_player_y_order.run_if(in_state(AppState::World)),
+                update_world_player_rendering
+                    .before(TransformSystems::Propagate)
+                    .run_if(in_state(AppState::World)),
             )
             .add_systems(OnExit(AppState::World), cleanup_world_player);
     }
@@ -123,8 +130,7 @@ impl WorldPlayerMotion {
     }
 
     fn collision_center(self) -> Vec2 {
-        let rect = self.collision_rect();
-        Vec2::new(rect.x + rect.width / 2.0, rect.y + rect.height / 2.0)
+        self.collision_rect().center()
     }
 }
 
@@ -137,6 +143,10 @@ pub(crate) struct CharacterCollisionRect {
 }
 
 impl CharacterCollisionRect {
+    pub(crate) fn center(self) -> Vec2 {
+        Vec2::new(self.x + self.width / 2.0, self.y + self.height / 2.0)
+    }
+
     pub(crate) fn overlaps(self, other: Self) -> bool {
         self.x < other.x + other.width
             && self.x + self.width > other.x
@@ -586,9 +596,39 @@ fn spawn_world_player(
     state.failure = None;
 }
 
-fn update_world_player_y_order(mut players: Query<&mut Transform, With<WorldPlayer>>) {
-    for mut transform in &mut players {
-        let z = world_entity_y_z(transform.translation.y, PLAYER_SORT_OFFSET);
+fn update_world_player_rendering(
+    game: Option<Res<GameState>>,
+    collision: Option<Res<WorldCollision>>,
+    mut players: Query<(&mut Transform, Option<&WorldPlayerMotion>), With<WorldPlayer>>,
+) {
+    let map = game.as_deref().map(GameState::map);
+    let occupancy =
+        map.and_then(|map| collision.as_deref()?.occupancy_for(map.current()?.as_str()));
+    let on_bridge = map.is_some_and(|map| map.on_bridge());
+    for (mut transform, motion) in &mut players {
+        let normal_z = world_entity_y_z(transform.translation.y, PLAYER_SORT_OFFSET);
+        let z = match (occupancy, motion, on_bridge) {
+            (Some(map), Some(motion), true) => map
+                .bridge_at(motion.collision_center())
+                .map_or(normal_z, |deck| world_entity_y_z(-deck.sort_y(), 0.5)),
+            (Some(map), Some(motion), false) => {
+                // Floor sprites stay behind the deck until the frame clears.
+                // The south landing is the top of the abutment.
+                let top_left = motion.top_left();
+                let feet = motion.collision_center();
+                if let Some(layer) = map.north_abutment_layer(feet, top_left.y) {
+                    below_structure_z(layer)
+                } else {
+                    let bounds =
+                        Rect::from_corners(top_left, top_left + Vec2::splat(CHARACTER_SPRITE_SIZE));
+                    map.bridge_in_front_of_sprite(bounds, feet)
+                        .map_or(normal_z, |deck| {
+                            normal_z.min(world_entity_y_z(-deck.sort_y(), -0.5))
+                        })
+                }
+            }
+            _ => normal_z,
+        };
         if transform.translation.z != z {
             transform.translation.z = z;
         }
@@ -795,11 +835,15 @@ mod tests {
         let mut app = App::new();
         let player = app
             .world_mut()
-            .spawn((Transform::from_xyz(80.0, -48.0, 777.0), WorldPlayer))
+            .spawn((
+                Transform::from_xyz(80.0, -48.0, 777.0),
+                Sprite::default(),
+                WorldPlayer,
+            ))
             .id();
 
         app.world_mut()
-            .run_system_once(update_world_player_y_order)
+            .run_system_once(update_world_player_rendering)
             .unwrap();
         let first = *app.world().entity(player).get::<Transform>().unwrap();
         assert_eq!(first.translation, Vec3::new(80.0, -48.0, 10.066));
@@ -811,7 +855,7 @@ mod tests {
             .translation
             .y = -240.0;
         app.world_mut()
-            .run_system_once(update_world_player_y_order)
+            .run_system_once(update_world_player_rendering)
             .unwrap();
         let second = app.world().entity(player).get::<Transform>().unwrap();
         assert_eq!(second.translation, Vec3::new(80.0, -240.0, 10.258));
@@ -819,12 +863,85 @@ mod tests {
     }
 
     #[test]
-    fn idle_player_depth_pass_does_not_mark_transform_changed() {
+    fn bridge_sorts_the_floor_sprite_behind_the_deck_until_its_frame_clears() {
+        use crate::{
+            scenario_path::ScenarioRelativePath,
+            scenario_spatial::collision_occupancy::CollisionOccupancy,
+            tmx_header::parse_tmx_map_document,
+        };
+
+        let xml = r#"<map orientation="orthogonal" width="5" height="5" tilewidth="32" tileheight="32">
+            <group id="1" name="Game Logic">
+                <layer id="2" name="Collision" width="5" height="5">
+                    <data encoding="csv">0,0,0,0,0,
+                    0,0,0,0,0,
+                    0,0,0,0,0,
+                    0,0,0,0,0,
+                    0,0,0,0,0</data>
+                </layer>
+                <objectgroup id="3" name="Bridges">
+                    <object id="1" x="32" y="32" width="96" height="32"/>
+                </objectgroup>
+            </group>
+        </map>"#;
+        let path = ScenarioRelativePath::try_from("media/maps/bridge-test.tmx").unwrap();
+        let document = parse_tmx_map_document(xml, &path).unwrap();
+        let occupancy = CollisionOccupancy::from_tmx_document(&document).unwrap();
         let mut app = App::new();
-        app.add_systems(Update, update_world_player_y_order);
+        app.insert_resource(crate::save_data::tests::fixture_game())
+            .insert_resource(WorldCollision::loaded_for(
+                "zone_01_starting_forest",
+                occupancy,
+            ));
+        let deck = Position::new(2, 1);
         let player = app
             .world_mut()
-            .spawn((Transform::from_xyz(80.0, -48.0, 0.0), WorldPlayer))
+            .spawn((
+                WorldPlayer,
+                Transform::default(),
+                Sprite::default(),
+                WorldPlayerMotion::from_tile(deck),
+            ))
+            .id();
+
+        let deck_z = world_entity_y_z(-64.0, 0.0);
+        for (feet_y, on_bridge, expected_z) in [
+            (48.0, false, world_entity_y_z(-48.0, 0.0)),
+            (48.0, true, deck_z + 0.0005),
+            (80.0, false, deck_z - 0.0005),
+            (144.0, false, world_entity_y_z(-144.0, 0.0)),
+        ] {
+            let mut motion = WorldPlayerMotion::from_tile(deck);
+            let offset = feet_y - motion.collision_center().y;
+            motion.set_top_left(motion.top_left() + Vec2::Y * offset);
+            let world = app.world_mut();
+            world
+                .resource_mut::<GameState>()
+                .map_mut()
+                .set_walk_position(motion.tile_position(), on_bridge);
+            world.entity_mut(player).insert((
+                motion,
+                Transform::from_translation(motion.sprite_center_world(0.0)),
+            ));
+            world
+                .run_system_once(update_world_player_rendering)
+                .unwrap();
+            let transform = world.entity(player).get::<Transform>().unwrap();
+            assert!((transform.translation.z - expected_z).abs() < 0.00001);
+        }
+    }
+
+    #[test]
+    fn idle_player_depth_pass_does_not_mark_transform_changed() {
+        let mut app = App::new();
+        app.add_systems(Update, update_world_player_rendering);
+        let player = app
+            .world_mut()
+            .spawn((
+                Transform::from_xyz(80.0, -48.0, 0.0),
+                Sprite::default(),
+                WorldPlayer,
+            ))
             .id();
         app.update();
         let settled = app

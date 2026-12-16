@@ -157,6 +157,9 @@ pub(super) fn detect_enemy_contact(
     let (Some(game), Some(enemy_catalog)) = (game, enemy_catalog) else {
         return;
     };
+    if game.map().on_bridge() {
+        return;
+    }
     if item_catalog.status() != CatalogStatus::Ready {
         if item_catalog.status() == CatalogStatus::Failed {
             let failure = item_catalog

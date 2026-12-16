@@ -27,6 +27,7 @@ use crate::{
     scenario_inventory::ScenarioInventory,
     scenario_path::{ScenarioRelativePath, ScenarioRelativePathError},
     scenario_root::ScenarioRoot,
+    scenario_spatial::bridge_deck::BridgeDeck,
     tile_coordinates::tmx_tile_center,
     tmx_header::{
         TmxGidResolutionError, TmxLayerRole, TmxMapDocument, TmxMapDocumentError, TmxTileLayer,
@@ -271,6 +272,9 @@ impl TmxGroundAsset {
         let mut bundles = Vec::with_capacity(capacity);
         let collision = self.document.tile_layer_with_role(TmxLayerRole::Collision);
         let sort_break = self.document.tile_layer_with_role(TmxLayerRole::SortBreak);
+        let bridges = BridgeDeck::from_document(&self.document)
+            .map_err(StaticLayerBuildError::InvalidBridge)?;
+
         let sortable_layers: Vec<&TmxTileLayer> = self
             .document
             .tile_layers_with_role(TmxLayerRole::SortableArt)
@@ -279,6 +283,11 @@ impl TmxGroundAsset {
 
         for &layer_index in layer_indices {
             let layer = &self.document.tile_layers()[layer_index];
+            let deck_art = layer.name() == "Structures-sortable"
+                && layer
+                    .group_path()
+                    .first()
+                    .is_some_and(|name| name == "Occlusion");
             let other_sortables: Vec<&TmxTileLayer> = sortable_layers
                 .iter()
                 .copied()
@@ -316,7 +325,16 @@ impl TmxGroundAsset {
                     let rotation = apply_tiled_transform(&mut sprite, resolved.gid());
                     let center =
                         tmx_tile_center(column, row, header.tile_width(), header.tile_height());
-                    let z = if layer.role() == Some(TmxLayerRole::SortableArt) {
+                    let bridge = deck_art
+                        .then(|| {
+                            bridges
+                                .iter()
+                                .find(|deck| deck.contains(Vec2::new(center.x, -center.y)))
+                        })
+                        .flatten();
+                    let z = if let Some(deck) = bridge {
+                        world_entity_y_z(-deck.sort_y(), 0.0)
+                    } else if layer.role() == Some(TmxLayerRole::SortableArt) {
                         let base_y = derived_sort_base_y(
                             layer,
                             collision,
@@ -505,6 +523,11 @@ pub(crate) fn world_entity_y_z(world_y: f32, sprite_half_height: f32) -> f32 {
 fn static_tile_z(layer_index: usize) -> f32 {
     let index = layer_index as f32;
     GROUND_Z + STATIC_Z_SPAN * (index / (index + 1.0))
+}
+
+/// Draw passage occupants between the floor and the authored structure art.
+pub(crate) fn below_structure_z(layer_index: usize) -> f32 {
+    (static_tile_z(layer_index.saturating_sub(1)) + static_tile_z(layer_index)) / 2.0
 }
 
 /// Fixed Occlusion artwork draws above actors. Other fixed artwork draws below.
@@ -878,6 +901,7 @@ pub(crate) enum StaticLayerBuildError {
     AtlasNotLoaded(usize),
     GidResolution(TmxGidResolutionError),
     AtlasTile(TsxAtlasTileError),
+    InvalidBridge(u32),
 }
 
 impl fmt::Display for StaticLayerBuildError {
@@ -888,6 +912,7 @@ impl fmt::Display for StaticLayerBuildError {
             }
             Self::GidResolution(error) => write!(formatter, "visible GID is invalid: {error}"),
             Self::AtlasTile(error) => write!(formatter, "visible atlas tile is invalid: {error}"),
+            Self::InvalidBridge(id) => write!(formatter, "invalid Bridges rectangle {id}"),
         }
     }
 }
@@ -897,7 +922,7 @@ impl Error for StaticLayerBuildError {
         match self {
             Self::GidResolution(error) => Some(error),
             Self::AtlasTile(error) => Some(error),
-            Self::AtlasNotLoaded(_) => None,
+            Self::AtlasNotLoaded(_) | Self::InvalidBridge(_) => None,
         }
     }
 }

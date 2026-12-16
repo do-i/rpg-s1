@@ -134,6 +134,8 @@ pub(crate) struct SaveRepositoryItem {
 pub(crate) struct SaveMap {
     pub current: String,
     pub position: Position,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub on_bridge: bool,
     pub facing: CardinalDirection,
     pub visited: Vec<String>,
 }
@@ -427,6 +429,7 @@ impl SavePayload {
             map: SaveMap {
                 current: current.as_str().to_owned(),
                 position: game.map().position(),
+                on_bridge: game.map().on_bridge(),
                 facing: game.map().facing(),
                 visited: game
                     .map()
@@ -493,9 +496,10 @@ impl SavePayload {
             .map(RuntimeMapId::try_new)
             .collect::<Result<Vec<_>, _>>()
             .map_err(invalid)?;
-        let map =
+        let mut map =
             RuntimeMapState::try_from_saved(current, self.map.position, self.map.facing, visited)
                 .map_err(invalid)?;
+        map.set_walk_position(self.map.position, self.map.on_bridge);
         let mut opened_boxes = RuntimeOpenedBoxes::default();
         for saved in self.opened_boxes {
             let key = OpenedBoxKey::try_new(
@@ -748,6 +752,29 @@ pub(crate) mod tests {
             "Starting Forest",
         )
         .unwrap()
+    }
+
+    #[test]
+    fn bridge_save_round_trip_preserves_the_surface_and_old_saves_default_to_floor() {
+        let mut envelope = fixture_envelope();
+        let old_save = envelope.encode().unwrap();
+        assert!(
+            !std::str::from_utf8(&old_save)
+                .unwrap()
+                .contains("on_bridge")
+        );
+        let (_, floor) =
+            NativeSaveEnvelope::decode(&old_save, "my_rpg_story", "1.0.0", &fixture_balance())
+                .unwrap();
+
+        envelope.payload.map.on_bridge = true;
+        let save = envelope.encode().unwrap();
+        let (_, deck) =
+            NativeSaveEnvelope::decode(&save, "my_rpg_story", "1.0.0", &fixture_balance()).unwrap();
+
+        assert_eq!(floor.map().position(), deck.map().position());
+        assert!(!floor.map().on_bridge());
+        assert!(deck.map().on_bridge());
     }
 
     #[test]

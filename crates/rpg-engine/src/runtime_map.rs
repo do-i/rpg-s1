@@ -48,6 +48,7 @@ impl std::error::Error for RuntimeMapIdError {}
 pub struct RuntimeMapState {
     current: Option<RuntimeMapId>,
     position: Position,
+    on_bridge: bool,
     facing: CardinalDirection,
     visited: BTreeSet<RuntimeMapId>,
 }
@@ -57,6 +58,7 @@ impl Default for RuntimeMapState {
         Self {
             current: None,
             position: Position::new(0, 0),
+            on_bridge: false,
             facing: CardinalDirection::Down,
             visited: BTreeSet::new(),
         }
@@ -69,6 +71,7 @@ impl RuntimeMapState {
         Self {
             current: Some(map_id),
             position,
+            on_bridge: false,
             facing,
             visited: BTreeSet::new(),
         }
@@ -90,6 +93,7 @@ impl RuntimeMapState {
         Ok(Self {
             current: Some(map_id),
             position,
+            on_bridge: false,
             facing,
             visited: restored,
         })
@@ -119,13 +123,22 @@ impl RuntimeMapState {
         if let Some(previous) = self.current.replace(map_id) {
             self.visited.insert(previous);
         }
-        self.position = position;
+        self.set_position(position);
         self.facing = facing;
     }
 
     /// Updates only the in-map tile position; collision and movement rules remain external.
     pub fn set_position(&mut self, position: Position) {
+        self.set_walk_position(position, false);
+    }
+
+    pub(crate) const fn on_bridge(&self) -> bool {
+        self.on_bridge
+    }
+
+    pub(crate) fn set_walk_position(&mut self, position: Position, on_bridge: bool) {
         self.position = position;
+        self.on_bridge = on_bridge;
     }
 
     /// Updates only the current facing direction.

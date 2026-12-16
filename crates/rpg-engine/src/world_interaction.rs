@@ -254,6 +254,9 @@ fn request_npc_dialogue(
     let Some(mut game) = game else {
         return;
     };
+    if game.map().on_bridge() {
+        return;
+    }
     let player = game.map().position();
     let facing = game.map().facing();
     let player_pixels = players

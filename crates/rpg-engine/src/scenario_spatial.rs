@@ -5,6 +5,7 @@
 
 pub use rpg_content::scenario_spatial::*;
 
+pub(crate) mod bridge_deck;
 pub(crate) mod cardinal_character_atlas;
 pub(crate) mod cardinal_movement;
 pub(crate) mod collision_occupancy;

@@ -498,6 +498,9 @@ fn detect_portal_entry(
     let Some(game) = game else {
         return;
     };
+    if game.map().on_bridge() {
+        return;
+    }
     let Some(map_id) = game.map().current() else {
         return;
     };
