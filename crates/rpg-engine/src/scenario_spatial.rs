@@ -9,4 +9,5 @@ pub(crate) mod bridge_deck;
 pub(crate) mod cardinal_character_atlas;
 pub(crate) mod cardinal_movement;
 pub(crate) mod collision_occupancy;
+pub(crate) mod stair_run;
 pub(crate) mod world_collision;

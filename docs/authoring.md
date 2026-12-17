@@ -41,6 +41,7 @@ Ground                group
 Game Logic            group
 ├── Bridges           optional object layer, hidden
 ├── Collision         tile layer, hidden
+├── Stairs            optional object layer, hidden
 ├── Triggers          group
 │   └── portals       object layer
 └── Spawn Points      group
@@ -249,6 +250,23 @@ end is a landing.
 
 Portals, NPC talk and enemy contact are off while Aric is on a deck. Pattern 19
 (`map_patterns/19-island-bridges.tmx`) shows both orientations.
+
+## Stairs
+
+A stair is a lane: Aric gets on and off only at its ends, never part-way down. Draw one
+tile-aligned rectangle per stair run in `Game Logic / Stairs`, covering every step from
+the head to the foot. Stairs always run north to south, at any width; the full-width row
+just north of the rectangle and the one just south are its landings.
+
+- Stepping in from a landing puts Aric on the stair. While his centre is on it, both
+  sides are walls for his whole feet rectangle, so he can turn back but not hop off.
+- Stepping in from either side is blocked. That leaves the cells beside a stair cut free
+  to stay walkable, so cliff edges along a stair need no extra Collision.
+- Collision still applies on a stair: keep the steps and both landings open.
+- Two stairs may share a landing row, but a stair's steps may not cover another stair or
+  its landings, nor any bridge deck or bridge landing.
+- The lane rule is Aric's only: NPC and enemy movement ignores it, so keep their wander
+  areas on one level, clear of stairs.
 
 ## Treasure boxes
 

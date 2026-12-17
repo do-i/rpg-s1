@@ -9,7 +9,10 @@ use crate::{
     world_player::CharacterCollisionRect,
 };
 
-use super::bridge_deck::BridgeDeck;
+use super::{
+    bridge_deck::BridgeDeck,
+    stair_run::{StairRun, overlaps},
+};
 
 /// Row-major blocked/open occupancy for one finite tile map.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -20,6 +23,7 @@ pub(crate) struct CollisionOccupancy {
     tile_height: u32,
     blocked: Vec<bool>,
     bridges: Vec<BridgeDeck>,
+    stairs: Vec<StairRun>,
 }
 
 impl CollisionOccupancy {
@@ -63,6 +67,20 @@ impl CollisionOccupancy {
 
         let bridges =
             BridgeDeck::from_document(document).map_err(CollisionOccupancyError::InvalidBridge)?;
+        let stairs =
+            StairRun::from_document(document).map_err(CollisionOccupancyError::InvalidStairs)?;
+        // A stair is ground-level movement: it never shares cells with a deck or its landings.
+        for run in &stairs {
+            if bridges.iter().any(|deck| {
+                run.touches(deck.bounds())
+                    || deck
+                        .landings()
+                        .iter()
+                        .any(|landing| overlaps(run.bounds(), *landing))
+            }) {
+                return Err(CollisionOccupancyError::InvalidStairs(run.id()));
+            }
+        }
         let occupancy = Self {
             width,
             height,
@@ -70,6 +88,7 @@ impl CollisionOccupancy {
             tile_height: document.header().tile_height(),
             blocked: layer.gids().iter().map(|gid| !gid.is_empty()).collect(),
             bridges,
+            stairs,
         };
         // Collision under a deck describes the floor beneath it. Only the landings, where the
         // deck is entered, must be open.
@@ -80,6 +99,16 @@ impl CollisionOccupancy {
                 for x in cells.min.x..cells.max.x {
                     if occupancy.is_open(x as i32, y as i32) != Some(true) {
                         return Err(CollisionOccupancyError::BlockedBridgeLanding { x, y });
+                    }
+                }
+            }
+        }
+        for landing in occupancy.stairs.iter().flat_map(|run| run.landings()) {
+            let cells = URect::from_corners(landing.min / grid, landing.max / grid);
+            for y in cells.min.y..cells.max.y {
+                for x in cells.min.x..cells.max.x {
+                    if occupancy.is_open(x as i32, y as i32) != Some(true) {
+                        return Err(CollisionOccupancyError::BlockedStairLanding { x, y });
                     }
                 }
             }
@@ -123,6 +152,10 @@ impl CollisionOccupancy {
         self.is_blocked(column, row).map(|blocked| !blocked)
     }
 
+    fn stair_at(&self, point: Vec2) -> Option<StairRun> {
+        self.stairs.iter().copied().find(|run| run.contains(point))
+    }
+
     pub(crate) fn bridge_at(&self, point: Vec2) -> Option<BridgeDeck> {
         self.bridges
             .iter()
@@ -153,6 +186,9 @@ impl CollisionOccupancy {
     ///
     /// The deck is entered only from a landing, and there its side rails are the only walls.
     /// Anyone else on a deck is beneath it: Collision applies and the landings are walls.
+    ///
+    /// A stair is entered only from one of its landings, and its sides hold anyone on it until
+    /// they leave through either end. Collision applies on stairs as everywhere else.
     pub(super) fn walk_step(
         &self,
         before: CharacterCollisionRect,
@@ -167,6 +203,22 @@ impl CollisionOccupancy {
             && deck.landing_contains(from)
         {
             return deck.clears_rails(after).then_some(true);
+        }
+        if let Some(run) = self.stair_at(from) {
+            if !run.clears_sides(after) {
+                return None;
+            }
+        } else if let Some(run) = self.stair_at(to) {
+            if !(run.landing_contains(from) && run.clears_sides(after)) {
+                return None;
+            }
+        } else if self
+            .stairs
+            .iter()
+            .any(|run| run.blocks_from_beside(to, after))
+        {
+            // The sides are walls from outside too, so feet beside a stair never spill onto it.
+            return None;
         }
         let beneath = self
             .bridges
@@ -226,6 +278,11 @@ pub(crate) enum CollisionOccupancyError {
         x: u32,
         y: u32,
     },
+    InvalidStairs(u32),
+    BlockedStairLanding {
+        x: u32,
+        y: u32,
+    },
     DimensionsTooLarge {
         width: u32,
         height: u32,
@@ -255,6 +312,14 @@ impl fmt::Display for CollisionOccupancyError {
             Self::BlockedBridgeLanding { x, y } => write!(
                 formatter,
                 "bridge landings must be open in Collision, found a blocked tile at [{x}, {y}]"
+            ),
+            Self::InvalidStairs(id) => write!(
+                formatter,
+                "Stairs object {id} must be a tile-aligned rectangle with room for both landings, clear of other stairs and of every bridge deck and landing"
+            ),
+            Self::BlockedStairLanding { x, y } => write!(
+                formatter,
+                "stair landings must be open in Collision, found a blocked tile at [{x}, {y}]"
             ),
             Self::DimensionsTooLarge { width, height } => {
                 write!(formatter, "map dimensions {width}x{height} are too large")
@@ -495,6 +560,196 @@ mod tests {
         assert_eq!(
             CollisionOccupancy::from_tmx_document(&document),
             Err(CollisionOccupancyError::BlockedBridgeLanding { x: 6, y: 3 })
+        );
+    }
+
+    fn stair_document(collision: &str, stairs: &str, bridges: &str) -> String {
+        format!(
+            r#"<map orientation="orthogonal" width="9" height="9" tilewidth="32" tileheight="32">
+                <group id="900" name="Game Logic">
+                    <layer id="1" name="Collision" width="9" height="9">
+                        <data encoding="csv">{collision}</data>
+                    </layer>
+                    <objectgroup id="2" name="Bridges">{bridges}</objectgroup>
+                    <objectgroup id="3" name="Stairs">{stairs}</objectgroup>
+                </group>
+            </map>"#,
+        )
+    }
+
+    fn stair_map(stairs: &str) -> Result<CollisionOccupancy, CollisionOccupancyError> {
+        let xml = stair_document(&["0,0,0,0,0,0,0,0,0"; 9].join(",\n"), stairs, "");
+        CollisionOccupancy::from_tmx_document(
+            &parse_tmx_map_document(&xml, &invented_path()).unwrap(),
+        )
+    }
+
+    #[test]
+    fn a_stair_is_entered_and_left_only_through_its_ends() {
+        // Two columns wide (x 96..160), four rows long (y 96..224); landings are rows 2 and 7.
+        let occupancy =
+            stair_map(r#"<object id="1" x="96" y="96" width="64" height="128"/>"#).unwrap();
+        let at = |x: f32, y: f32| feet_at(Vec2::new(x, y));
+
+        // On from either landing, off through either landing.
+        assert_eq!(
+            occupancy.walk_step(at(128.0, 90.0), at(128.0, 100.0), false),
+            Some(false)
+        );
+        assert_eq!(
+            occupancy.walk_step(at(128.0, 100.0), at(128.0, 90.0), false),
+            Some(false)
+        );
+        assert_eq!(
+            occupancy.walk_step(at(128.0, 230.0), at(128.0, 220.0), false),
+            Some(false)
+        );
+        assert_eq!(
+            occupancy.walk_step(at(128.0, 220.0), at(128.0, 230.0), false),
+            Some(false)
+        );
+        // Up and down the run, and across its width, stay allowed.
+        assert_eq!(
+            occupancy.walk_step(at(120.0, 150.0), at(136.0, 160.0), false),
+            Some(false)
+        );
+        // Never on or off through a side, part-way down.
+        for (outside, inside) in [(84.0, 108.0), (172.0, 148.0)] {
+            assert_eq!(
+                occupancy.walk_step(at(outside, 150.0), at(inside, 150.0), false),
+                None
+            );
+            assert_eq!(
+                occupancy.walk_step(at(inside, 150.0), at(outside, 150.0), false),
+                None
+            );
+        }
+        // The feet must fit between the sides, even while the centre is still on the run.
+        assert_eq!(
+            occupancy.walk_step(at(110.0, 150.0), at(104.0, 150.0), false),
+            None
+        );
+        // A diagonal from beside a landing does not count as using it.
+        assert_eq!(
+            occupancy.walk_step(at(84.0, 90.0), at(100.0, 100.0), false),
+            None
+        );
+        // From the landing but straddling a side: blocked until lined up.
+        assert_eq!(
+            occupancy.walk_step(at(98.0, 90.0), at(98.0, 100.0), false),
+            None
+        );
+        // Beside the steps the sides are walls for the whole feet rectangle...
+        assert_eq!(
+            occupancy.walk_step(at(84.0, 150.0), at(88.0, 150.0), false),
+            None
+        );
+        assert_eq!(
+            occupancy.walk_step(at(84.0, 150.0), at(86.0, 150.0), false),
+            Some(false)
+        );
+        assert_eq!(
+            occupancy.walk_step(at(172.0, 150.0), at(168.0, 150.0), false),
+            None
+        );
+        // ...but walking along the row above the head may brush the top step.
+        assert_eq!(
+            occupancy.walk_step(at(84.0, 92.0), at(120.0, 92.0), false),
+            Some(false)
+        );
+        // Bridge state does not change any of this.
+        assert_eq!(
+            occupancy.walk_step(at(84.0, 150.0), at(108.0, 150.0), true),
+            None
+        );
+    }
+
+    #[test]
+    fn stairs_may_be_square_or_wider_than_long_and_always_run_north_south() {
+        for (west, rect) in [
+            (
+                96.0,
+                r#"<object id="1" x="96" y="96" width="64" height="64"/>"#,
+            ),
+            (
+                64.0,
+                r#"<object id="1" x="64" y="96" width="160" height="64"/>"#,
+            ),
+        ] {
+            let occupancy = stair_map(rect).unwrap();
+            let at = |x: f32, y: f32| feet_at(Vec2::new(x, y));
+            assert_eq!(
+                occupancy.walk_step(at(128.0, 90.0), at(128.0, 100.0), false),
+                Some(false)
+            );
+            assert_eq!(
+                occupancy.walk_step(at(128.0, 150.0), at(128.0, 170.0), false),
+                Some(false)
+            );
+            assert_eq!(
+                occupancy.walk_step(at(west - 12.0, 128.0), at(west + 12.0, 128.0), false),
+                None
+            );
+        }
+    }
+
+    #[test]
+    fn stair_landings_must_be_open_and_runs_must_not_collide() {
+        let mut rows = ["0,0,0,0,0,0,0,0,0"; 9];
+        rows[7] = "0,0,0,0,1,0,0,0,0";
+        let xml = stair_document(
+            &rows.join(",\n"),
+            r#"<object id="1" x="96" y="96" width="64" height="128"/>"#,
+            "",
+        );
+        assert_eq!(
+            CollisionOccupancy::from_tmx_document(
+                &parse_tmx_map_document(&xml, &invented_path()).unwrap()
+            ),
+            Err(CollisionOccupancyError::BlockedStairLanding { x: 4, y: 7 })
+        );
+        // Two runs may share a landing row, here row 4 between them.
+        assert!(
+            stair_map(
+                r#"<object id="1" x="96" y="64" width="32" height="64"/>
+                   <object id="2" x="96" y="160" width="32" height="64"/>"#
+            )
+            .is_ok()
+        );
+        // A run that covers another's landing, or one without room for its own, is rejected.
+        assert_eq!(
+            stair_map(
+                r#"<object id="1" x="96" y="64" width="32" height="64"/>
+                   <object id="2" x="96" y="128" width="32" height="64"/>"#
+            ),
+            Err(CollisionOccupancyError::InvalidStairs(2))
+        );
+        assert_eq!(
+            stair_map(r#"<object id="1" x="96" y="0" width="32" height="64"/>"#),
+            Err(CollisionOccupancyError::InvalidStairs(1))
+        );
+        // A stair may start from a bridge landing, but its steps stay clear of decks and landings.
+        let xml = stair_document(
+            &["0,0,0,0,0,0,0,0,0"; 9].join(",\n"),
+            r#"<object id="5" x="96" y="160" width="32" height="64"/>"#,
+            r#"<object id="1" x="64" y="64" width="96" height="32"/>"#,
+        );
+        assert!(
+            CollisionOccupancy::from_tmx_document(
+                &parse_tmx_map_document(&xml, &invented_path()).unwrap()
+            )
+            .is_ok()
+        );
+        let xml = stair_document(
+            &["0,0,0,0,0,0,0,0,0"; 9].join(",\n"),
+            r#"<object id="5" x="160" y="64" width="32" height="64"/>"#,
+            r#"<object id="1" x="64" y="64" width="96" height="32"/>"#,
+        );
+        assert_eq!(
+            CollisionOccupancy::from_tmx_document(
+                &parse_tmx_map_document(&xml, &invented_path()).unwrap()
+            ),
+            Err(CollisionOccupancyError::InvalidStairs(5))
         );
     }
 

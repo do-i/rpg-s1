@@ -135,7 +135,10 @@ fn parse_object_group_attributes(
     document_visibility(&attributes, offset)?;
     let id = positive_document_u32(&attributes, "id", offset)?;
     let name = required_document_attribute(&attributes, "name", offset)?;
-    if !matches!(name, "portals" | "boss_enemy" | "item_boxes" | "Bridges") {
+    if !matches!(
+        name,
+        "portals" | "boss_enemy" | "item_boxes" | "Bridges" | "Stairs"
+    ) {
         return Err(TmxMapDocumentError::new(
             offset,
             format!("unsupported object-group name `{name}`"),

@@ -83,6 +83,10 @@ impl BridgeDeck {
         !self.bounds.as_rect().intersect(sprite_bounds).is_empty()
     }
 
+    pub(super) const fn bounds(self) -> URect {
+        self.bounds
+    }
+
     pub(super) const fn landings(self) -> [URect; 2] {
         self.landings
     }

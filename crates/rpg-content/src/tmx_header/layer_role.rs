@@ -87,7 +87,7 @@ impl TmxLayerRole {
 fn object_group_path(name: &str) -> Option<&'static [&'static str]> {
     match name {
         "portals" => Some(&["Game Logic", "Triggers"]),
-        "Bridges" => Some(&["Game Logic"]),
+        "Bridges" | "Stairs" => Some(&["Game Logic"]),
         // Chests are visible tile objects: they sit with the environment art so Tiled draws
         // them above the ground, exactly where the flat layout drew them.
         "item_boxes" => Some(&["Environment"]),
