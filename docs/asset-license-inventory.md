@@ -921,7 +921,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-0020 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/party.yaml` | `99e18fd52e0293cd38b079e637608cc17f43ae2a15f3542604bc8cd5c032f4e3` | scenario YAML / Rusted Kingdoms party catalog |
 | ALI-0909 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/quests.yaml` | `12a28d4d065ab346e639aa5e8d3ce6d1f3518403205f0a56151a01fd3d3308e7` | scenario YAML / quests.yaml |
 | ALI-0910 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/recipe/all_recipe.yaml` | `25cfaece8ed87b2c88d9cae5e236358a5cf5e80c2490abd9a15faebb579abe80` | scenario YAML / all_recipe.yaml |
-| ALI-0993 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/transport.yaml` | `e59edc58ac7d52ef1467ec7d1ec03246c77af33ce2cc63a15da8e314d5796012` | scenario YAML / transport.yaml |
+| ALI-0993 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/transport.yaml` | `540f4d4fb8e19e6466c17858376496f0e716cb2b293b7cfec447faa102a2eb98` | scenario YAML / transport.yaml |
 | ALI-0019 | author / AI agents | `assets/scenarios/rusted_kingdoms/manifest.yaml` | `f51b4da74187938bc0a3b70674c7a3504d141c4961eb4e93bb97d9d4ae7e7360` | scenario YAML / Rusted Kingdoms scenario manifest |
 | ALI-0028 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/audio/README-audio.md` | `b82cd4c3db1b3e9ed73f108cd1551db0e9b72df726d4632f6343211ae5e882cc` | provenance record / Rusted Kingdoms BGM prompt and source notes |
 | ALI-2012 | author / Codex; Codex Sol for field loop editions | `assets/scenarios/rusted_kingdoms/media/audio/bgm/CREDIT` | `22ebfa40ae9f453e589835eec64616b1a6dc25128505c1eaac7be6248c90a880` | text / synthesized BGM and Codex Sol field loop edition credits and provenance |
@@ -2044,6 +2044,8 @@ Everything not listed above. Shared fields for every row:
 | ALI-2151 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/tisiphone-status.tsx` | `80e5df578f4267abe8359e7f95d08541adc3311d9d5340f574a7a1ecb92cbc73` | Tiled tileset / tisiphone v2 status sheet |
 | ALI-2152 | AI-generated (Grok), author-directed | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/tisiphone-attack.png` | `0c884f2eab95598960c37c0de6df28a0db43bc6dd117042cb3d68147821b33f5` | enemy battler sheet / tisiphone v2 attack poses; 512x256 transparent PNG, 2 attack tiles of 256px |
 | ALI-2153 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/tisiphone-attack.tsx` | `1d668f861857bed525e4c0f9025f0702d132eeb6013972503e15d5316f40a289` | Tiled tileset / tisiphone v2 attack sheet |
+| ALI-2154 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/maps/poc-height.tmx` | `4f7b4bd60cc89866705760b8b00f903963a7ee480166dc51e3aaccbbfefbbfac` | Height layer test map: the four bridged island stacks cut from the Open Plains Cave proof |
+| ALI-2155 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/poc-height.yaml` | `eb0e6bfdc07abf9c97f4cc0602e392a9101a4f59a4597ec3b04cdbb074ce1707` | scenario YAML / map data for the height layer test map |
 
 ## Third-party: LPC attribution records
 
