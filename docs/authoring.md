@@ -249,7 +249,8 @@ end is a landing.
   edge, so it covers anyone under the deck and stays below Aric when he is on top.
 
 Portals, NPC talk and enemy contact are off while Aric is on a deck. Pattern 19
-(`map_patterns/19-island-bridges.tmx`) shows both orientations.
+(`map_patterns/19-island-bridges.tmx`) shows both orientations, each joining two terraces of
+the same level.
 
 ## Stairs
 
@@ -267,6 +268,9 @@ just north of the rectangle and the one just south are its landings.
   its landings, nor any bridge deck or bridge landing.
 - The lane rule is Aric's only: NPC and enemy movement ignores it, so keep their wander
   areas on one level, clear of stairs.
+
+Pattern 19 shows stairs of every width on island tiers whose upper levels sit flush with
+the level below on the back and both sides, so only the south-facing ledges are walkable.
 
 ## Treasure boxes
 

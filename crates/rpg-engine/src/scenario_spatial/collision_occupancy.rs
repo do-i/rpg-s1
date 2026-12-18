@@ -754,7 +754,7 @@ mod tests {
     }
 
     #[test]
-    fn island_bridge_pattern_crosses_on_and_under_both_decks() {
+    fn island_bridge_pattern_crosses_decks_and_keeps_stairs_to_their_ends() {
         let maps = scenario_package_dir().join("media/maps");
         let path = Path::new(&maps).join("map_patterns/19-island-bridges.tmx");
         let logical =
@@ -771,14 +771,23 @@ mod tests {
             )
         };
 
-        // East-west deck: onto it from the west terrace, under it along the gap.
-        assert_eq!(step([300.0, 240.0], [330.0, 240.0], false), Some(true));
-        assert_eq!(step([400.0, 280.0], [400.0, 250.0], false), Some(false));
-        // North-south deck: across the cliff face on top, but not into it from below.
-        assert_eq!(step([1072.0, 270.0], [1072.0, 296.0], false), Some(true));
-        assert_eq!(step([1072.0, 300.0], [1072.0, 330.0], true), Some(true));
-        assert_eq!(step([1072.0, 400.0], [1072.0, 370.0], false), Some(false));
-        assert_eq!(step([1072.0, 370.0], [1072.0, 340.0], false), None);
+        // East-west deck (row 43): from the Needle's level-1 ledge across the chasm, which
+        // leaves no floor to walk under it.
+        assert_eq!(step([432.0, 1392.0], [456.0, 1392.0], false), Some(true));
+        assert_eq!(step([592.0, 1392.0], [616.0, 1392.0], true), Some(false));
+        assert_eq!(step([480.0, 1424.0], [480.0, 1400.0], false), None);
+        // North-south deck (column 34): onto it from the Ziggurat's level-3 lip and over the
+        // faces below; under it along the level-2 ledge, but not into a face from below.
+        assert_eq!(step([1104.0, 944.0], [1104.0, 968.0], false), Some(true));
+        assert_eq!(step([1104.0, 1000.0], [1104.0, 1030.0], true), Some(true));
+        assert_eq!(step([1072.0, 1168.0], [1100.0, 1168.0], false), Some(false));
+        assert_eq!(step([1100.0, 1168.0], [1136.0, 1168.0], false), Some(false));
+        assert_eq!(step([1104.0, 1108.0], [1104.0, 1080.0], false), None);
+        // Level-3 stair (column 31, rows 26-33): only through its ends.
+        assert_eq!(step([1008.0, 816.0], [1008.0, 840.0], false), Some(false));
+        assert_eq!(step([976.0, 880.0], [1008.0, 880.0], false), None);
+        assert_eq!(step([1008.0, 880.0], [980.0, 880.0], false), None);
+        assert_eq!(step([1008.0, 1060.0], [1008.0, 1100.0], false), Some(false));
     }
 
     #[test]

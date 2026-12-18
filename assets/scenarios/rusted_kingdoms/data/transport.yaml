@@ -33,8 +33,6 @@ regions:
       - { id: town_02_millhaven_house_02 }
       - { id: zone_02_open_plains, outdoor: true }
       - { id: zone_02_open_plains_cave_01 }
-      - { id: poc-zone_02_open_plains_cave_01 }
-      - { id: poc-height }
       - { id: zone_02_open_plains_cave_02 }
   - id: harborgate
     name: Harborgate

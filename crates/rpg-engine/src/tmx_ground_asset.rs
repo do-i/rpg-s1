@@ -1647,16 +1647,16 @@ mod tests {
                 .z
         };
 
-        // The north island's face flanks the north-south deck's slot (rows 9-10, base y 352).
-        let base = world_entity_y_z(-352.0, 0.0);
-        let in_slot = world_entity_y_z(-300.0, 0.0);
-        let on_row_11 = world_entity_y_z(-365.0, 0.0);
-        for column in [32, 34] {
-            for row in 9..=10 {
+        // The Ziggurat's level-3 face flanks the north-south deck (rows 30-33, base y 1088).
+        let base = world_entity_y_z(-1088.0, 0.0);
+        let in_slot = world_entity_y_z(-1036.0, 0.0);
+        let on_row_34 = world_entity_y_z(-1101.0, 0.0);
+        for column in [33, 35] {
+            for row in 30..=33 {
                 let z = face_z(column, row);
                 assert_eq!(z, base, "column {column} row {row}");
                 assert!(in_slot < z, "face covers an actor in the slot");
-                assert!(z < on_row_11, "an actor on row 11 draws over the face");
+                assert!(z < on_row_34, "an actor on row 34 draws over the face");
             }
         }
     }
