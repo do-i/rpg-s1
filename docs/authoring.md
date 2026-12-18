@@ -91,6 +91,12 @@ Editor-only map templates live in `media/map_templates`, outside the playable
 `media/maps` directory. They keep placeholder portal properties for authors to
 replace and are excluded from release payloads.
 
+Playable maps are grouped by town or zone number: `town_01_ardel_house_02` lives at
+`media/maps/town_01/town_01_ardel_house_02.tmx` and `zone_10_hearth_descent_03` at
+`media/maps/zone_10/zone_10_hearth_descent_03.tmx`. The folder comes from the map id, so a
+new map goes in the folder its id names; ids outside the `town_NN_` and `zone_NN_` pattern stay
+in `media/maps` itself. Tileset paths inside a grouped map start with `../../`.
+
 ## Conditional portals
 
 Keep portal rectangles and the three destination properties (`target_map`,

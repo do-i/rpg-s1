@@ -140,7 +140,11 @@ with TemporaryDirectory(prefix="rpg-editor-runtime-test-") as directory:
 }
 
 fn portals_for(map_id: &str, document: &str) -> Vec<RuntimePortal> {
-    let owner = ScenarioRelativePath::try_from(format!("media/maps/{map_id}.tmx")).unwrap();
+    let owner = ScenarioRelativePath::try_from(crate::scenario_map_path::map_tmx_relative(
+        "media/maps",
+        map_id,
+    ))
+    .unwrap();
     let document = parse_tmx_map_document(document, &owner).unwrap();
     runtime_portals(&document).unwrap()
 }
@@ -148,7 +152,7 @@ fn portals_for(map_id: &str, document: &str) -> Vec<RuntimePortal> {
 fn ardel_portals() -> Vec<RuntimePortal> {
     portals_for(
         "town_01_ardel",
-        include_str!(scenario_file!("media/maps/town_01_ardel.tmx")),
+        include_str!(scenario_file!("media/maps/town_01/town_01_ardel.tmx")),
     )
 }
 
@@ -181,27 +185,35 @@ fn sunken_cave_region_portals_cross_opposite_edges_with_safe_inward_landings() {
     let maps = [
         (
             "zone_06_mountain_pass_03",
-            include_str!(scenario_file!("media/maps/zone_06_mountain_pass_03.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/zone_06/zone_06_mountain_pass_03.tmx"
+            )),
         ),
         (
             "town_05_ashenveil",
-            include_str!(scenario_file!("media/maps/town_05_ashenveil.tmx")),
+            include_str!(scenario_file!("media/maps/town_05/town_05_ashenveil.tmx")),
         ),
         (
             "zone_07_sunken_cave",
-            include_str!(scenario_file!("media/maps/zone_07_sunken_cave.tmx")),
+            include_str!(scenario_file!("media/maps/zone_07/zone_07_sunken_cave.tmx")),
         ),
         (
             "zone_08_corrupted_forest",
-            include_str!(scenario_file!("media/maps/zone_08_corrupted_forest.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/zone_08/zone_08_corrupted_forest.tmx"
+            )),
         ),
         (
             "zone_09_volcanic_region",
-            include_str!(scenario_file!("media/maps/zone_09_volcanic_region.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/zone_09/zone_09_volcanic_region.tmx"
+            )),
         ),
         (
             "zone_09_marshal_camp",
-            include_str!(scenario_file!("media/maps/zone_09_marshal_camp.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/zone_09/zone_09_marshal_camp.tmx"
+            )),
         ),
     ];
     // Vectors are outward travel in Tiled's y-down coordinate space.
@@ -216,7 +228,10 @@ fn sunken_cave_region_portals_cross_opposite_edges_with_safe_inward_landings() {
             let (source_id, source_xml) = maps[source];
             let (destination_id, destination_xml) = maps[destination];
             let parse = |id: &str, xml: &str| {
-                let owner = ScenarioRelativePath::try_from(format!("media/maps/{id}.tmx")).unwrap();
+                let owner = ScenarioRelativePath::try_from(
+                    crate::scenario_map_path::map_tmx_relative("media/maps", id),
+                )
+                .unwrap();
                 parse_tmx_map_document(xml, &owner).unwrap()
             };
             let source_doc = parse(source_id, source_xml);
@@ -314,9 +329,11 @@ fn sunken_cave_region_portals_cross_opposite_edges_with_safe_inward_landings() {
 #[test]
 fn snowbound_monster_house_has_walkable_arrivals_and_five_reachable_spawns() {
     use crate::scenario_spatial::collision_occupancy::CollisionOccupancy;
-    let field = include_str!(scenario_file!("media/maps/zone_06_mountain_pass_01.tmx"));
+    let field = include_str!(scenario_file!(
+        "media/maps/zone_06/zone_06_mountain_pass_01.tmx"
+    ));
     let house = include_str!(scenario_file!(
-        "media/maps/zone_06_mountain_pass_01_house.tmx"
+        "media/maps/zone_06/zone_06_mountain_pass_01_house.tmx"
     ));
     assert_reversible_link(
         "zone_06_mountain_pass_01",
@@ -340,7 +357,11 @@ fn snowbound_monster_house_has_walkable_arrivals_and_five_reachable_spawns() {
             24,
         ),
     ] {
-        let owner = ScenarioRelativePath::try_from(format!("media/maps/{map_id}.tmx")).unwrap();
+        let owner = ScenarioRelativePath::try_from(crate::scenario_map_path::map_tmx_relative(
+            "media/maps",
+            map_id,
+        ))
+        .unwrap();
         let doc = parse_tmx_map_document(xml, &owner).unwrap();
         let occupancy = CollisionOccupancy::from_tmx_document(&doc).unwrap();
         let links = runtime_portals(&doc).unwrap();
@@ -457,39 +478,57 @@ fn every_ardel_outgoing_destination_has_a_return_portal() {
     let return_documents = [
         (
             "town_01_ardel_shop_weapon",
-            include_str!(scenario_file!("media/maps/town_01_ardel_shop_weapon.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_01/town_01_ardel_shop_weapon.tmx"
+            )),
         ),
         (
             "town_01_ardel_shop_armor",
-            include_str!(scenario_file!("media/maps/town_01_ardel_shop_armor.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_01/town_01_ardel_shop_armor.tmx"
+            )),
         ),
         (
             "town_01_ardel_shop_item",
-            include_str!(scenario_file!("media/maps/town_01_ardel_shop_item.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_01/town_01_ardel_shop_item.tmx"
+            )),
         ),
         (
             "town_01_ardel_shop_mc",
-            include_str!(scenario_file!("media/maps/town_01_ardel_shop_mc.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_01/town_01_ardel_shop_mc.tmx"
+            )),
         ),
         (
             "town_01_ardel_house_01",
-            include_str!(scenario_file!("media/maps/town_01_ardel_house_01.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_01/town_01_ardel_house_01.tmx"
+            )),
         ),
         (
             "town_01_ardel_shop_01",
-            include_str!(scenario_file!("media/maps/town_01_ardel_shop_01.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_01/town_01_ardel_shop_01.tmx"
+            )),
         ),
         (
             "town_01_ardel_inn_01",
-            include_str!(scenario_file!("media/maps/town_01_ardel_inn_01.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_01/town_01_ardel_inn_01.tmx"
+            )),
         ),
         (
             "town_01_ardel_shrine",
-            include_str!(scenario_file!("media/maps/town_01_ardel_shrine.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_01/town_01_ardel_shrine.tmx"
+            )),
         ),
         (
             "zone_01_starting_forest",
-            include_str!(scenario_file!("media/maps/zone_01_starting_forest.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/zone_01/zone_01_starting_forest.tmx"
+            )),
         ),
     ];
     for (map_id, document) in return_documents {
@@ -508,13 +547,17 @@ fn every_ardel_outgoing_destination_has_a_return_portal() {
 fn ardel_house_portal_is_a_reversible_link() {
     assert_reversible_link(
         "town_01_ardel",
-        include_str!(scenario_file!("media/maps/town_01_ardel.tmx")),
+        include_str!(scenario_file!("media/maps/town_01/town_01_ardel.tmx")),
         "town_01_ardel_house_01",
-        include_str!(scenario_file!("media/maps/town_01_ardel_house_01.tmx")),
+        include_str!(scenario_file!(
+            "media/maps/town_01/town_01_ardel_house_01.tmx"
+        )),
     );
     let returns = portals_for(
         "town_01_ardel_house_01",
-        include_str!(scenario_file!("media/maps/town_01_ardel_house_01.tmx")),
+        include_str!(scenario_file!(
+            "media/maps/town_01/town_01_ardel_house_01.tmx"
+        )),
     );
     assert_eq!(returns.len(), 1);
     assert_eq!(returns[0].target_position(), Position::new(3, 5));
@@ -524,13 +567,17 @@ fn ardel_house_portal_is_a_reversible_link() {
 fn ardel_shop_portal_is_a_reversible_link() {
     assert_reversible_link(
         "town_01_ardel",
-        include_str!(scenario_file!("media/maps/town_01_ardel.tmx")),
+        include_str!(scenario_file!("media/maps/town_01/town_01_ardel.tmx")),
         "town_01_ardel_shop_01",
-        include_str!(scenario_file!("media/maps/town_01_ardel_shop_01.tmx")),
+        include_str!(scenario_file!(
+            "media/maps/town_01/town_01_ardel_shop_01.tmx"
+        )),
     );
     let returns = portals_for(
         "town_01_ardel_shop_01",
-        include_str!(scenario_file!("media/maps/town_01_ardel_shop_01.tmx")),
+        include_str!(scenario_file!(
+            "media/maps/town_01/town_01_ardel_shop_01.tmx"
+        )),
     );
     assert_eq!(returns.len(), 1);
     assert_eq!(returns[0].target_position(), Position::new(15, 4));
@@ -540,13 +587,17 @@ fn ardel_shop_portal_is_a_reversible_link() {
 fn ardel_inn_portal_is_a_reversible_link() {
     assert_reversible_link(
         "town_01_ardel",
-        include_str!(scenario_file!("media/maps/town_01_ardel.tmx")),
+        include_str!(scenario_file!("media/maps/town_01/town_01_ardel.tmx")),
         "town_01_ardel_inn_01",
-        include_str!(scenario_file!("media/maps/town_01_ardel_inn_01.tmx")),
+        include_str!(scenario_file!(
+            "media/maps/town_01/town_01_ardel_inn_01.tmx"
+        )),
     );
     let returns = portals_for(
         "town_01_ardel_inn_01",
-        include_str!(scenario_file!("media/maps/town_01_ardel_inn_01.tmx")),
+        include_str!(scenario_file!(
+            "media/maps/town_01/town_01_ardel_inn_01.tmx"
+        )),
     );
     assert_eq!(returns.len(), 1);
     assert_eq!(returns[0].target_position(), Position::new(24, 4));
@@ -557,10 +608,15 @@ fn ardel_inn_portal_is_a_reversible_link() {
 /// zone 9. Every run passes the Cinder Marshal.
 #[test]
 fn the_marshal_camp_sits_between_the_volcanic_region_and_the_final_stronghold() {
-    const VOLCANIC: &str = include_str!(scenario_file!("media/maps/zone_09_volcanic_region.tmx"));
-    const CAMP: &str = include_str!(scenario_file!("media/maps/zone_09_marshal_camp.tmx"));
-    const STRONGHOLD: &str =
-        include_str!(scenario_file!("media/maps/zone_10_final_stronghold.tmx"));
+    const VOLCANIC: &str = include_str!(scenario_file!(
+        "media/maps/zone_09/zone_09_volcanic_region.tmx"
+    ));
+    const CAMP: &str = include_str!(scenario_file!(
+        "media/maps/zone_09/zone_09_marshal_camp.tmx"
+    ));
+    const STRONGHOLD: &str = include_str!(scenario_file!(
+        "media/maps/zone_10/zone_10_final_stronghold.tmx"
+    ));
 
     assert_reversible_link(
         "zone_09_volcanic_region",
@@ -599,13 +655,17 @@ fn the_marshal_camp_sits_between_the_volcanic_region_and_the_final_stronghold() 
 fn ardel_shrine_portal_is_a_reversible_link() {
     assert_reversible_link(
         "town_01_ardel",
-        include_str!(scenario_file!("media/maps/town_01_ardel.tmx")),
+        include_str!(scenario_file!("media/maps/town_01/town_01_ardel.tmx")),
         "town_01_ardel_shrine",
-        include_str!(scenario_file!("media/maps/town_01_ardel_shrine.tmx")),
+        include_str!(scenario_file!(
+            "media/maps/town_01/town_01_ardel_shrine.tmx"
+        )),
     );
     let returns = portals_for(
         "town_01_ardel_shrine",
-        include_str!(scenario_file!("media/maps/town_01_ardel_shrine.tmx")),
+        include_str!(scenario_file!(
+            "media/maps/town_01/town_01_ardel_shrine.tmx"
+        )),
     );
     assert_eq!(returns.len(), 1);
     assert_eq!(returns[0].target_position(), Position::new(52, 5));
@@ -613,7 +673,9 @@ fn ardel_shrine_portal_is_a_reversible_link() {
 
 #[test]
 fn starting_forest_portals_cover_the_ardel_return_and_reversible_plains_boundary() {
-    let forest_document = include_str!(scenario_file!("media/maps/zone_01_starting_forest.tmx"));
+    let forest_document = include_str!(scenario_file!(
+        "media/maps/zone_01/zone_01_starting_forest.tmx"
+    ));
     let forest = portals_for("zone_01_starting_forest", forest_document);
     assert_eq!(forest.len(), 2);
     let destinations = forest
@@ -638,12 +700,12 @@ fn starting_forest_portals_cover_the_ardel_return_and_reversible_plains_boundary
         "zone_01_starting_forest",
         forest_document,
         "zone_02_open_plains",
-        include_str!(scenario_file!("media/maps/zone_02_open_plains.tmx")),
+        include_str!(scenario_file!("media/maps/zone_02/zone_02_open_plains.tmx")),
     );
 }
 
 fn open_plains_document() -> &'static str {
-    include_str!(scenario_file!("media/maps/zone_02_open_plains.tmx"))
+    include_str!(scenario_file!("media/maps/zone_02/zone_02_open_plains.tmx"))
 }
 
 fn open_plains_portals() -> Vec<RuntimePortal> {
@@ -651,7 +713,7 @@ fn open_plains_portals() -> Vec<RuntimePortal> {
 }
 
 fn millhaven_document() -> &'static str {
-    include_str!(scenario_file!("media/maps/town_02_millhaven.tmx"))
+    include_str!(scenario_file!("media/maps/town_02/town_02_millhaven.tmx"))
 }
 
 fn millhaven_portals() -> Vec<RuntimePortal> {
@@ -679,10 +741,12 @@ fn open_plains_portals_cover_all_four_authored_exits() {
 #[test]
 fn open_plains_cave_chain_links_plains_and_cave_02_and_cave_01_with_no_direct_plains_cave_01_link()
 {
-    let cave_01_document =
-        include_str!(scenario_file!("media/maps/zone_02_open_plains_cave_01.tmx"));
-    let cave_02_document =
-        include_str!(scenario_file!("media/maps/zone_02_open_plains_cave_02.tmx"));
+    let cave_01_document = include_str!(scenario_file!(
+        "media/maps/zone_02/zone_02_open_plains_cave_01.tmx"
+    ));
+    let cave_02_document = include_str!(scenario_file!(
+        "media/maps/zone_02/zone_02_open_plains_cave_02.tmx"
+    ));
     let cave_01 = portals_for("zone_02_open_plains_cave_01", cave_01_document);
     let cave_02 = portals_for("zone_02_open_plains_cave_02", cave_02_document);
 
@@ -754,46 +818,58 @@ fn millhaven_portals_cover_every_interior_with_reversible_return_links() {
     let interiors = [
         (
             "town_02_millhaven_mill",
-            include_str!(scenario_file!("media/maps/town_02_millhaven_mill.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_02/town_02_millhaven_mill.tmx"
+            )),
             Position::new(20, 16),
         ),
         (
             "town_02_millhaven_inn",
-            include_str!(scenario_file!("media/maps/town_02_millhaven_inn.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_02/town_02_millhaven_inn.tmx"
+            )),
             Position::new(9, 35),
         ),
         (
             "town_02_millhaven_shop_weapon",
             include_str!(scenario_file!(
-                "media/maps/town_02_millhaven_shop_weapon.tmx"
+                "media/maps/town_02/town_02_millhaven_shop_weapon.tmx"
             )),
             Position::new(9, 6),
         ),
         (
             "town_02_millhaven_shop_armor",
             include_str!(scenario_file!(
-                "media/maps/town_02_millhaven_shop_armor.tmx"
+                "media/maps/town_02/town_02_millhaven_shop_armor.tmx"
             )),
             Position::new(18, 6),
         ),
         (
             "town_02_millhaven_shop",
-            include_str!(scenario_file!("media/maps/town_02_millhaven_shop.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_02/town_02_millhaven_shop.tmx"
+            )),
             Position::new(27, 6),
         ),
         (
             "town_02_millhaven_shop_mc",
-            include_str!(scenario_file!("media/maps/town_02_millhaven_shop_mc.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_02/town_02_millhaven_shop_mc.tmx"
+            )),
             Position::new(36, 6),
         ),
         (
             "town_02_millhaven_house_01",
-            include_str!(scenario_file!("media/maps/town_02_millhaven_house_01.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_02/town_02_millhaven_house_01.tmx"
+            )),
             Position::new(36, 16),
         ),
         (
             "town_02_millhaven_house_02",
-            include_str!(scenario_file!("media/maps/town_02_millhaven_house_02.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_02/town_02_millhaven_house_02.tmx"
+            )),
             Position::new(35, 36),
         ),
     ];
@@ -813,7 +889,7 @@ fn millhaven_portals_cover_every_interior_with_reversible_return_links() {
 }
 
 fn marshland_document() -> &'static str {
-    include_str!(scenario_file!("media/maps/zone_03_marshland.tmx"))
+    include_str!(scenario_file!("media/maps/zone_03/zone_03_marshland.tmx"))
 }
 
 fn marshland_portals() -> Vec<RuntimePortal> {
@@ -821,7 +897,7 @@ fn marshland_portals() -> Vec<RuntimePortal> {
 }
 
 fn harborgate_document() -> &'static str {
-    include_str!(scenario_file!("media/maps/town_03_harborgate.tmx"))
+    include_str!(scenario_file!("media/maps/town_03/town_03_harborgate.tmx"))
 }
 
 fn harborgate_portals() -> Vec<RuntimePortal> {
@@ -896,55 +972,65 @@ fn harborgate_authored_doors_have_reversible_interior_links() {
     let interiors = [
         (
             "town_03_harborgate_inn",
-            include_str!(scenario_file!("media/maps/town_03_harborgate_inn.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_03/town_03_harborgate_inn.tmx"
+            )),
             Position::new(9, 25),
         ),
         (
             "town_03_harborgate_harbormaster",
             include_str!(scenario_file!(
-                "media/maps/town_03_harborgate_harbormaster.tmx"
+                "media/maps/town_03/town_03_harborgate_harbormaster.tmx"
             )),
             Position::new(35, 26),
         ),
         (
             "town_03_harborgate_shop_weapon",
             include_str!(scenario_file!(
-                "media/maps/town_03_harborgate_shop_weapon.tmx"
+                "media/maps/town_03/town_03_harborgate_shop_weapon.tmx"
             )),
             Position::new(6, 37),
         ),
         (
             "town_03_harborgate_shop_armor",
             include_str!(scenario_file!(
-                "media/maps/town_03_harborgate_shop_armor.tmx"
+                "media/maps/town_03/town_03_harborgate_shop_armor.tmx"
             )),
             Position::new(15, 37),
         ),
         (
             "town_03_harborgate_shop_item",
             include_str!(scenario_file!(
-                "media/maps/town_03_harborgate_shop_item.tmx"
+                "media/maps/town_03/town_03_harborgate_shop_item.tmx"
             )),
             Position::new(24, 37),
         ),
         (
             "town_03_harborgate_shop_mc",
-            include_str!(scenario_file!("media/maps/town_03_harborgate_shop_mc.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_03/town_03_harborgate_shop_mc.tmx"
+            )),
             Position::new(33, 37),
         ),
         (
             "town_03_harborgate_shop",
-            include_str!(scenario_file!("media/maps/town_03_harborgate_shop.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_03/town_03_harborgate_shop.tmx"
+            )),
             Position::new(20, 6),
         ),
         (
             "town_03_harborgate_house_02",
-            include_str!(scenario_file!("media/maps/town_03_harborgate_house_02.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_03/town_03_harborgate_house_02.tmx"
+            )),
             Position::new(36, 6),
         ),
         (
             "town_03_harborgate_storage",
-            include_str!(scenario_file!("media/maps/town_03_harborgate_storage.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_03/town_03_harborgate_storage.tmx"
+            )),
             Position::new(7, 16),
         ),
     ];
@@ -970,24 +1056,24 @@ fn harborgate_authored_doors_have_reversible_interior_links() {
 
 fn ancient_ruins_gate_document() -> &'static str {
     include_str!(scenario_file!(
-        "media/maps/zone_04_ancient_ruins_01_gate.tmx"
+        "media/maps/zone_04/zone_04_ancient_ruins_01_gate.tmx"
     ))
 }
 
 fn ancient_ruins_courtyard_document() -> &'static str {
     include_str!(scenario_file!(
-        "media/maps/zone_04_ancient_ruins_02_courtyard.tmx"
+        "media/maps/zone_04/zone_04_ancient_ruins_02_courtyard.tmx"
     ))
 }
 
 fn ancient_ruins_sanctum_document() -> &'static str {
     include_str!(scenario_file!(
-        "media/maps/zone_04_ancient_ruins_03_sanctum.tmx"
+        "media/maps/zone_04/zone_04_ancient_ruins_03_sanctum.tmx"
     ))
 }
 
 fn ruinwatch_document() -> &'static str {
-    include_str!(scenario_file!("media/maps/town_03_ruinwatch.tmx"))
+    include_str!(scenario_file!("media/maps/town_03/town_03_ruinwatch.tmx"))
 }
 
 #[test]
@@ -1080,49 +1166,57 @@ fn ruinwatch_portals_cover_every_interior_with_reversible_return_links() {
     let interiors = [
         (
             "town_03_ruinwatch_inn",
-            include_str!(scenario_file!("media/maps/town_03_ruinwatch_inn.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_03/town_03_ruinwatch_inn.tmx"
+            )),
             Position::new(9, 25),
         ),
         (
             "town_03_ruinwatch_shop",
-            include_str!(scenario_file!("media/maps/town_03_ruinwatch_shop.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_03/town_03_ruinwatch_shop.tmx"
+            )),
             Position::new(54, 7),
         ),
         (
             "town_03_ruinwatch_monastery_vaults",
             include_str!(scenario_file!(
-                "media/maps/town_03_ruinwatch_monastery_vaults.tmx"
+                "media/maps/town_03/town_03_ruinwatch_monastery_vaults.tmx"
             )),
             Position::new(45, 16),
         ),
         (
             "town_03_ruinwatch_shop_weapon",
             include_str!(scenario_file!(
-                "media/maps/town_03_ruinwatch_shop_weapon.tmx"
+                "media/maps/town_03/town_03_ruinwatch_shop_weapon.tmx"
             )),
             Position::new(20, 6),
         ),
         (
             "town_03_ruinwatch_shop_armor",
             include_str!(scenario_file!(
-                "media/maps/town_03_ruinwatch_shop_armor.tmx"
+                "media/maps/town_03/town_03_ruinwatch_shop_armor.tmx"
             )),
             Position::new(36, 6),
         ),
         (
             "town_03_ruinwatch_shop_mc",
-            include_str!(scenario_file!("media/maps/town_03_ruinwatch_shop_mc.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_03/town_03_ruinwatch_shop_mc.tmx"
+            )),
             Position::new(35, 26),
         ),
         (
             "town_03_ruinwatch_storage",
-            include_str!(scenario_file!("media/maps/town_03_ruinwatch_storage.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_03/town_03_ruinwatch_storage.tmx"
+            )),
             Position::new(55, 25),
         ),
         (
             "town_03_ruinwatch_shop_apothecary",
             include_str!(scenario_file!(
-                "media/maps/town_03_ruinwatch_shop_apothecary.tmx"
+                "media/maps/town_03/town_03_ruinwatch_shop_apothecary.tmx"
             )),
             Position::new(45, 6),
         ),
@@ -1148,37 +1242,37 @@ fn town_building_doorways_allow_sideways_passing_and_trigger_on_walking_in() {
     let towns = [
         (
             "town_01_ardel",
-            include_str!(scenario_file!("media/maps/town_01_ardel.tmx")),
+            include_str!(scenario_file!("media/maps/town_01/town_01_ardel.tmx")),
             8,
             9,
         ),
         (
             "town_02_millhaven",
-            include_str!(scenario_file!("media/maps/town_02_millhaven.tmx")),
+            include_str!(scenario_file!("media/maps/town_02/town_02_millhaven.tmx")),
             8,
             8,
         ),
         (
             "town_03_harborgate",
-            include_str!(scenario_file!("media/maps/town_03_harborgate.tmx")),
+            include_str!(scenario_file!("media/maps/town_03/town_03_harborgate.tmx")),
             9,
             9,
         ),
         (
             "town_03_ruinwatch",
-            include_str!(scenario_file!("media/maps/town_03_ruinwatch.tmx")),
+            include_str!(scenario_file!("media/maps/town_03/town_03_ruinwatch.tmx")),
             8,
             8,
         ),
         (
             "town_04_frostholm",
-            include_str!(scenario_file!("media/maps/town_04_frostholm.tmx")),
+            include_str!(scenario_file!("media/maps/town_04/town_04_frostholm.tmx")),
             8,
             8,
         ),
         (
             "town_05_ashenveil",
-            include_str!(scenario_file!("media/maps/town_05_ashenveil.tmx")),
+            include_str!(scenario_file!("media/maps/town_05/town_05_ashenveil.tmx")),
             11,
             12,
         ),
@@ -1196,7 +1290,11 @@ fn assert_town_doorway_passage(
 ) {
     use crate::scenario_spatial::collision_occupancy::CollisionOccupancy;
 
-    let owner = ScenarioRelativePath::try_from(format!("media/maps/{map_id}.tmx")).unwrap();
+    let owner = ScenarioRelativePath::try_from(crate::scenario_map_path::map_tmx_relative(
+        "media/maps",
+        map_id,
+    ))
+    .unwrap();
     let document = parse_tmx_map_document(xml, &owner).unwrap();
     let occupancy = CollisionOccupancy::from_tmx_document(&document).unwrap();
     let portals = runtime_portals(&document).unwrap();

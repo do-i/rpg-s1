@@ -20,7 +20,7 @@ use std::{
 };
 
 use crate::{
-    report_support::{read_stem_set, safe_read_dir},
+    report_support::{read_tmx_stem_set, safe_read_dir},
     runtime_flags::RuntimeFlags,
     runtime_map::RuntimeMapId,
     runtime_opened_boxes::OpenedBoxKey,
@@ -146,7 +146,7 @@ pub(crate) fn build_map_sweep(physical_root: &Path) -> MapSweepReport {
     let maps_dir = physical_root.join(manifest.refs.maps.as_str());
     let dialogue_dir = physical_root.join(manifest.refs.dialogue.as_str());
 
-    let tmx_stems = read_stem_set(&tmx_dir, canonical_root.as_deref(), "tmx");
+    let tmx_stems = read_tmx_stem_set(&tmx_dir, canonical_root.as_deref());
     let dialogue_ids = read_dialogue_ids(&dialogue_dir, canonical_root.as_deref());
     let collisions = collision_index(
         physical_root,
@@ -222,7 +222,7 @@ fn build_entry(stem: &str, context: &SweepContext<'_>) -> MapSweepEntry {
     let mut npc_flag_states = 0;
 
     let tmx_root = manifest.refs.tmx.as_str();
-    let logical_tmx = format!("{tmx_root}/{stem}.tmx");
+    let logical_tmx = crate::scenario_map_path::map_tmx_relative(tmx_root, stem);
     let document = ScenarioRelativePath::try_from(logical_tmx.as_str())
         .ok()
         .and_then(|logical| {
@@ -412,7 +412,7 @@ fn collision_index(
     let tmx_root = manifest.refs.tmx.as_str();
     let mut index = BTreeMap::new();
     for stem in tmx_stems {
-        let logical = format!("{tmx_root}/{stem}.tmx");
+        let logical = crate::scenario_map_path::map_tmx_relative(tmx_root, stem);
         let Ok(path) = ScenarioRelativePath::try_from(logical.as_str()) else {
             continue;
         };

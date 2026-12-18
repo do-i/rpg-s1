@@ -38,7 +38,7 @@ use crate::{
 };
 
 #[cfg(test)]
-pub(crate) const ARDEL_TMX_PATH: &str = "media/maps/town_01_ardel.tmx";
+pub(crate) const ARDEL_TMX_PATH: &str = "media/maps/town_01/town_01_ardel.tmx";
 const GROUND_Z: f32 = 0.0;
 const STATIC_Z_SPAN: f32 = 1.0;
 const Y_SORT_Z_BASE: f32 = 10.0;
@@ -1045,7 +1045,7 @@ mod tests {
     #[test]
     fn starting_forest_keeps_spawn_markers_semantic_and_out_of_visible_projection() {
         let mut app = ground_app();
-        let handle = load_map(&mut app, "media/maps/zone_01_starting_forest.tmx");
+        let handle = load_map(&mut app, "media/maps/zone_01/zone_01_starting_forest.tmx");
         let maps = app.world().resource::<Assets<TmxGroundAsset>>();
         let map = maps.get(&handle).unwrap();
         let spawn = map
@@ -1084,7 +1084,7 @@ mod tests {
     #[test]
     fn ardel_house_loads_all_visible_dependencies_and_applies_tiled_transforms() {
         let mut app = ground_app();
-        let handle = load_map(&mut app, "media/maps/town_01_ardel_house_01.tmx");
+        let handle = load_map(&mut app, "media/maps/town_01/town_01_ardel_house_01.tmx");
         let maps = app.world().resource::<Assets<TmxGroundAsset>>();
         let map = maps.get(&handle).unwrap();
         assert_eq!(
@@ -1420,8 +1420,8 @@ mod tests {
 
         let mut app = ground_app();
         for path in [
-            "media/maps/town_01_ardel.tmx",
-            "media/maps/town_02_millhaven.tmx",
+            "media/maps/town_01/town_01_ardel.tmx",
+            "media/maps/town_02/town_02_millhaven.tmx",
         ] {
             let handle = load_map(&mut app, path);
             let maps = app.world().resource::<Assets<TmxGroundAsset>>();
@@ -1587,7 +1587,10 @@ mod tests {
     #[test]
     fn tree_root_behind_a_tower_belongs_to_the_overlaps_layer() {
         let mut app = ground_app();
-        let handle = load_map(&mut app, "media/maps/zone_04_ancient_ruins_01_gate.tmx");
+        let handle = load_map(
+            &mut app,
+            "media/maps/zone_04/zone_04_ancient_ruins_01_gate.tmx",
+        );
         let maps = app.world().resource::<Assets<TmxGroundAsset>>();
         let map = maps.get(&handle).unwrap();
         let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
@@ -1687,7 +1690,7 @@ mod tests {
         use crate::scenario_spatial::collision_occupancy::CollisionOccupancy;
 
         let mut app = ground_app();
-        let handle = load_map(&mut app, "media/maps/town_01_ardel_shrine.tmx");
+        let handle = load_map(&mut app, "media/maps/town_01/town_01_ardel_shrine.tmx");
         let maps = app.world().resource::<Assets<TmxGroundAsset>>();
         let map = maps.get(&handle).unwrap();
         let document = map.document();
@@ -1720,7 +1723,7 @@ mod tests {
         use crate::world_player::WorldPlayerMotion;
 
         let mut app = ground_app();
-        let path = "media/maps/zone_01_starting_forest.tmx";
+        let path = "media/maps/zone_01/zone_01_starting_forest.tmx";
         let handle = load_map(&mut app, path);
         let maps = app.world().resource::<Assets<TmxGroundAsset>>();
         let map = maps.get(&handle).unwrap();
@@ -1776,11 +1779,11 @@ mod tests {
         // edited layout no longer contains that tree.
         for (path, trees) in [
             (
-                "media/maps/zone_01_starting_forest.tmx",
+                "media/maps/zone_01/zone_01_starting_forest.tmx",
                 &[(47_u32, 15_u32, 4_u32, 1_u32, 1_u32), (0, 27, 6, 2, 5)][..],
             ),
             (
-                "media/maps/zone_08_corrupted_forest.tmx",
+                "media/maps/zone_08/zone_08_corrupted_forest.tmx",
                 &[(13_u32, 4_u32, 3_u32, 2_u32, 1_u32)][..],
             ),
         ] {
@@ -1837,8 +1840,8 @@ mod tests {
         let source_root = scenario_package_dir();
         let destination_root = crate::test_support::scenario_package_dir();
         for relative in [
-            "media/maps/town_01_ardel.tmx",
-            "media/maps/town_01_ardel_house_01.tmx",
+            "media/maps/town_01/town_01_ardel.tmx",
+            "media/maps/town_01/town_01_ardel_house_01.tmx",
             "media/tilesets/shared/outdoor.tsx",
             "media/tilesets/shared/outdoor.png",
             "media/tilesets/shared/shop.tsx",

@@ -1163,7 +1163,11 @@ pub(crate) mod tests {
     /// fixtures that compute against actual shipped `rusted_kingdoms` data.
     fn parsed_map(stem: &str, tmx: &str, yaml: &str) -> (MapMetadata, Vec<RuntimePortal>) {
         let metadata: MapMetadata = scenario_yaml::from_str(yaml).unwrap();
-        let path = ScenarioRelativePath::try_from(format!("media/maps/{stem}.tmx")).unwrap();
+        let path = ScenarioRelativePath::try_from(crate::scenario_map_path::map_tmx_relative(
+            "media/maps",
+            stem,
+        ))
+        .unwrap();
         let document = parse_tmx_map_document(tmx, &path).unwrap();
         let portals = runtime_portals(&document).unwrap();
         (metadata, portals)
@@ -2191,27 +2195,31 @@ pub(crate) mod tests {
     fn warp_destinations_match_pinned_scenario_for_a_representative_visited_set() {
         let ardel = parsed_map(
             "town_01_ardel",
-            include_str!(scenario_file!("media/maps/town_01_ardel.tmx")),
+            include_str!(scenario_file!("media/maps/town_01/town_01_ardel.tmx")),
             include_str!(scenario_file!("data/maps/town_01_ardel.yaml")),
         );
         let ardel_shop = parsed_map(
             "town_01_ardel_shop_01",
-            include_str!(scenario_file!("media/maps/town_01_ardel_shop_01.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/town_01/town_01_ardel_shop_01.tmx"
+            )),
             include_str!(scenario_file!("data/maps/town_01_ardel_shop_01.yaml")),
         );
         let forest = parsed_map(
             "zone_01_starting_forest",
-            include_str!(scenario_file!("media/maps/zone_01_starting_forest.tmx")),
+            include_str!(scenario_file!(
+                "media/maps/zone_01/zone_01_starting_forest.tmx"
+            )),
             include_str!(scenario_file!("data/maps/zone_01_starting_forest.yaml")),
         );
         let plains = parsed_map(
             "zone_02_open_plains",
-            include_str!(scenario_file!("media/maps/zone_02_open_plains.tmx")),
+            include_str!(scenario_file!("media/maps/zone_02/zone_02_open_plains.tmx")),
             include_str!(scenario_file!("data/maps/zone_02_open_plains.yaml")),
         );
         let millhaven = parsed_map(
             "town_02_millhaven",
-            include_str!(scenario_file!("media/maps/town_02_millhaven.tmx")),
+            include_str!(scenario_file!("media/maps/town_02/town_02_millhaven.tmx")),
             include_str!(scenario_file!("data/maps/town_02_millhaven.yaml")),
         );
 
@@ -2277,7 +2285,7 @@ pub(crate) mod tests {
         let segment_02 = parsed_map(
             "zone_05_mountain_foothills_02",
             include_str!(scenario_file!(
-                "media/maps/zone_05_mountain_foothills_02.tmx"
+                "media/maps/zone_05/zone_05_mountain_foothills_02.tmx"
             )),
             include_str!(scenario_file!(
                 "data/maps/zone_05_mountain_foothills_02.yaml"
@@ -2286,7 +2294,7 @@ pub(crate) mod tests {
         let segment_03 = parsed_map(
             "zone_05_mountain_foothills_03",
             include_str!(scenario_file!(
-                "media/maps/zone_05_mountain_foothills_03.tmx"
+                "media/maps/zone_05/zone_05_mountain_foothills_03.tmx"
             )),
             include_str!(scenario_file!(
                 "data/maps/zone_05_mountain_foothills_03.yaml"
@@ -2337,17 +2345,18 @@ pub(crate) mod tests {
         let sanctum = parsed_map(
             "zone_04_ancient_ruins_03_sanctum",
             include_str!(scenario_file!(
-                "media/maps/zone_04_ancient_ruins_03_sanctum.tmx"
+                "media/maps/zone_04/zone_04_ancient_ruins_03_sanctum.tmx"
             )),
             include_str!(scenario_file!(
                 "data/maps/zone_04_ancient_ruins_03_sanctum.yaml"
             )),
         );
         let foothills_01_tmx = include_str!(scenario_file!(
-            "media/maps/zone_05_mountain_foothills_01.tmx"
+            "media/maps/zone_05/zone_05_mountain_foothills_01.tmx"
         ));
         let path =
-            ScenarioRelativePath::try_from("media/maps/zone_05_mountain_foothills_01.tmx").unwrap();
+            ScenarioRelativePath::try_from("media/maps/zone_05/zone_05_mountain_foothills_01.tmx")
+                .unwrap();
         let document = parse_tmx_map_document(foothills_01_tmx, &path).unwrap();
         let foothills_01_portals = runtime_portals(&document).unwrap();
         let foothills_01_metadata: MapMetadata = scenario_yaml::from_str(

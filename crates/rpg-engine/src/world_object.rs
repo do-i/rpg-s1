@@ -707,7 +707,7 @@ mod tests {
                 &[(3, 3), (5, 18), (10, 7), (24, 3), (29, 3)][..],
             ),
         ] {
-            let path = format!("media/maps/{map_id}.tmx");
+            let path = crate::scenario_map_path::map_tmx_relative("media/maps", map_id);
             let owner = ScenarioRelativePath::try_from(path.as_str()).unwrap();
             let document = parse_tmx_map_document(
                 &std::fs::read_to_string(package.join(&path)).unwrap(),
@@ -739,9 +739,9 @@ mod tests {
 
     #[test]
     fn known_ardel_sign_cells_route_to_the_configured_tileset_profile() {
-        let owner = ScenarioRelativePath::try_from("media/maps/town_01_ardel.tmx").unwrap();
+        let owner = ScenarioRelativePath::try_from("media/maps/town_01/town_01_ardel.tmx").unwrap();
         let map = parse_tmx_map_document(
-            include_str!(scenario_file!("media/maps/town_01_ardel.tmx")),
+            include_str!(scenario_file!("media/maps/town_01/town_01_ardel.tmx")),
             &owner,
         )
         .unwrap();
@@ -759,9 +759,10 @@ mod tests {
 
     #[test]
     fn ruinwatch_sign_cells_route_to_the_configured_tileset_profile() {
-        let owner = ScenarioRelativePath::try_from("media/maps/town_03_ruinwatch.tmx").unwrap();
+        let owner =
+            ScenarioRelativePath::try_from("media/maps/town_03/town_03_ruinwatch.tmx").unwrap();
         let map = parse_tmx_map_document(
-            include_str!(scenario_file!("media/maps/town_03_ruinwatch.tmx")),
+            include_str!(scenario_file!("media/maps/town_03/town_03_ruinwatch.tmx")),
             &owner,
         )
         .unwrap();

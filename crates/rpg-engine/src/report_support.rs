@@ -11,8 +11,8 @@ use std::{
 };
 
 /// Lists the files directly within `dir`, refusing to follow it outside `canonical_root`.
-/// Every directory the report commands read (`data/maps`, `media/maps`, `data/dialogue`,
-/// `data/items`) is flat in the shipped scenario, so this deliberately does not recurse.
+/// The YAML directories the report commands read (`data/maps`, `data/dialogue`, `data/items`)
+/// are flat, so this deliberately does not recurse; TMX maps use [`read_tmx_stem_set`].
 pub(crate) fn safe_read_dir(dir: &Path, canonical_root: Option<&Path>) -> Option<Vec<PathBuf>> {
     let canonical_root = canonical_root?;
     let canonical_dir = dir.canonicalize().ok()?;
@@ -29,20 +29,18 @@ pub(crate) fn safe_read_dir(dir: &Path, canonical_root: Option<&Path>) -> Option
     )
 }
 
-/// Collects the file stems of every file directly within `dir` that has `extension`.
-pub(crate) fn read_stem_set(
-    dir: &Path,
-    canonical_root: Option<&Path>,
-    extension: &str,
-) -> BTreeSet<String> {
+/// Collects the map ids of every TMX within `dir` and its town and zone group folders,
+/// refusing to follow `dir` outside `canonical_root`.
+pub(crate) fn read_tmx_stem_set(dir: &Path, canonical_root: Option<&Path>) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
-    let Some(paths) = safe_read_dir(dir, canonical_root) else {
+    if safe_read_dir(dir, canonical_root).is_none() {
+        return out;
+    }
+    let Ok(paths) = crate::scenario_map_path::map_tmx_files(dir) else {
         return out;
     };
     for path in paths {
-        if path.extension().is_some_and(|found| found == extension)
-            && let Some(stem) = path.file_stem().and_then(|stem| stem.to_str())
-        {
+        if let Some(stem) = path.file_stem().and_then(|stem| stem.to_str()) {
             out.insert(stem.to_owned());
         }
     }

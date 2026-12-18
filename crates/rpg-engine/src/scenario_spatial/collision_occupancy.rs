@@ -798,7 +798,7 @@ mod tests {
             .parent()
             .and_then(Path::parent)
             .expect("TMX directory should be nested below the scenario root");
-        let path = maps.join("town_01_ardel.tmx");
+        let path = maps.join("town_01/town_01_ardel.tmx");
         let logical = path
             .strip_prefix(scenario_root)
             .expect("Ardel TMX should be inside scenario root")

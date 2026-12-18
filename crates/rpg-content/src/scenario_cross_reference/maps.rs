@@ -52,7 +52,7 @@ impl<'a> Validator<'a> {
             if let Some(bgm) = &file.value.bgm {
                 self.checked("BGM", &index.bgm, bgm, &file.path, "bgm");
             }
-            let tmx_path = format!("{}/{}.tmx", index.tmx_root, file.stem);
+            let tmx_path = crate::scenario_map_path::map_tmx_relative(&index.tmx_root, &file.stem);
             self.report.checked_references += 1;
             let tmx_missing = ScenarioRelativePath::try_from(tmx_path.as_str()).is_ok_and(|path| {
                 probe_path(self.physical_root, self.canonical_root.as_deref(), &path)
@@ -425,7 +425,8 @@ impl<'a> Validator<'a> {
         let Some(manifest) = self.catalogs.manifest.as_ref() else {
             return;
         };
-        let logical = format!("{}/{map_id}.tmx", manifest.refs.tmx.as_str());
+        let logical =
+            crate::scenario_map_path::map_tmx_relative(manifest.refs.tmx.as_str(), map_id);
         let Some(xml) = self.read_text(&logical) else {
             return;
         };

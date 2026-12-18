@@ -15,7 +15,7 @@ use std::{
 };
 
 use crate::{
-    report_support::{read_stem_set, safe_read_dir},
+    report_support::{read_tmx_stem_set, safe_read_dir},
     scenario_dialogue::DialogueDocument,
     scenario_manifest::Manifest,
     scenario_map::MapMetadata,
@@ -176,7 +176,7 @@ pub(crate) fn build_map_report(physical_root: &Path) -> MapReport {
     let dialogue_dir = physical_root.join(manifest.refs.dialogue.as_str());
 
     let map_yaml = read_map_yaml_directory(&maps_dir, canonical_root.as_deref());
-    let tmx_stems = read_stem_set(&tmx_dir, canonical_root.as_deref(), "tmx");
+    let tmx_stems = read_tmx_stem_set(&tmx_dir, canonical_root.as_deref());
     let dialogue_ids = read_dialogue_ids(&dialogue_dir, canonical_root.as_deref());
 
     let mut ids: BTreeSet<String> = map_yaml.keys().cloned().collect();
@@ -277,7 +277,9 @@ fn parse_portals(
     tmx_root: &str,
     tmx_stems: &BTreeSet<String>,
 ) -> (Vec<MapReportPortal>, Option<String>) {
-    let Ok(logical_path) = ScenarioRelativePath::try_from(format!("{tmx_root}/{stem}.tmx")) else {
+    let Ok(logical_path) =
+        ScenarioRelativePath::try_from(crate::scenario_map_path::map_tmx_relative(tmx_root, stem))
+    else {
         return (Vec::new(), Some("map TMX path is invalid".to_owned()));
     };
     let Some(text) = read_file_safely(physical_root, canonical_root, logical_path.as_str()) else {
@@ -455,7 +457,7 @@ refs:
 
         fn touch_tmx(&self, stem: &str) {
             self.write(
-                &format!("media/maps/{stem}.tmx"),
+                &crate::scenario_map_path::map_tmx_relative("media/maps", stem),
                 r#"<?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="1" height="1" tilewidth="32" tileheight="32" infinite="0" nextlayerid="1" nextobjectid="1">
 </map>

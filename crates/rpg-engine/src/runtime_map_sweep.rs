@@ -113,8 +113,11 @@ pub(crate) fn build_runtime_map_sweep(
     let paths = ids
         .iter()
         .map(|id| {
-            ScenarioRelativePath::try_from(format!("{}/{id}.tmx", manifest.refs.tmx.as_str()))
-                .expect("a portable map id beneath a validated manifest directory remains valid")
+            ScenarioRelativePath::try_from(crate::scenario_map_path::map_tmx_relative(
+                manifest.refs.tmx.as_str(),
+                id,
+            ))
+            .expect("a portable map id beneath a validated manifest directory remains valid")
         })
         .collect::<Vec<_>>();
     let handles = {
@@ -193,15 +196,9 @@ pub(crate) fn build_runtime_map_sweep(
 
 fn read_tmx_ids(directory: &Path) -> Result<Vec<String>, String> {
     let mut ids = Vec::new();
-    let entries = fs::read_dir(directory)
+    let paths = crate::scenario_map_path::map_tmx_files(directory)
         .map_err(|error| format!("TMX directory could not be read: {error}"))?;
-    for entry in entries {
-        let path = entry
-            .map_err(|error| format!("TMX directory entry could not be read: {error}"))?
-            .path();
-        if path.extension().and_then(|extension| extension.to_str()) != Some("tmx") {
-            continue;
-        }
+    for path in paths {
         let Some(stem) = path.file_stem().and_then(|stem| stem.to_str()) else {
             return Err("TMX filename is not portable UTF-8".to_owned());
         };

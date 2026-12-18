@@ -163,7 +163,7 @@ mod tests {
         for path in [
             "manifest.yaml",
             "data/dialogue/opening.yaml",
-            "media/maps/town_01_ardel.tmx",
+            "media/maps/town_01/town_01_ardel.tmx",
         ] {
             let validated = ScenarioRelativePath::try_from(path).unwrap();
             assert_eq!(validated.as_str(), path);

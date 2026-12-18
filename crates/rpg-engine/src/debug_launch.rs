@@ -113,9 +113,11 @@ pub(crate) fn validate_debug_launch(
     let manifest: DebugManifest = scenario_yaml::from_str(&manifest_text)
         .map_err(|error| format!("selected scenario manifest is invalid: {error}"))?;
     let _ = manifest.start;
-    let logical =
-        ScenarioRelativePath::try_from(format!("{}/{map_id}.tmx", manifest.refs.tmx.as_str()))
-            .map_err(|error| format!("debug map id `{map_id}` is invalid: {error}"))?;
+    let logical = ScenarioRelativePath::try_from(crate::scenario_map_path::map_tmx_relative(
+        manifest.refs.tmx.as_str(),
+        map_id,
+    ))
+    .map_err(|error| format!("debug map id `{map_id}` is invalid: {error}"))?;
     let tmx_path = package.join(logical.as_str());
     let tmx_text = fs::read_to_string(&tmx_path)
         .map_err(|_| format!("debug map `{map_id}` has no migrated TMX"))?;

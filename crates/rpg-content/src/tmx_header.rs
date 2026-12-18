@@ -2327,11 +2327,8 @@ mod tests {
     #[test]
     fn audits_every_shipped_tmx_header() {
         let maps = scenario_package_dir().join("media/maps");
-        let mut files = fs::read_dir(Path::new(&maps))
-            .expect("TMX map directory should be readable")
-            .map(|entry| entry.expect("directory entry should be readable").path())
-            .filter(|path| path.extension().is_some_and(|extension| extension == "tmx"))
-            .collect::<Vec<_>>();
+        let mut files = crate::scenario_map_path::map_tmx_files(Path::new(&maps))
+            .expect("TMX map directory should be readable");
         files.sort();
 
         for path in &files {
@@ -2369,11 +2366,8 @@ mod tests {
             .parent()
             .and_then(Path::parent)
             .expect("TMX directory should be nested below the scenario root");
-        let mut files = fs::read_dir(maps)
-            .expect("TMX map directory should be readable")
-            .map(|entry| entry.expect("directory entry should be readable").path())
-            .filter(|path| path.extension().is_some_and(|extension| extension == "tmx"))
-            .collect::<Vec<_>>();
+        let mut files = crate::scenario_map_path::map_tmx_files(maps)
+            .expect("TMX map directory should be readable");
         files.sort();
 
         let mut parsed_documents = 0;
@@ -2444,11 +2438,8 @@ mod tests {
             .parent()
             .and_then(Path::parent)
             .expect("TMX directory should be nested below the scenario root");
-        let mut files = fs::read_dir(maps)
-            .expect("TMX map directory should be readable")
-            .map(|entry| entry.expect("directory entry should be readable").path())
-            .filter(|path| path.extension().is_some_and(|extension| extension == "tmx"))
-            .collect::<Vec<_>>();
+        let mut files = crate::scenario_map_path::map_tmx_files(maps)
+            .expect("TMX map directory should be readable");
         files.sort();
 
         let mut layer_count = 0;
@@ -2561,11 +2552,8 @@ mod tests {
             .parent()
             .and_then(Path::parent)
             .expect("TMX directory should be nested below the scenario root");
-        let mut files = fs::read_dir(maps)
-            .expect("TMX map directory should be readable")
-            .map(|entry| entry.expect("directory entry should be readable").path())
-            .filter(|path| path.extension().is_some_and(|extension| extension == "tmx"))
-            .collect::<Vec<_>>();
+        let mut files = crate::scenario_map_path::map_tmx_files(maps)
+            .expect("TMX map directory should be readable");
         files.sort();
 
         let mut portal_groups = 0;

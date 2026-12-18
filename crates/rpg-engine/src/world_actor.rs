@@ -837,8 +837,9 @@ mod tests {
         for entry in std::fs::read_dir(package.join("data/maps")).unwrap() {
             let path = entry.unwrap().path();
             let map = path.file_stem().unwrap().to_str().unwrap().to_owned();
-            let Ok(xml) = std::fs::read_to_string(package.join(format!("media/maps/{map}.tmx")))
-            else {
+            let Ok(xml) = std::fs::read_to_string(package.join(
+                crate::scenario_map_path::map_tmx_relative("media/maps", &map),
+            )) else {
                 continue;
             };
             let owner = ScenarioRelativePath::try_from("media/maps/swept.tmx").unwrap();

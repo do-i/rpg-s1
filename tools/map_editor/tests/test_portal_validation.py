@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from tools.map_editor.io.scenario_loader import map_tmx_paths
 from tools.map_editor.service.editor_service import EditorLookupError, EditorService
 from tools.map_editor.service.portal_validation import (
     PortalValidationError, validate_destination, validate_source,
@@ -198,8 +199,9 @@ class PortalValidationTests(unittest.TestCase):
 
     def test_current_production_portals_remain_valid_including_authored_exceptions(self):
         maps = Path("assets/scenarios/rusted_kingdoms/media/maps")
+        paths = {path.stem: path for path in map_tmx_paths(maps)}
         count = 0
-        for path in maps.glob("*.tmx"):
+        for path in paths.values():
             root = ET.parse(path).getroot()
             for obj in root.findall(".//objectgroup[@name='portals']/object"):
                 props = {prop.get("name"): prop.get("value", prop.text)
@@ -209,7 +211,7 @@ class PortalValidationTests(unittest.TestCase):
                 with self.subTest(map=path.stem, portal=obj.get("id")):
                     validate_source(path, tuple(float(obj.get(key, "0"))
                                                for key in ("x", "y", "width", "height")), authored=True)
-                    validate_destination(maps / f"{props['target_map']}.tmx",
+                    validate_destination(paths[props['target_map']],
                                          (int(props['target_position_x']), int(props['target_position_y'])))
                 count += 1
         self.assertEqual(count, 175)

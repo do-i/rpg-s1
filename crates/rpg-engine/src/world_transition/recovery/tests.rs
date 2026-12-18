@@ -59,7 +59,10 @@ impl Fixture {
                 .as_bytes(),
         );
         for map in ["source", "destination"] {
-            fixture.write(&format!("media/maps/{map}.tmx"), MAP.as_bytes());
+            fixture.write(
+                &crate::scenario_map_path::map_tmx_relative("media/maps", map),
+                MAP.as_bytes(),
+            );
             fixture.write(
                 &format!("data/maps/{map}.yaml"),
                 format!(

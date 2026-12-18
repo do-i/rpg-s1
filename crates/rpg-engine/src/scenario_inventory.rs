@@ -166,7 +166,12 @@ impl ScenarioInventory {
     }
 
     pub(crate) fn tmx_path(&self, map_id: &str) -> Option<ScenarioRelativePath> {
-        self.file_in(self.tmx_directory.as_ref()?, &format!("{map_id}.tmx"))
+        let directory = self.tmx_directory.as_ref()?;
+        ScenarioRelativePath::try_from(crate::scenario_map_path::map_tmx_relative(
+            directory.as_str(),
+            map_id,
+        ))
+        .ok()
     }
 
     fn file_in(
@@ -254,7 +259,7 @@ fn discover(asset_base: &Path, root: &ScenarioRoot) -> Result<ScenarioInventory,
         .collect();
 
     let metadata = yaml_files(&package, manifest.refs.maps.as_relative_path())?;
-    let tmx = extension_files(&package, manifest.refs.tmx.as_relative_path(), "tmx")?;
+    let tmx = map_tmx_files(&package, manifest.refs.tmx.as_relative_path())?;
     let mut tmx_by_stem = std::collections::BTreeMap::new();
     for path in tmx {
         if let Some(stem) = Path::new(path.as_str())
@@ -421,6 +426,21 @@ fn yaml_files_recursive(
         "yaml",
         &mut files,
     )?;
+    files.sort_by(|left, right| left.as_str().cmp(right.as_str()));
+    Ok(files)
+}
+
+/// Every map TMX beneath the TMX directory, its group folders included.
+fn map_tmx_files(
+    package: &Path,
+    directory: &ScenarioRelativePath,
+) -> Result<Vec<ScenarioRelativePath>, InventoryError> {
+    let paths = crate::scenario_map_path::map_tmx_files(&package.join(directory.as_str()))
+        .map_err(|_| InventoryError(format!("{} directory is unavailable", directory.as_str())))?;
+    let mut files = paths
+        .iter()
+        .map(|path| relative_path(package, path))
+        .collect::<Result<Vec<_>, _>>()?;
     files.sort_by(|left, right| left.as_str().cmp(right.as_str()));
     Ok(files)
 }

@@ -1806,7 +1806,7 @@ mod tests {
             ),
         ] {
             let mut app = interaction_app(map_id, Position::new(position.x, position.y - 1));
-            let path = format!("media/maps/{map_id}.tmx");
+            let path = crate::scenario_map_path::map_tmx_relative("media/maps", map_id);
             let owner = ScenarioRelativePath::try_from(path.as_str()).unwrap();
             let map = parse_tmx_map_document(
                 &std::fs::read_to_string(package.join(&path)).unwrap(),

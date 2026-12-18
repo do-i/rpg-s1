@@ -213,7 +213,8 @@ mod tests {
     #[test]
     fn default_manifest_and_nested_path_resolve_under_rusted_kingdoms() {
         let root = ScenarioRoot::default();
-        let map_path = ScenarioRelativePath::try_from("media/maps/town_01_ardel.tmx").unwrap();
+        let map_path =
+            ScenarioRelativePath::try_from("media/maps/town_01/town_01_ardel.tmx").unwrap();
 
         assert_eq!(root.package_key(), DEFAULT_SCENARIO_PACKAGE_KEY);
         assert_eq!(root.logical_root(), "scenarios/rusted_kingdoms");
@@ -223,7 +224,7 @@ mod tests {
         );
         assert_eq!(
             root.resolve(&map_path),
-            "scenarios/rusted_kingdoms/media/maps/town_01_ardel.tmx"
+            "scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel.tmx"
         );
     }
 

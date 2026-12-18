@@ -1,9 +1,6 @@
 //! The index of every id a scenario defines, built once before validation.
 
-use std::{
-    collections::{BTreeMap, BTreeSet},
-    fs,
-};
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::context::{ScenarioCatalogs, Validator, probe_path};
 use crate::{
@@ -386,11 +383,10 @@ impl<'a> Validator<'a> {
         if !canonical_directory.starts_with(canonical_root) || !canonical_directory.is_dir() {
             return;
         }
-        let Ok(entries) = fs::read_dir(directory) else {
+        let Ok(paths) = crate::scenario_map_path::map_tmx_files(&directory) else {
             return;
         };
-        for entry in entries.filter_map(Result::ok) {
-            let path = entry.path();
+        for path in paths {
             let contained_file = path
                 .strip_prefix(self.physical_root)
                 .ok()
@@ -408,7 +404,7 @@ impl<'a> Validator<'a> {
                 && let Some(stem) = path.file_stem().and_then(|stem| stem.to_str())
             {
                 index.maps.insert(stem.to_owned());
-                let logical = format!("{}/{stem}.tmx", index.tmx_root);
+                let logical = crate::scenario_map_path::map_tmx_relative(&index.tmx_root, stem);
                 self.validate_tmx_custom_properties(&logical);
                 if self.catalogs.item_boxes.is_some() {
                     self.validate_tmx_item_boxes(&logical);

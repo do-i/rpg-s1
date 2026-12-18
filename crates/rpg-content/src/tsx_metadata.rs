@@ -1023,11 +1023,8 @@ mod tests {
             .parent()
             .and_then(Path::parent)
             .expect("TMX directory should be nested below the scenario root");
-        let mut maps = fs::read_dir(maps)
-            .expect("TMX map directory should be readable")
-            .map(|entry| entry.expect("directory entry should be readable").path())
-            .filter(|path| path.extension().is_some_and(|extension| extension == "tmx"))
-            .collect::<Vec<_>>();
+        let mut maps = crate::scenario_map_path::map_tmx_files(maps)
+            .expect("TMX map directory should be readable");
         maps.sort();
 
         let mut targets = BTreeSet::new();

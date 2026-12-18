@@ -98,8 +98,8 @@ pub use rpg_content::{
     engine_config, manifest_path_validation, scenario_audio, scenario_balance,
     scenario_battle_background, scenario_class, scenario_condition, scenario_cross_reference,
     scenario_dialogue, scenario_duplicate_id, scenario_encounter, scenario_enemy, scenario_item,
-    scenario_item_box, scenario_manifest, scenario_map, scenario_party, scenario_path,
-    scenario_quest, scenario_recipe, scenario_root, scenario_transport,
+    scenario_item_box, scenario_manifest, scenario_map, scenario_map_path, scenario_party,
+    scenario_path, scenario_quest, scenario_recipe, scenario_root, scenario_transport,
     scenario_validation_baseline, scenario_yaml, tmx_header, tsx_metadata,
 };
 

@@ -285,7 +285,7 @@ approval is complete; in-game listening remains pending.
 ## Zone 8 Corrupted Forest map redesign — 2026-11-29
 
 The owner approved the 80×80 POC and explicitly requested promotion.
-`ALI-0340`, `media/maps/zone_08_corrupted_forest.tmx`, was replaced byte-for-byte
+`ALI-0340`, `media/maps/zone_08/zone_08_corrupted_forest.tmx`, was replaced byte-for-byte
 with the approved `poc_zone_08_corrupted_forest.tmx`. The map uses existing
 terrain-v7 (now terrain-v8) ground/edge families and existing outdoor, deadwood, marshland,
 shrine, ruin-border and chest tilesets. No new third-party or generated image
