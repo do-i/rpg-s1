@@ -1,6 +1,7 @@
 //! Object group parsing: rectangle objects and their typed properties.
 
 use super::*;
+use crate::scenario_spatial::CardinalDirection;
 
 pub(super) fn parse_empty_object_group(
     reader: &Reader<&[u8]>,
@@ -189,7 +190,11 @@ fn validate_portal_properties(
         .properties
         .iter()
         .find(|property| property.name == "target_position_y");
-    if object.properties.len() != 3
+    let target_facing = object
+        .properties
+        .iter()
+        .find(|property| property.name == "target_facing");
+    if object.properties.len() != 3 + usize::from(target_facing.is_some())
         || !target_map.is_some_and(|property| {
             matches!(property.value, TmxPropertyValue::String(ref value) if !value.is_empty())
         })
@@ -199,11 +204,14 @@ fn validate_portal_properties(
         || !target_y.is_some_and(|property| {
             matches!(property.value, TmxPropertyValue::Integer(_))
         })
+        || !target_facing.is_none_or(|property| {
+            matches!(property.value, TmxPropertyValue::String(ref value) if CardinalDirection::from_authored_name(value).is_some())
+        })
     {
         return Err(TmxMapDocumentError::new(
             offset,
             format!(
-                "portal object {} must have exactly string `target_map` and integer `target_position_x`/`target_position_y` properties",
+                "portal object {} must have exactly string `target_map` and integer `target_position_x`/`target_position_y` properties, with an optional cardinal `target_facing`",
                 object.id
             ),
         ));

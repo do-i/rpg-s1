@@ -86,6 +86,7 @@ pub(crate) struct RuntimePortal {
     bounds: PortalBounds,
     target_map: RuntimeMapId,
     target_position: Position,
+    target_facing: Option<CardinalDirection>,
 }
 
 impl RuntimePortal {
@@ -176,6 +177,14 @@ pub(crate) fn runtime_portals(
                 .map_err(|_| RuntimePortalError::TargetOutOfRange(object.id()))?;
             let target_map = RuntimeMapId::try_new(target_map.clone())
                 .map_err(|_| RuntimePortalError::EmptyTargetMap(object.id()))?;
+            let target_facing = match property("target_facing") {
+                None => None,
+                Some(TmxPropertyValue::String(value)) => Some(
+                    CardinalDirection::from_authored_name(value)
+                        .ok_or(RuntimePortalError::InvalidProperties(object.id()))?,
+                ),
+                _ => return Err(RuntimePortalError::InvalidProperties(object.id())),
+            };
 
             Ok(RuntimePortal {
                 object_id: object.id(),
@@ -188,6 +197,7 @@ pub(crate) fn runtime_portals(
                 },
                 target_map,
                 target_position: Position::new(target_x, target_y),
+                target_facing,
             })
         })
         .collect()
@@ -356,7 +366,11 @@ impl WorldTransition {
     }
 
     pub(crate) fn request(&mut self, portal: &RuntimePortal, facing: CardinalDirection) -> bool {
-        self.request_destination(portal.target_map.clone(), portal.target_position, facing)
+        self.request_destination(
+            portal.target_map.clone(),
+            portal.target_position,
+            portal.target_facing.unwrap_or(facing),
+        )
     }
 
     /// Requests the same transactional fade/load/publish path for a validated non-portal move.

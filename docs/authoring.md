@@ -99,8 +99,10 @@ in `media/maps` itself. Tileset paths inside a grouped map start with `../../`.
 
 ## Conditional portals
 
-Keep portal rectangles and the three destination properties (`target_map`,
-`target_position_x`, `target_position_y`) in TMX. To restrict walking through one
+Keep portal rectangles and the three required destination properties (`target_map`,
+`target_position_x`, `target_position_y`) in TMX. The optional string `target_facing`
+sets the arrival direction to `up`, `down`, `left`, or `right`. With no override, the
+actor keeps the approach direction. To restrict walking through one
 exit, give its object a unique name in the `portals` group and add an optional rule
 in the same-stem `data/maps/<map_id>.yaml`:
 
@@ -114,6 +116,12 @@ This example uses the flag the Blackhorn Chief already sets on victory. Rule key
 match the exact, case-sensitive TMX **object name**, even when several exits share
 a destination. Scenario validation and map-sweep report unmatched or ambiguous
 names. A map without `portal_rules`, or a portal without a rule, stays open.
+
+For the shared 3×3 stone stairs, align the trigger to the south edge of the
+center tile on the bottom row. Use a clear landing south of the destination
+stair and set the incoming portal's `target_facing` to `down`. Run
+`python scripts/check_wall_faces.py --stair-portals path/to/map.tmx` to check the
+map's incoming and outgoing connections.
 
 Dialogue uses the same flags. For example, on the actual permission-granting branch
 of a chief's dialogue (after accepting, if the player can refuse):
@@ -233,7 +241,8 @@ by every sortable layer.
 
 Maps and tile sheets carry no other sorting data. Tile sheets may not have
 custom properties. Map objects may only carry `target_map`,
-`target_position_x`, `target_position_y` and `item_box_id`, and tile layers none.
+`target_position_x`, `target_position_y`, `target_facing` and `item_box_id`, and
+tile layers none.
 
 To walk Pattern 11 in game, run
 `scripts/map-pattern-test.sh 11-one-tile-spiral` after building the debug game.

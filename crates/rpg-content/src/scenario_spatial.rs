@@ -49,6 +49,19 @@ pub enum CardinalDirection {
     Right,
 }
 
+impl CardinalDirection {
+    /// Reads the cardinal spellings used by scenario properties.
+    pub fn from_authored_name(name: &str) -> Option<Self> {
+        match name {
+            "up" => Some(Self::Up),
+            "left" => Some(Self::Left),
+            "down" => Some(Self::Down),
+            "right" => Some(Self::Right),
+            _ => None,
+        }
+    }
+}
+
 /// One of the eight simultaneous-input movement directions.
 ///
 /// Diagonal source movement arises from an `(dx, dy)` pair, not an authored YAML field. This

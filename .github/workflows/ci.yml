@@ -81,6 +81,8 @@ jobs:
       # no longer produces.
       - name: Validate the production scenario against its accepted diagnostics
         run: cargo run -- validate-scenario rusted_kingdoms --baseline assets/scenarios/rusted_kingdoms/validation-baseline.txt
+      - name: Validate Hearth Descent Floor 4 stair portals
+        run: python3 scripts/check_wall_faces.py --stair-portals assets/scenarios/rusted_kingdoms/media/maps/zone_10/zone_10_hearth_descent_04.tmx
 
   editor-checks:
     runs-on: ubuntu-latest

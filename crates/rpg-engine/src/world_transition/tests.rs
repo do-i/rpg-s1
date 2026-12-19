@@ -156,6 +156,30 @@ fn ardel_portals() -> Vec<RuntimePortal> {
     )
 }
 
+#[test]
+fn stair_portals_override_the_approach_direction() {
+    let document = include_str!(scenario_file!(
+        "media/maps/zone_10/zone_10_hearth_descent_04.tmx"
+    ));
+    for portal in portals_for("zone_10_hearth_descent_04", document) {
+        let mut transition = WorldTransition {
+            phase: TransitionPhase::Idle,
+            ..default()
+        };
+        assert!(transition.request(&portal, CardinalDirection::Up));
+        assert_eq!(
+            transition.pending().unwrap().facing,
+            CardinalDirection::Down
+        );
+    }
+    let mut transition = WorldTransition {
+        phase: TransitionPhase::Idle,
+        ..default()
+    };
+    assert!(transition.request(&ardel_portals()[0], CardinalDirection::Up));
+    assert_eq!(transition.pending().unwrap().facing, CardinalDirection::Up);
+}
+
 fn assert_reversible_link(
     source_map: &str,
     source_document: &str,

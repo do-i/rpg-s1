@@ -614,10 +614,11 @@ pub fn parse_tmx_map_document(
 
 /// The only custom properties a map may carry: portal destinations and item box ids. Sorting,
 /// collision and grouping come from layers, never from hidden per-cell or per-tile values.
-pub const ALLOWED_MAP_PROPERTIES: [&str; 4] = [
+pub const ALLOWED_MAP_PROPERTIES: [&str; 5] = [
     "target_map",
     "target_position_x",
     "target_position_y",
+    "target_facing",
     "item_box_id",
 ];
 
@@ -2427,7 +2428,7 @@ mod tests {
         // 640 since 2026-12-12: 48 interior maps cast floor shadows from shadow.tsx.
         // The excavation and spiral previews are also present in the playable map directory.
         assert_eq!(reference_count, 648);
-        assert_eq!(distinct_sources.len(), 32);
+        assert_eq!(distinct_sources.len(), 33);
     }
 
     #[test]
@@ -2536,11 +2537,11 @@ mod tests {
         }
 
         assert_eq!(files.len(), 91);
-        assert_eq!(layer_count, 746);
-        assert_eq!(gid_count, 946466);
+        assert_eq!(layer_count, 752);
+        assert_eq!(gid_count, 1006562);
         assert_eq!(
             flip_combination_counts,
-            [937391, 5677, 1210, 1123, 681, 199, 177, 8]
+            [996708, 5911, 1254, 1159, 941, 199, 382, 8]
         );
     }
 
@@ -2612,8 +2613,8 @@ mod tests {
         assert_eq!(objects, 263);
         assert_eq!(zero_sized_objects, 4);
         assert_eq!(runtime_portals, 182);
-        assert_eq!(properties, 614);
-        assert_eq!(property_strings, 250);
+        assert_eq!(properties, 618);
+        assert_eq!(property_strings, 254);
         assert_eq!(property_integers, 364);
         assert_eq!(property_floats, 0);
         assert_eq!(property_booleans, 0);
