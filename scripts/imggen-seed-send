@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Run on the content repo machine: send ready cutouts to the imggen VM, one scp per enemy.
+#   imggen-seed-send IDS_FILE V2_DIR VM_HOST [DEST]
+#   IDS_FILE  one enemy id per line (blank lines and # comments ignored)
+#   V2_DIR    local folder holding ID/ready.png (ID_r2/ready.png is used when ID/ is missing)
+#   VM_HOST   ssh host of the VM, e.g. acorn@vm
+#   DEST      folder on the VM (default tmps/grok-img-stg, relative to the remote home)
+# Each file lands flat as DEST/ID-ready.png; on the VM, scripts/imggen-seed-place files them into DEST/ID/raw/.
+# Standalone: needs only bash and scp.
+set -uo pipefail
+[ $# -ge 3 ] || { sed -n '2,9p' "$0" >&2; exit 2; }
+ids=$1 v2=$2 host=$3 dest=${4:-tmps/grok-img-stg}
+sent=0 failed=()
+while IFS= read -r id || [ -n "$id" ]; do
+  id=${id%%#*}; id=${id//[[:space:]]/}; [ -n "$id" ] || continue
+  src="$v2/$id/ready.png"; [ -f "$src" ] || src="$v2/${id}_r2/ready.png"
+  if [ -f "$src" ] && scp -q "$src" "$host:$dest/$id-ready.png"; then echo "sent $id"; sent=$((sent+1))
+  else echo "FAILED $id ($src)" >&2; failed+=("$id"); fi
+done < "$ids"
+echo "-- $sent sent, ${#failed[@]} failed${failed[*]:+: ${failed[*]}}"
+[ ${#failed[@]} -eq 0 ]

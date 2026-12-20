@@ -15,6 +15,14 @@
 # and never re-cuts it unless --force is given (a re-rolled jpg still marks it stale).
 #   scripts/imggen ENEMY_ID 3 [--force]  promote sheets into v2/ + ledger rows (no commit)
 #                                        --force replaces existing art and refreshes ledger hashes
+#   --overwrite (any step) partly redo an enemy that already ships: only the named status/attack tiles change
+#     scripts/imggen ENEMY_ID 1 --overwrite POSE...  re-roll those poses even though v2 art exists;
+#                                        stops if STAGE/ID/raw/ready.jpg is missing
+#     scripts/imggen ENEMY_ID 2 --overwrite [pack] POSE...  cut those poses (pack: reuse their cutouts), then
+#                                        copy the shipped sheets into sheets/ with just those tiles replaced
+#     scripts/imggen ENEMY_ID 3 --overwrite  promote over the shipped sheets (promote --force)
+#     --target NAME (implies --overwrite) the shipped sheets are NAME's, not ENEMY_ID's: step 2 patches
+#                                        v2/NAME-* and step 3 promotes them as NAME (e.g. stage X_r2 onto X)
 #   scripts/imggen ID1 ID2 ... STEP [ARGS] run STEP for each id in turn (same ARGS for each);
 #                                        step 1 pauses ENEMY_GEN_DELAY between enemies; the first failure stops the batch
 # Settings come from ~/.imggen.env (or the environment):
@@ -60,6 +68,19 @@ step=${1:-}
 case "$step" in 1|2|3) ;; *) echo "usage: scripts/imggen ENEMY_ID [ENEMY_ID...] {1|2|3} [POSE...]   (1 generate, 2 cutout+sheets, 3 promote; no arguments: list ids still to do)" >&2; exit 2;; esac
 [ ${#ids[@]} -gt 0 ] || { echo "missing ENEMY_ID" >&2; exit 2; }
 shift
+# --overwrite may sit anywhere after the step; it is removed from the step arguments
+overwrite=0; target=; _args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --overwrite) overwrite=1 ;;
+    --target) [ $# -ge 2 ] && [ -n "$2" ] || { echo "--target needs a sheet name" >&2; exit 2; }; overwrite=1; target=$2; shift ;;
+    --target=*) overwrite=1; target=${1#--target=} ;;
+    *) _args+=("$1") ;;
+  esac
+  shift
+done
+set -- ${_args[@]+"${_args[@]}"}
+[ -z "$target" ] || [ ${#ids[@]} -eq 1 ] || { echo "--target names one sheet; give one ENEMY_ID" >&2; exit 2; }
 # several ids: run this script once per id, in order, with the same step and arguments.
 # Step 1 waits ENEMY_GEN_DELAY between enemies (each run's first generator call does not wait on its own).
 # The first failed enemy stops the batch, as does Ctrl-C.
@@ -69,7 +90,7 @@ if [ ${#ids[@]} -gt 1 ]; then
     [[ $ENEMY_GEN_DELAY =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "ENEMY_GEN_DELAY must be a number of seconds, got '$ENEMY_GEN_DELAY'" >&2; exit 1; }
   fi
   # shipped art is checked for every id up front, so a typo'd batch fails before any generator call
-  if [ "$step" = 1 ]; then
+  if [ "$step" = 1 ] && [ $overwrite = 0 ]; then
     shipped=(); for id in "${ids[@]}"; do [ -e "$v2dir/$id-status.png" ] || [ -e "$v2dir/$id-attack.png" ] && shipped+=("$id"); done
     [ ${#shipped[@]} -eq 0 ] || { echo "already have v2 art, nothing to generate: ${shipped[*]}; drop them from the list" >&2; exit 1; }
   fi
@@ -80,7 +101,8 @@ if [ ${#ids[@]} -gt 1 ]; then
     fi
     n=$((n+1))
     echo "### [$n/${#ids[@]}] $id"
-    "$0" "$id" "$step" "$@"; rc=$?
+    _ow=(); [ $overwrite = 1 ] && _ow=(--overwrite)
+    "$0" "$id" "$step" ${_ow[@]+"${_ow[@]}"} "$@"; rc=$?
     [ $rc -eq 130 ] && { echo "interrupted at $id" >&2; exit 130; }
     # the first failure stops the batch; the rest is never started
     if [ $rc -ne 0 ]; then
@@ -94,6 +116,7 @@ if [ ${#ids[@]} -gt 1 ]; then
   exit 0
 fi
 id=${ids[0]}
+target=${target:-$id}
 : "${IMGGEN_STAGE:?set IMGGEN_STAGE in ~/.imggen.env}"
 dir="$IMGGEN_STAGE/$id"
 # STAGE/ID/ layout: raw/ (generated jpgs, prompts/, ID.log)  cutouts/ (cut work area: reports, rejected
@@ -228,6 +251,11 @@ step1() {
     echo "review single image: $raw/ready.jpg"
     return
   fi
+  if [ $overwrite = 1 ]; then
+    [ $# -gt 0 ] || { echo "--overwrite needs the poses to re-roll: scripts/imggen $id 1 --overwrite POSE..." >&2; return 1; }
+    check_poses "$@" || return 1
+    usable_jpg "$raw/ready.jpg" || { echo "--overwrite needs $raw/ready.jpg (the image every pose is edited from); it is missing or unreadable, so nothing was generated" >&2; return 1; }
+  fi
   if [ $# -gt 0 ]; then
     check_poses "$@" || return 1
     [ -s "$raw/ready.jpg" ] || { echo "no $raw/ready.jpg to re-roll from; run: scripts/imggen $id 1" >&2; return 1; }
@@ -243,7 +271,8 @@ step1() {
       else bad+=("$p"); [ -e "$f.prev" ] && mv -f "$f.prev" "$f"; fi
     done
     [ ${#bad[@]} -eq 0 ] || { echo "re-roll failed for: ${bad[*]} (previous image kept); retry: scripts/imggen $id 1 ${bad[*]}" >&2; [ $grc -eq 3 ] && return 3; return 1; }
-    echo "next: review, then: scripts/imggen $id 2 $*"
+    local ow=; [ $overwrite = 1 ] && ow="--overwrite "
+    echo "next: review, then: scripts/imggen $id 2 $ow$*"
     return
   fi
   if compgen -G "$raw/$id-*.jpg" >/dev/null; then
@@ -341,10 +370,12 @@ step2() {
     case "$p" in
       pack) pack=1 ;;
       --force) force=1 ;;
+      ready) [ $overwrite = 0 ] || { echo "--overwrite keeps the shipped ready tile; name status/attack poses only" >&2; return 1; }; want+=(ready) ;;
       ready) want+=(ready) ;;
       *) pose_file "$p" >/dev/null || { echo "unknown pose '$p'; step 2 takes: ready ${POSES[*]}, pack, --force" >&2; return 1; }; want+=("$p") ;;
     esac
   done
+  if [ $overwrite = 1 ]; then step2_overwrite; return; fi
   if [ $pack = 1 ] && { [ ${#want[@]} -gt 0 ] || [ $force = 1 ]; }; then
     echo "step 2 pack takes no poses or --force; it only rebuilds sheets from $dir/cutouts" >&2; return 1
   fi
@@ -412,17 +443,73 @@ step2() {
   echo "touch up: edit $acc/*.png, then: scripts/imggen $id 2 pack     promote: scripts/imggen $id 3"
 }
 
+# step2_overwrite (uses step2's pack force want): cut just the wanted poses (and ready if it has no cutout),
+# then sheets/ = the shipped sheets with only those tiles replaced
+# ready_cutout -> the 1k ready cutout --overwrite scales by: the accepted one, else a transparent
+# raw/ready.png (e.g. copied from an older stage), else an earlier cut whose jpg was replaced since
+ready_cutout() {
+  if [ -s "$acc/ready.png" ]; then echo "$acc/ready.png"
+  elif [ -s "$raw/ready.png" ]; then echo "$raw/ready.png"
+  elif [ "$(item_state ready)" = stale ]; then echo "$dir/cutouts/ready.png"
+  else return 1; fi
+}
+
+step2_overwrite() {
+  [ ${#want[@]} -gt 0 ] || { echo "--overwrite needs poses: scripts/imggen $id 2 --overwrite [pack] POSE..." >&2; return 1; }
+  [ -e "$v2dir/$target-status.png" ] && [ -e "$v2dir/$target-attack.png" ] || { echo "--overwrite needs shipped sheets $target-status/-attack.png in $v2dir${target/#$id/ (stage and sheet names differ? add --target NAME)}" >&2; return 1; }
+  rm -rf "$dir/sheets"
+  mkdir -p "$dir/cutouts" "$acc"
+  # ready is never replaced; its cutout only sets the scale. Cut ready.jpg only when there is no cutout.
+  local items=("${want[@]}") cut=() kept=() gone=() files=() p n
+  if ! ready_cutout >/dev/null; then
+    usable_jpg "$raw/ready.jpg" || { echo "--overwrite needs a ready cutout ($acc/ready.png or $raw/ready.png) or $raw/ready.jpg to cut one from; none found, so no sheets were built" >&2; return 1; }
+    items=(ready "${items[@]}")
+  fi
+  echo "== 2 overwrite $id: ${want[*]}"
+  for p in "${items[@]}"; do
+    if [ $pack = 1 ] && [ "$p" != ready ]; then continue; fi
+    if [ $force = 0 ] && [ "$(item_state "$p")" = touched ]; then kept+=("$p"); else cut+=("$p"); fi
+  done
+  [ ${#kept[@]} -eq 0 ] || echo "keeping touched-up cutouts: ${kept[*]}  (re-cut them anyway: scripts/imggen $id 2 --overwrite --force ${kept[*]})"
+  for p in "${cut[@]}"; do usable_jpg "$(item_jpg "$p")" || gone+=("$p"); done
+  [ ${#gone[@]} -eq 0 ] || { echo "missing or unreadable images: ${gone[*]}; re-roll: scripts/imggen $id 1 --overwrite ${gone[*]}" >&2; return 1; }
+  for p in "${cut[@]}"; do n=$(cut_name "$p"); rm -f "$dir/cutouts/$n".{png,report.txt} "$acc/$n.png"; files+=("$(item_jpg "$p")"); done
+  if [ ${#files[@]} -gt 0 ]; then
+    local jobs; jobs=$(nproc 2>/dev/null || echo 2); [ "$jobs" -le 4 ] || jobs=4
+    export -f cut_one; export root dir
+    printf '%s\0' "${files[@]}" | xargs -0 -n1 -P "$jobs" bash -c 'cut_one "$0"'
+  fi
+  sync_accepted
+  local bad=() st
+  for p in "${items[@]}"; do st=$(item_state "$p"); case "$st" in ok|touched) ;; *) bad+=("$p");; esac; done
+  if [ ${#bad[@]} -gt 0 ]; then
+    for p in "${bad[@]}"; do echo "  FAIL $p ($(item_state "$p"))  $dir/cutouts/$(cut_name "$p").report.txt"; done
+    echo "no sheets built. Re-cut: scripts/imggen $id 2 --overwrite ${bad[*]}   or fix the cutouts in $dir/cutouts/ and run: scripts/imggen $id 2 --overwrite pack ${want[*]}" >&2
+    return 1
+  fi
+  local ready_png; ready_png=$(ready_cutout) || { echo "no ready cutout after cutting; see $dir/cutouts/ready.report.txt" >&2; return 1; }
+  echo "scale from: $ready_png"
+  local pngs=(); for p in "${want[@]}"; do pngs+=("$(cut_png "$p")"); done
+  magick montage "$ready_png" "${pngs[@]}" -tile 4x -geometry 256x256+2+2 -background '#00ff40' "$dir/cutouts/check-green.png"
+  local csv; csv=$(IFS=,; echo "${want[*]}")
+  python3 -I "$root/scripts/pack_enemy_sheets.py" "$id" "$acc" "$dir/sheets" --overwrite "$v2dir" --poses "$csv" --name "$target" --ready "$ready_png" || return 1
+  echo "review: $dir/sheets/ (only ${want[*]} differ from the shipped sheets)"
+  local tg=; [ "$target" = "$id" ] || tg=" --target $target"
+  echo "promote: scripts/imggen $id 3 --overwrite$tg"
+}
+
 step3() {
   [ -d "$dir/sheets" ] || { echo "no sheets to promote; run: scripts/imggen $id 2" >&2; return 1; }
   echo "== 3 promote $id"
-  python3 -I "$root/scripts/promote_enemy_sheets.py" "$id" "$dir/sheets" "$@" || return 1
+  local extra=(); [ $overwrite = 1 ] && extra=(--force)
+  python3 -I "$root/scripts/promote_enemy_sheets.py" "$target" "$dir/sheets" ${extra[@]+"${extra[@]}"} "$@" || return 1
   echo "promoted; review git diff and commit"
 }
 
 if [ "$step" = 1 ]; then
   # an enemy that already has shipped v2 sheets is never generated again (no generator call, no work folder)
-  if [ -e "$v2dir/$id-status.png" ] || [ -e "$v2dir/$id-attack.png" ]; then
-    echo "$id already has v2 art in $v2dir; nothing to generate" >&2; exit 1
+  if [ $overwrite = 0 ] && { [ -e "$v2dir/$id-status.png" ] || [ -e "$v2dir/$id-attack.png" ]; }; then
+    echo "$id already has v2 art in $v2dir; nothing to generate (redo some tiles: scripts/imggen $id 1 --overwrite POSE...)" >&2; exit 1
   fi
   mkdir -p "$dir"
 elif [ ! -d "$dir" ]; then echo "no work folder $dir; run: scripts/imggen $id 1" >&2; exit 1; fi

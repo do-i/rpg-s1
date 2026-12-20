@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# On the VM, after imggen-seed-send: file each received STAGE/ID-ready.png as STAGE/ID/raw/ready.png
+# and build STAGE/ID/raw/ready.jpg, the seed imggen step 1 --overwrite edits from: the cutout flattened
+# onto flat magenta at 1024x1024 (a plain PNG->JPEG conversion turns the background black).
+#   scripts/imggen-seed-place [--dry-run] [--force]
+# STAGE = IMGGEN_STAGE (environment or ~/.imggen.env), default ~/tmps/grok-img-stg.
+# An existing raw/ready.png or ready.jpg is kept (the received file is left in place) unless --force.
+set -uo pipefail
+_s=${IMGGEN_STAGE:-}; [ -f "$HOME/.imggen.env" ] && . "$HOME/.imggen.env"; [ -n "$_s" ] && IMGGEN_STAGE=$_s
+stage=${IMGGEN_STAGE:-$HOME/tmps/grok-img-stg}
+dry=0 force=0
+for a in "$@"; do case "$a" in --dry-run) dry=1 ;; --force) force=1 ;; *) echo "unknown argument $a" >&2; exit 2 ;; esac; done
+placed=0 kept=() bad=()
+for f in "$stage"/*-ready.png; do
+  [ -e "$f" ] || continue
+  id=$(basename "$f" -ready.png); raw="$stage/$id/raw"
+  if [ $force = 0 ] && { [ -e "$raw/ready.png" ] || [ -e "$raw/ready.jpg" ]; }; then kept+=("$id"); continue; fi
+  if [ "$(magick "$f" -format '%[opaque]' info: 2>/dev/null)" != False ]; then bad+=("$id"); continue; fi
+  echo "$id -> $raw/"
+  [ $dry = 1 ] && { placed=$((placed+1)); continue; }
+  mkdir -p "$raw"
+  magick "$f" -background '#ff00ff' -alpha remove -alpha off \
+    -resize 1024x1024 -gravity center -extent 1024x1024 -quality 95 "$raw/ready.jpg" || { bad+=("$id"); continue; }
+  mv -f "$f" "$raw/ready.png"
+  placed=$((placed+1))
+done
+echo "-- $placed placed$([ $dry = 1 ] && echo ' (dry run, nothing written)')"
+[ ${#kept[@]} -eq 0 ] || echo "-- ${#kept[@]} kept (stage already has a ready image; --force replaces it): ${kept[*]}"
+[ ${#bad[@]} -eq 0 ] || { echo "-- ${#bad[@]} not a transparent cutout or unreadable, left in $stage: ${bad[*]}" >&2; exit 1; }

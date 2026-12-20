@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Seed imggen stages for shipped enemies from an older stage folder, so --overwrite pose re-rolls can run.
+#   scripts/imggen-seed-copy [--dry-run] [--force] [ENEMY_ID...]
+# For each shipped v2 enemy (default: all of them) copies, from OLD/ID_r2 when it has a ready.jpg, else OLD/ID:
+#   OLD/X/raw/ready.jpg  -> STAGE/ID/raw/ready.jpg   (the seed every pose edit starts from)
+#   OLD/X/X/ready.png    -> STAGE/ID/raw/ready.png   (accepted ready cutout; step 2 --overwrite scales by it)
+# STAGE = IMGGEN_STAGE, OLD = IMGGEN_OLD_STAGE (default STAGE/batch-001); both may come from ~/.imggen.env.
+# Existing files are kept unless --force. Ids with no ready.jpg in OLD are listed at the end:
+# their ids are also written to STAGE/missing-ready-ids.txt, the input of imggen-seed-send (run on the
+# content repo), then scripts/imggen-seed-place files what arrives.
+set -uo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+_env=(); for _v in IMGGEN_STAGE IMGGEN_OLD_STAGE; do [ -n "${!_v:-}" ] && _env+=("$_v=${!_v}"); done
+[ -f "$HOME/.imggen.env" ] && . "$HOME/.imggen.env"
+for _v in "${_env[@]}"; do declare "$_v"; done
+: "${IMGGEN_STAGE:?set IMGGEN_STAGE in ~/.imggen.env}"
+old=${IMGGEN_OLD_STAGE:-$IMGGEN_STAGE/batch-001}
+v2dir="$root/assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2"
+dry=0 force=0 ids=()
+for a in "$@"; do case "$a" in --dry-run) dry=1 ;; --force) force=1 ;; -*) echo "unknown option $a" >&2; exit 2 ;; *) ids+=("$a") ;; esac; done
+[ -d "$old" ] || { echo "no old stage folder $old" >&2; exit 1; }
+if [ ${#ids[@]} -eq 0 ]; then
+  for f in "$v2dir"/*-status.png; do b=$(basename "$f"); ids+=("${b%-status.png}"); done
+fi
+# put SRC DST: copy unless DST exists (and no --force); prints what it did
+put() {
+  if [ -e "$2" ] && [ $force = 0 ]; then echo "  keep  $2"; return; fi
+  echo "  copy  $1 -> $2"
+  [ $dry = 1 ] || { mkdir -p "$(dirname "$2")" && cp -p "$1" "$2"; }
+}
+copied=0 missing=()
+for id in "${ids[@]}"; do
+  [ -e "$v2dir/$id-status.png" ] || { echo "$id: not a shipped v2 enemy; skipped" >&2; continue; }
+  src=
+  for s in "${id}_r2" "$id"; do [ -s "$old/$s/raw/ready.jpg" ] && { src=$s; break; }; done
+  [ -n "$src" ] || { missing+=("$id"); continue; }
+  echo "$id  (from $old/$src)"
+  put "$old/$src/raw/ready.jpg" "$IMGGEN_STAGE/$id/raw/ready.jpg"
+  [ -s "$old/$src/$src/ready.png" ] && put "$old/$src/$src/ready.png" "$IMGGEN_STAGE/$id/raw/ready.png"
+  copied=$((copied+1))
+done
+echo "-- $copied seeded from $old${dry:+}$([ $dry = 1 ] && echo ' (dry run, nothing written)')"
+if [ ${#missing[@]} -gt 0 ]; then
+  printf '%s\n' "${missing[@]}" > "$IMGGEN_STAGE/missing-ready-ids.txt"
+  echo "-- ${#missing[@]} with no ready.jpg in $old; ids in $IMGGEN_STAGE/missing-ready-ids.txt"
+  echo "   on the content repo: imggen-seed-send missing-ready-ids.txt V2_DIR VM_HOST   then here: scripts/imggen-seed-place"
+fi
