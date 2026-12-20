@@ -2,7 +2,9 @@
 //!
 //! Maps are grouped by town or zone number: `town_01_ardel_house_02` is
 //! `town_01/town_01_ardel_house_02.tmx` and `zone_10_hearth_descent_03` is
-//! `zone_10/zone_10_hearth_descent_03.tmx`. Any other id stays in the TMX root.
+//! `zone_10/zone_10_hearth_descent_03.tmx`. A `poc-` proof of a grouped map sits beside
+//! it: `poc-zone_10_hearth_descent_04` is `zone_10/poc-zone_10_hearth_descent_04.tmx`.
+//! Any other id stays in the TMX root.
 //! Map ids themselves, and so saves, are unchanged by the grouping.
 
 use std::{
@@ -12,6 +14,7 @@ use std::{
 
 /// The group folder of a map id: `town_NN` or `zone_NN`, else `None`.
 pub fn map_group(map_id: &str) -> Option<&str> {
+    let map_id = map_id.strip_prefix("poc-").unwrap_or(map_id);
     let mut parts = map_id.splitn(3, '_');
     let kind = parts.next()?;
     let number = parts.next()?;
@@ -70,6 +73,7 @@ mod tests {
         assert_eq!(map_group("zone_10_hearth_descent_03"), Some("zone_10"));
         assert_eq!(map_group("town_07"), Some("town_07"));
         assert_eq!(map_group("poc-pattern-test-abc"), None);
+        assert_eq!(map_group("poc-zone_10_hearth_descent_04"), Some("zone_10"));
         assert_eq!(map_group("township_01_x"), None);
         assert_eq!(map_group("town_x1_y"), None);
         assert_eq!(
