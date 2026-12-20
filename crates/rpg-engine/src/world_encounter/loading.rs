@@ -391,6 +391,13 @@ pub(super) fn drive_active_encounter_assets(
                 }
             }
         }
+        // A defeated one-time boss can leave the entire map empty. Finish loading
+        // here, since an empty queue would restart spawn selection next frame.
+        if state.pending.is_empty() {
+            commands.insert_resource(catalog);
+            state.status = WorldEncounterStatus::NoEncounters;
+            return;
+        }
         if let Some(failure) = empty_formation_failure(&state.pending) {
             fail_encounter(&mut state, failure);
             return;

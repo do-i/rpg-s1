@@ -1665,6 +1665,30 @@ fn first_zone_app_with_boss_standee(image: Option<Image>) -> (App, Option<Handle
 }
 
 #[test]
+fn returning_to_the_hearth_after_defeating_its_only_enemy_finishes_loading() {
+    let (mut app, _) = first_zone_app_with_boss_standee(None);
+    let mut game = app.world_mut().resource_mut::<GameState>();
+    game.flags_mut().set("boss_hearth_core_defeated");
+    game.map_mut().move_to(
+        RuntimeMapId::try_new("zone_10_hearth_core").unwrap(),
+        Position::new(31, 20),
+        CardinalDirection::Up,
+    );
+    for _ in 0..5_000 {
+        app.update();
+        if app.world().resource::<WorldEncounterState>().status()
+            == WorldEncounterStatus::NoEncounters
+        {
+            let world = app.world_mut();
+            assert_eq!(world.query::<&WorldEnemy>().iter(world).count(), 0);
+            return;
+        }
+        thread::sleep(Duration::from_millis(1));
+    }
+    panic!("the cleared Hearth never finished loading");
+}
+
+#[test]
 fn a_boss_with_a_standee_is_drawn_with_it_and_regular_enemies_stay_hidden() {
     let image = Image::default();
     let (mut app, handle) = first_zone_app_with_boss_standee(Some(image));
