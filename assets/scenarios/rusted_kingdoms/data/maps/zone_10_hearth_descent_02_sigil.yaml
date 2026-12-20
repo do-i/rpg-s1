@@ -1,0 +1,6 @@
+# data/maps/zone_10_hearth_descent_02_sigil.yaml
+#
+# Hearth Descent chamber 2, the Shattered Sigil: islands linked to the Crown of
+# Embers by sun-seal portals. Encounter-free like the rest of the descent.
+name: "Hearth Descent — Shattered Sigil"
+bgm: zone.hearth

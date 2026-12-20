@@ -183,8 +183,9 @@
     <object id="1" name="back_zone_10_hearth_descent_02" x="320" y="608" width="32" height="32">
      <properties>
       <property name="target_map" value="zone_10_hearth_descent_02"/>
-      <property name="target_position_x" type="int" value="51"/>
-      <property name="target_position_y" type="int" value="14"/>
+      <property name="target_position_x" type="int" value="45"/>
+      <property name="target_position_y" type="int" value="39"/>
+      <property name="target_facing" value="down"/>
      </properties>
     </object>
     <object id="2" name="to_zone_10_hearth_descent_04" x="1056" y="2176" width="32" height="32">

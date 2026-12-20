@@ -129,6 +129,7 @@ regions:
       - { id: zone_10_hearth_descent_01_watch_vault }
       - { id: zone_10_hearth_descent_01_furnace_passage }
       - { id: zone_10_hearth_descent_02 }
+      - { id: zone_10_hearth_descent_02_sigil }
       - { id: zone_10_hearth_descent_03 }
       - { id: zone_10_hearth_descent_04 }
       - { id: zone_10_hearth_descent_05 }
