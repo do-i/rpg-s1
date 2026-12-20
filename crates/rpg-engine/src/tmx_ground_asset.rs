@@ -63,7 +63,7 @@ impl Plugin for TmxGroundAssetPlugin {
             )
             .add_systems(
                 PostUpdate,
-                follow_map_camera.run_if(in_state(AppState::World)),
+                (follow_map_camera, animate_map_tiles).run_if(in_state(AppState::World)),
             )
             .add_systems(OnExit(AppState::World), cleanup_static_map);
     }
@@ -670,13 +670,64 @@ fn spawn_static_map(
     };
     let bounds = map.pixel_bounds();
 
-    commands.spawn_batch(bundles);
+    // Keep the common static path batched. Only animated cells need per-frame work.
+    let mut animations = std::collections::HashMap::new();
+    for handle in &map.atlases {
+        let Some(atlas) = atlases.get(handle) else {
+            continue;
+        };
+        for animation in atlas.metadata().animations() {
+            animations.insert((atlas.layout().id(), animation.tile_id()), animation);
+        }
+    }
+    if animations.is_empty() {
+        commands.spawn_batch(bundles);
+    } else {
+        let mut stationary = Vec::new();
+        for bundle in bundles {
+            if let Some(animation) = bundle
+                .sprite
+                .texture_atlas
+                .as_ref()
+                .and_then(|atlas| animations.get(&(atlas.layout.id(), bundle.tile.local_id)))
+            {
+                commands.spawn((bundle, MapAnimation((*animation).clone())));
+            } else {
+                stationary.push(bundle);
+            }
+        }
+        commands.spawn_batch(stationary);
+    }
     commands.spawn((
         fixed_gameplay_camera(),
         MapCameraFollow::new(bounds),
         WorldMapCamera,
     ));
     state.status = StaticMapRenderStatus::Spawned;
+}
+
+#[derive(Component)]
+struct MapAnimation(crate::tsx_metadata::TsxTileAnimation);
+
+fn animate_map_tiles(
+    time: Res<bevy::prelude::Time>,
+    game: Option<Res<GameState>>,
+    mut tiles: Query<(&MapAnimation, &mut Sprite)>,
+) {
+    let elapsed = time.elapsed().as_millis();
+    for (MapAnimation(animation), mut sprite) in &mut tiles {
+        let index = animation.map_tile_at(elapsed, |flag| {
+            game.as_ref().is_some_and(|g| g.flags().is_set(flag))
+        });
+        if sprite
+            .texture_atlas
+            .as_ref()
+            .is_some_and(|atlas| atlas.index != index as usize)
+            && let Some(atlas) = &mut sprite.texture_atlas
+        {
+            atlas.index = index as usize;
+        }
+    }
 }
 
 fn cleanup_static_map(

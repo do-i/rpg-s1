@@ -22,8 +22,8 @@
     <object id="2" name="to_zone_10_hearth_descent_06" x="1600" y="928" width="32" height="32">
      <properties>
       <property name="target_map" value="zone_10_hearth_descent_06" />
-      <property name="target_position_x" type="int" value="28" />
-      <property name="target_position_y" type="int" value="45" />
+      <property name="target_position_x" type="int" value="50" />
+      <property name="target_position_y" type="int" value="59" />
       <property name="target_facing" value="down" />
      </properties>
     </object>

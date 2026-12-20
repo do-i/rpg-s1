@@ -46,11 +46,34 @@ impl TsxTilesetMetadata {
 /// One tileset-local animation, attached to the tile identified by `tile_id`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TsxTileAnimation {
+    required_flags: Vec<String>,
     tile_id: u32,
     frames: Vec<TsxAnimationFrame>,
 }
 
 impl TsxTileAnimation {
+    /// Map tiles show their unanimated base image until all these flags are set.
+    pub fn map_tile_at(&self, elapsed_ms: u128, mut active: impl FnMut(&str) -> bool) -> u32 {
+        if !self.required_flags.iter().all(|flag| active(flag)) {
+            return self.tile_id;
+        }
+        // The parser requires at least one frame and strictly positive durations.
+        let period: u128 = self
+            .frames
+            .iter()
+            .map(|frame| u128::from(frame.duration_ms))
+            .sum();
+        let mut phase = elapsed_ms % period;
+        for frame in &self.frames {
+            let length = u128::from(frame.duration_ms);
+            if phase < length {
+                return frame.tile_id;
+            }
+            phase -= length;
+        }
+        self.tile_id
+    }
+
     pub const fn tile_id(&self) -> u32 {
         self.tile_id
     }
@@ -315,6 +338,8 @@ fn parse_tile(
     // error on the containing tile (for example, a nested atlas image).
     let tile_id = parse_tile_id(reader, element, offset, tile_count);
     let mut animation = None;
+    let mut required_flags = None;
+    let mut in_properties = false;
     let mut depth = 1_u32;
 
     loop {
@@ -344,7 +369,11 @@ fn parse_tile(
                     ));
                 }
                 let frames = parse_animation(reader, &element, offset, tile_count)?;
-                animation = Some(TsxTileAnimation { tile_id, frames });
+                animation = Some(TsxTileAnimation {
+                    tile_id,
+                    frames,
+                    required_flags: Vec::new(),
+                });
             }
             Event::Start(element) if element.name().as_ref() == b"frame" => {
                 return Err(TsxMetadataError::new(
@@ -355,7 +384,12 @@ fn parse_tile(
             Event::Start(element) if element.name().as_ref() == b"property" => {
                 return Err(custom_property_error(reader, &element, offset));
             }
-            Event::Start(_) => depth += 1,
+            Event::Start(child) => {
+                if depth == 1 {
+                    in_properties = child.name().as_ref() == b"properties";
+                }
+                depth += 1;
+            }
             Event::Empty(element) if element.name().as_ref() == b"image" => {
                 return Err(TsxMetadataError::new(
                     offset,
@@ -382,10 +416,36 @@ fn parse_tile(
                 ));
             }
             Event::Empty(element) if element.name().as_ref() == b"property" => {
-                return Err(custom_property_error(reader, &element, offset));
+                let attrs = collect_attributes(reader, &element, offset)?;
+                if !in_properties
+                    || depth != 2
+                    || attrs.get("name").map(String::as_str) != Some("animation_requires")
+                {
+                    return Err(custom_property_error(reader, &element, offset));
+                }
+                let flags: Vec<_> = required(&attrs, "value", offset)?
+                    .split_whitespace()
+                    .map(str::to_owned)
+                    .collect();
+                if flags.is_empty() || required_flags.replace(flags).is_some() {
+                    return Err(TsxMetadataError::new(
+                        offset,
+                        "expected one nonempty animation_requires property",
+                    ));
+                }
             }
             Event::Empty(_) => {}
-            Event::End(_) if depth == 1 => return Ok((tile_id?, animation)),
+            Event::End(_) if depth == 1 => {
+                if let Some(flags) = required_flags {
+                    animation
+                        .as_mut()
+                        .ok_or_else(|| {
+                            TsxMetadataError::new(offset, "animation_requires needs an animation")
+                        })?
+                        .required_flags = flags;
+                }
+                return Ok((tile_id?, animation));
+            }
             Event::End(_) => depth -= 1,
             Event::Eof => {
                 return Err(TsxMetadataError::new(
@@ -771,6 +831,19 @@ mod tests {
     }
 
     #[test]
+    fn conditional_map_tiles_hold_the_base_or_loop_at_frame_boundaries() {
+        let xml = VALID_ANIMATION.replacen("<animation>",r#"<properties><property name="animation_requires" value="east west"/></properties><animation>"#,1);
+        let metadata = parse_tsx_tileset_metadata(&xml, &owner()).unwrap();
+        let tile = &metadata.animations()[0];
+        assert_eq!(tile.map_tile_at(75, |flag| flag == "east"), 0);
+        assert_eq!(
+            [0, 74, 75, 199, 200, 399, 400].map(|ms| tile.map_tile_at(ms, |_| true)),
+            [1, 1, 2, 2, 3, 3, 1]
+        );
+        assert_eq!(metadata.animations()[1].map_tile_at(0, |_| false), 5);
+    }
+
+    #[test]
     fn retains_animation_owner_frame_order_tile_ids_and_durations() {
         let metadata = parse_tsx_tileset_metadata(VALID_ANIMATION, &owner()).unwrap();
         let animations = metadata.animations();
@@ -1058,13 +1131,13 @@ mod tests {
                     .is_file()
             );
         }
-        assert_eq!(maps.len(), 91);
+        assert_eq!(maps.len(), 92);
         // Distinct tilesets include Jep's Shaft and the reusable wall shadows.
         // The interiors share one project-authored `interior/interior.tsx`, because the
         // third-party tileset pack it replaced forbids redistribution.
         // terrain-v8 (terrain-v7 plus project-made tiles) joined on 2026-12-06, and
         // Final Stronghold's terrain-backing left the same day, and terrain-v7 was retired
         // once terrain-v8 replaced it everywhere. The shared stairs tileset joined on 2026-12-07.
-        assert_eq!(targets.len(), 33);
+        assert_eq!(targets.len(), 44);
     }
 }

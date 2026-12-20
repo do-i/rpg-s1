@@ -2338,7 +2338,7 @@ mod tests {
                 .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
         }
 
-        assert_eq!(files.len(), 91);
+        assert_eq!(files.len(), 92);
     }
 
     #[test]
@@ -2409,8 +2409,8 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 91);
-        assert_eq!(parsed_documents, 91);
+        assert_eq!(files.len(), 92);
+        assert_eq!(parsed_documents, 92);
         // Zero: every shipped map references its tilesets externally, so the parser's inline
         // branch has no production exercise; keep the count asserted so that reappearing is a decision rather than a surprise.
         assert_eq!(inline_tilesets, 0);
@@ -2427,8 +2427,8 @@ mod tests {
         // 591 and 32 since 2026-12-07: six Hearth Descent maps use the shared stairs tileset.
         // 640 since 2026-12-12: 48 interior maps cast floor shadows from shadow.tsx.
         // The excavation and spiral previews are also present in the playable map directory.
-        assert_eq!(reference_count, 648);
-        assert_eq!(distinct_sources.len(), 33);
+        assert_eq!(reference_count, 667);
+        assert_eq!(distinct_sources.len(), 44);
     }
 
     #[test]
@@ -2536,12 +2536,12 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 91);
-        assert_eq!(layer_count, 752);
-        assert_eq!(gid_count, 1006562);
+        assert_eq!(files.len(), 92);
+        assert_eq!(layer_count, 766);
+        assert_eq!(gid_count, 1198248);
         assert_eq!(
             flip_combination_counts,
-            [996708, 5911, 1254, 1159, 941, 199, 382, 8]
+            [1185655, 6665, 1632, 1325, 1957, 378, 620, 16]
         );
     }
 
@@ -2606,16 +2606,16 @@ mod tests {
             }
         }
 
-        assert_eq!(files.len(), 91);
-        assert_eq!(portal_groups, 90);
+        assert_eq!(files.len(), 92);
+        assert_eq!(portal_groups, 91);
         assert_eq!(boss_groups, 11);
         assert_eq!(box_groups, 19);
-        assert_eq!(objects, 263);
+        assert_eq!(objects, 277);
         assert_eq!(zero_sized_objects, 4);
-        assert_eq!(runtime_portals, 182);
-        assert_eq!(properties, 618);
-        assert_eq!(property_strings, 254);
-        assert_eq!(property_integers, 364);
+        assert_eq!(runtime_portals, 196);
+        assert_eq!(properties, 682);
+        assert_eq!(property_strings, 290);
+        assert_eq!(property_integers, 392);
         assert_eq!(property_floats, 0);
         assert_eq!(property_booleans, 0);
     }

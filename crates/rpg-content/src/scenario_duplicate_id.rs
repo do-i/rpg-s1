@@ -579,7 +579,7 @@ mod tests {
                 (CatalogNamespace::Abilities, 65),
                 (CatalogNamespace::Items, 287),
                 (CatalogNamespace::FieldUseItems, 14),
-                (CatalogNamespace::Maps, 91),
+                (CatalogNamespace::Maps, 92),
                 (CatalogNamespace::Npcs, 123),
                 (CatalogNamespace::ItemBoxes, 59),
                 (CatalogNamespace::Dialogue, 151),
