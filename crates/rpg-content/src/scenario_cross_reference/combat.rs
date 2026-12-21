@@ -8,7 +8,7 @@ use super::{
 };
 use crate::{
     manifest_path_validation::ScenarioPathProbeResult,
-    scenario_enemy::{EnemyAi, EnemyBehavior, EnemyMove, EnemyTargetOverride},
+    scenario_enemy::{EnemyAi, EnemyBehavior, EnemyMove, EnemyOverrideTarget, EnemyTargetOverride},
     scenario_path::ScenarioRelativePath,
 };
 
@@ -206,6 +206,25 @@ impl<'a> Validator<'a> {
                     &value.ability
                 }
             };
+            let target = match override_ {
+                EnemyTargetOverride::Standard(value) => value.target,
+                EnemyTargetOverride::AccessoryBlocked(value) => value.target,
+            };
+            if target == EnemyOverrideTarget::SelfTarget {
+                for (position, movement) in ai.moves.iter().enumerate() {
+                    if let EnemyMove::Ability { id, effect, .. } = movement
+                        && id == ability
+                        && !effect.as_ref().is_some_and(|effect| effect.benefits_self())
+                    {
+                        self.error(
+                            "enemy.invalid_self_effect",
+                            path,
+                            format!("{base}.moves[{position}].effect"),
+                            format!("self-targeted ability `{id}` needs a beneficial self effect"),
+                        );
+                    }
+                }
+            }
             self.report.checked_references += 1;
             if !local_abilities.contains(ability.as_str()) {
                 self.error(

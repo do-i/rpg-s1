@@ -14,6 +14,7 @@ ai:
         hp_pct_below: 1.0
       action: ability
       id: dark_drain        # steals 15% target HP, heals self
+      effect: { drain_hp_pct: 0.15 }
       weight: 25
     - condition:
         hp_pct_below: 0.50
@@ -25,6 +26,7 @@ ai:
           every: 4
       action: ability
       id: veil_mist         # MRES up 30% self, 2 turns
+      effect: { target: self, stat: mres, modifier: 1.30, duration_turns: 2 }
       weight: 100
 
 targeting:

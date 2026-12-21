@@ -1323,7 +1323,21 @@ item_boxes:
         let report = build_map_sweep(&root);
 
         assert!(report.load_error.is_none());
-        assert_eq!(report.entries.len(), 91);
+        // The independent map metadata inventory catches a missing TMX even if
+        // another map was added in the same change.
+        let expected = fs::read_dir(root.join("data/maps"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "yaml"))
+            .map(|path| path.file_stem().unwrap().to_str().unwrap().to_owned())
+            .collect::<BTreeSet<_>>();
+        assert_eq!(expected.len(), 92);
+        let actual = report
+            .entries
+            .iter()
+            .map(|entry| entry.id.clone())
+            .collect::<BTreeSet<_>>();
+        assert_eq!(actual, expected);
         assert_eq!(report.category_count(SweepCategory::Tmx), 0);
         assert!(
             !report
@@ -1346,8 +1360,7 @@ item_boxes:
         let root = crate::test_support::scenario_package_dir();
         let report = build_map_sweep(&root);
 
-        assert_eq!(report.entries.len(), 91);
-        assert_eq!(report.clean_count(), 91);
+        assert_eq!(report.clean_count(), report.entries.len());
         assert_eq!(report.maps_with_findings(), 0);
         assert_eq!(report.category_count(SweepCategory::Tmx), 0);
         assert_eq!(report.category_count(SweepCategory::Collision), 0);

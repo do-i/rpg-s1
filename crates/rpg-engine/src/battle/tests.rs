@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 mod ability_ranks;
+mod boss_moves;
 mod persistence_replay;
 mod timed_effects;
 
@@ -1640,6 +1641,31 @@ fn hit_chance_clamps_at_both_boundaries_and_seeded_rolls_repeat() {
         .map(|_| roll_succeeds(&mut right, 0.7))
         .collect::<Vec<_>>();
     assert_eq!(left, right);
+}
+
+#[test]
+fn rogue_flee_threshold_before_knockout_and_after_revival() {
+    let balance = BalanceData::default();
+    let mut rogue = actor(BattleSide::Party, 1, 34, 10);
+    rogue.class_id = "rogue".to_owned();
+    let mut state = state_with(vec![
+        actor(BattleSide::Party, 0, 5, 10),
+        rogue,
+        actor(BattleSide::Enemy, 0, 4, 10),
+    ]);
+    assert!((flee_chance(&state, &balance) - 0.98).abs() < 1e-9);
+    state.combatants[1].dexterity = 35;
+    assert_eq!(flee_chance(&state, &balance), 1.0);
+    state.combatants[1].health = 0;
+    // The current party-wide bonus persists through knockout.
+    assert_eq!(flee_chance(&state, &balance), 1.0);
+    assert_eq!(state.combatants[1].revive(0.5), 5);
+    let chance = flee_chance(&state, &balance);
+    assert_eq!(chance, 1.0);
+    assert_eq!(
+        roll_flee(true, chance, &mut GameplayRng::from_seed(1)),
+        FleeOutcome::Blocked
+    );
 }
 
 #[test]

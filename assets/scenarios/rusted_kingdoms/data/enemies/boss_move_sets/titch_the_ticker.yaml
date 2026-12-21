@@ -9,16 +9,19 @@ ai:
         hp_pct_below: 1.0
       action: ability
       id: poison_tail       # 120% physical + poison, single target
+      effect: { physical_coeff: 1.2 }
       weight: 25
     - condition:
         hp_pct_below: 1.0
       action: ability
       id: wing_slash        # all party, 80% physical
+      effect: { physical_coeff: 0.8 }
       weight: 25
     - condition:
         hp_pct_below: 0.40
       action: ability
       id: dive_bomb         # 200% physical, single target
+      effect: { physical_coeff: 2.0 }
       weight: 60
 
 targeting:

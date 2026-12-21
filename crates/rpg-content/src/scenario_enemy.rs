@@ -12,7 +12,7 @@
 
 use bevy::{asset::Asset, reflect::TypePath};
 
-use crate::scenario_class::{OngoingEffect, UnitInterval};
+use crate::scenario_class::{EffectTarget, OngoingEffect, PositiveFinite, UnitInterval};
 use crate::scenario_path::ScenarioRelativePath;
 use crate::scenario_yaml::{self, deserialize_present_option, deserialize_string};
 use serde::{Deserialize, Deserializer};
@@ -270,6 +270,51 @@ pub enum EnemyAiPattern {
     Conditional,
 }
 
+/// An explicit effect replaces the ordinary attack. Keep existing single-effect
+/// support mappings compatible with the inline enemy catalog.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(untagged, deny_unknown_fields)]
+pub enum EnemyEffect {
+    Support(OngoingEffect),
+    SelfHeal {
+        heal_self_pct: UnitInterval,
+    },
+    SelfWard {
+        self_def: PositiveFinite,
+        self_mres: PositiveFinite,
+        duration_turns: NonZeroU32,
+    },
+    Physical {
+        physical_coeff: PositiveFinite,
+    },
+    Magic {
+        magic_coeff: PositiveFinite,
+    },
+    Drain {
+        drain_hp_pct: UnitInterval,
+    },
+}
+
+impl EnemyEffect {
+    pub fn benefits_self(&self) -> bool {
+        match self {
+            Self::SelfHeal { heal_self_pct } => heal_self_pct.get() > 0.0,
+            Self::SelfWard {
+                self_def,
+                self_mres,
+                ..
+            } => self_def.get() > 1.0 && self_mres.get() > 1.0,
+            Self::Support(OngoingEffect::Modifier(value)) => {
+                value.target == EffectTarget::SelfTarget && value.modifier.get() > 1.0
+            }
+            Self::Support(OngoingEffect::Regeneration(value)) => {
+                value.target == EffectTarget::SelfTarget
+            }
+            _ => false,
+        }
+    }
+}
+
 /// The two authored action signatures. Ability identity is required only for ability moves.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
@@ -288,7 +333,7 @@ pub enum EnemyMove {
         #[serde(default)]
         once: bool,
         #[serde(default, deserialize_with = "deserialize_present_option")]
-        effect: Option<OngoingEffect>,
+        effect: Option<EnemyEffect>,
     },
 }
 

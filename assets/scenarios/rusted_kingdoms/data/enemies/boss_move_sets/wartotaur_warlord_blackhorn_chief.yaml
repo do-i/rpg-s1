@@ -9,17 +9,20 @@ ai:
         hp_pct_below: 1.0
       action: ability
       id: flame_breath      # all party, 100% magic fire, burn 40%
+      effect: { magic_coeff: 1.0 }
       weight: 40
     - condition:
         hp_pct_below: 0.50
       action: ability
       id: inferno           # all party, 150% magic fire, burn 70%
+      effect: { magic_coeff: 1.5 }
       weight: 60
     - condition:
         turn_mod:
           every: 3
       action: ability
       id: heat_scale        # ATK up 20% self, 2 turns
+      effect: { target: self, stat: atk, modifier: 1.20, duration_turns: 2 }
       weight: 100
 
 targeting:

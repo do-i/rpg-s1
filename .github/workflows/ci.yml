@@ -26,23 +26,23 @@ jobs:
           persist-credentials: false
       - name: Check docs/ contains only allowlisted files
         run: |
-          python3 -m unittest -v scripts/test_check_docs_allowlist.py
           python3 scripts/check_docs_allowlist.py
       # Read-only: an asset edited without committing its refreshed home-grown ledger hash fails
       # here, before any Cargo step, and the message points at ./scripts/build.sh.
       - name: Check home-grown asset hashes are current
         run: |
-          python3 -m unittest -v scripts/test_update_asset_hashes.py scripts/test_build_wrappers.py
           python3 scripts/update_asset_hashes.py --check
       # Read-only: an item icon moved without running the sync leaves YAML or the ledger behind.
       - name: Check item icon folders match item data
         run: |
-          python3 -m unittest -v scripts/test_sync_item_icons.py
           python3 scripts/sync_item_icons.py --check
       - name: Install native build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install --yes \
+            imagemagick \
+            python3-numpy \
+            python3-yaml \
             g++ \
             pkg-config \
             libx11-dev \
@@ -51,6 +51,23 @@ jobs:
             libxkbcommon-x11-0 \
             libwayland-dev \
             libxkbcommon-dev
+      - name: Run all script tests and verify directed map routes
+        run: |
+          # Ubuntu with ImageMagick 6 exposes convert and identify separately.
+          if ! command -v magick >/dev/null; then
+            command -v convert
+            command -v identify
+            cat > "$RUNNER_TEMP/magick" <<'SH'
+          #!/bin/bash
+          if [[ "$1" == identify ]]; then shift; exec identify "$@"; fi
+          exec convert "$@"
+          SH
+            chmod +x "$RUNNER_TEMP/magick"
+            export PATH="$RUNNER_TEMP:$PATH"
+          fi
+          /usr/bin/python3 -c 'import numpy, yaml'
+          /usr/bin/python3 -m unittest discover -s scripts -v
+          /usr/bin/python3 scripts/check_map_routes.py
       - uses: dtolnay/rust-toolchain@1.97.0
         with:
           components: rustfmt, clippy
@@ -72,7 +89,6 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Validate the asset-rights checker and report current blockers
         run: |
-          python3 -m unittest -v scripts/test_check_asset_rights.py
           python3 scripts/check_asset_rights.py --report-only
       # Content, not code: the three checks above all passed while `manifest.yaml` pointed at a
       # cursor image that does not exist. The validator catches that class, but it exits non-zero

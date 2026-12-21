@@ -1801,11 +1801,21 @@ mod tests {
             ),
             (
                 "zone_01_starting_forest",
-                Position::new(27, 2),
+                Position::new(29, 1),
                 "ARDEL ROAD",
             ),
+            (
+                "zone_01_starting_forest",
+                Position::new(2, 24),
+                "WESTERN FOREST TRAIL",
+            ),
         ] {
-            let mut app = interaction_app(map_id, Position::new(position.x, position.y - 1));
+            // Approach from the trail. The northern edge above ARDEL ROAD is blocked.
+            let mut app = interaction_app(map_id, Position::new(position.x, position.y + 1));
+            app.world_mut()
+                .resource_mut::<GameState>()
+                .map_mut()
+                .set_facing(CardinalDirection::Up);
             let path = crate::scenario_map_path::map_tmx_relative("media/maps", map_id);
             let owner = ScenarioRelativePath::try_from(path.as_str()).unwrap();
             let map = parse_tmx_map_document(

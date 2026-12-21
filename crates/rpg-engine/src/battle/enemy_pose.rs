@@ -14,7 +14,7 @@ use super::{
 pub(super) const READY_TILE: u32 = 0;
 pub(super) const KNOCKED_OUT_TILE: u32 = 14;
 
-pub(super) fn status_sheet_path(
+pub(crate) fn status_sheet_path(
     sprite_id: &str,
 ) -> Result<ScenarioRelativePath, ScenarioRelativePathError> {
     ScenarioRelativePath::try_from(
@@ -23,7 +23,7 @@ pub(super) fn status_sheet_path(
 }
 
 /// The optional attack sheet beside the status sheet: two tiles in one row.
-pub(super) fn attack_sheet_path(
+pub(crate) fn attack_sheet_path(
     sprite_id: &str,
 ) -> Result<ScenarioRelativePath, ScenarioRelativePathError> {
     ScenarioRelativePath::try_from(

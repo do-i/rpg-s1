@@ -9,16 +9,19 @@ ai:
         hp_pct_below: 1.0
       action: ability
       id: claw_crush        # 130% physical, DEF down 20% 2 turns
+      effect: { physical_coeff: 1.3 }
       weight: 30
     - condition:
         hp_pct_below: 1.0
       action: ability
       id: bubble_spray      # all party, 80% physical
+      effect: { physical_coeff: 0.8 }
       weight: 20
     - condition:
         hp_pct_below: 0.50
       action: ability
       id: iron_shell        # DEF up 40% self, 3 turns
+      effect: { target: self, stat: def, modifier: 1.40, duration_turns: 3 }
       weight: 50
 
 targeting:

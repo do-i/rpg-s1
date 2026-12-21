@@ -1290,3 +1290,35 @@ fn level_only_abilities_unlock_by_the_final_level() {
         }
     }
 }
+
+#[test]
+fn self_target_overrides_require_typed_beneficial_effects() {
+    let fixture = InventedScenario::new();
+    add_duel_enemy(&fixture);
+    let path = "data/enemies/enemies_rank_a.yaml";
+    let original = fs::read_to_string(fixture.0.join(path)).unwrap();
+    for (effect, invalid) in [
+        ("", true),
+        ("      effect: { physical_coeff: 1.5 }", true),
+        ("      effect: { heal_self_pct: 0.1 }", false),
+    ] {
+        let document = original.replace(
+            "action: attack",
+            &format!("action: ability\n      id: mend\n{effect}"),
+        );
+        fixture.write(
+            path,
+            &format!("{document}  overrides: [{{ ability: mend, target: self }}]\n"),
+        );
+        let report = validate_scenario_directory(&ScenarioRoot::default(), &fixture.0);
+        assert_eq!(
+            report
+                .diagnostics
+                .iter()
+                .any(|finding| finding.code == "enemy.invalid_self_effect"),
+            invalid,
+            "{effect} {:#?}",
+            report.diagnostics
+        );
+    }
+}

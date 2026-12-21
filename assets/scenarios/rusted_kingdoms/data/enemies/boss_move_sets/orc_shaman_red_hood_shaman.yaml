@@ -19,6 +19,7 @@ ai:
         hp_pct_below: 0.50
       action: ability
       id: reanimate         # recover 10% max HP, once per battle
+      effect: { heal_self_pct: 0.10 }
       weight: 40
       once: true
 

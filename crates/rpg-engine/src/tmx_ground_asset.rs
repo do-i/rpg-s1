@@ -1749,23 +1749,41 @@ mod tests {
         let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
         let bundles = map.visible_bundles(atlases).unwrap();
 
-        for row in 2..=5 {
-            let tile = bundles
-                .iter()
-                .find(|bundle| {
-                    bundle.tile.column() == 2
-                        && bundle.tile.row() == row
-                        && document.tile_layers()[bundle.tile.layer_index()].name()
-                            == "Structures-sortable"
-                })
-                .unwrap();
-            // The whole column sorts at the bottom of its blocked base on row 5.
-            assert_eq!(tile.transform.translation.z, world_entity_y_z(-192.0, 0.0));
+        for column in [2, 15] {
+            let depth = |row| {
+                let motion = crate::world_player::WorldPlayerMotion::from_tile(
+                    crate::scenario_spatial::Position::new(column as i32, row),
+                );
+                world_entity_y_z(motion.sprite_center_world(0.0).y, 32.0)
+            };
+            for base in [5_u32, 12] {
+                for row in base - 3..=base {
+                    let tile = bundles
+                        .iter()
+                        .find(|bundle| {
+                            bundle.tile.column() == column
+                                && bundle.tile.row() == row
+                                && document.tile_layers()[bundle.tile.layer_index()].name()
+                                    == "Structures-sortable"
+                        })
+                        .unwrap();
+                    assert!(
+                        depth(base as i32 - 2) < tile.transform.translation.z
+                            && tile.transform.translation.z < depth(base as i32 + 1)
+                    );
+                    // The whole column sorts at the bottom of its blocked base.
+                    assert_eq!(
+                        tile.transform.translation.z,
+                        world_entity_y_z(-((base + 1) as f32 * 32.0), 0.0)
+                    );
+                }
+                let base = base as i32;
+                assert_eq!(collision.is_open(column as i32, base - 2), Some(true));
+                assert_eq!(collision.is_open(column as i32, base - 1), Some(true));
+                assert_eq!(collision.is_blocked(column as i32, base), Some(true));
+                assert_eq!(collision.is_open(column as i32, base + 1), Some(true));
+            }
         }
-        assert_eq!(collision.is_open(2, 3), Some(true));
-        assert_eq!(collision.is_open(2, 4), Some(true));
-        assert_eq!(collision.is_blocked(2, 5), Some(true));
-        assert_eq!(collision.is_open(2, 6), Some(true));
     }
 
     #[test]
@@ -1826,16 +1844,19 @@ mod tests {
     fn repeated_forest_canopy_rows_share_the_actual_root_baseline() {
         use crate::scenario_spatial::{Position, collision_occupancy::CollisionOccupancy};
         use crate::world_player::WorldPlayerMotion;
-        // Keep the three-row sample in Corrupted Forest: Starting Forest's
-        // edited layout no longer contains that tree.
+        // Each sample records the first blocked row offset for each column.
+        // The west boundary starts below the crown, unlike the adjacent root.
         for (path, trees) in [
             (
                 "media/maps/zone_01/zone_01_starting_forest.tmx",
-                &[(47_u32, 15_u32, 4_u32, 1_u32, 1_u32), (0, 27, 6, 2, 5)][..],
+                &[
+                    (47_u32, 15_u32, 4_u32, &[1_u32][..]),
+                    (0, 27, 6, &[1, 5][..]),
+                ][..],
             ),
             (
                 "media/maps/zone_08/zone_08_corrupted_forest.tmx",
-                &[(13_u32, 4_u32, 3_u32, 2_u32, 1_u32)][..],
+                &[(19_u32, 69_u32, 5_u32, &[4_u32, 4, 4][..])][..],
             ),
         ] {
             let mut app = ground_app();
@@ -1848,20 +1869,31 @@ mod tests {
             let bundles = map.visible_bundles(atlases).unwrap();
             // The four-row exposed edge is one column wide: its right neighbor is
             // a connected forest barrier rather than the other half of that tree.
-            for &(column, row, height, width, first_solid_row) in trees {
+            for &(column, row, height, first_solid_rows) in trees {
+                let last_column = column + first_solid_rows.len() as u32 - 1;
+                let behind_row = row + first_solid_rows.last().unwrap() - 1;
+                assert_eq!(
+                    occupancy.is_open(last_column as i32, behind_row as i32),
+                    Some(true)
+                );
+                assert_eq!(
+                    occupancy.is_open(last_column as i32, (row + height) as i32),
+                    Some(true)
+                );
                 let behind = WorldPlayerMotion::from_tile(Position::new(
-                    column as i32,
-                    (row + height - 2) as i32,
+                    last_column as i32,
+                    behind_row as i32,
                 ));
                 let front = WorldPlayerMotion::from_tile(Position::new(
-                    column as i32,
+                    last_column as i32,
                     (row + height) as i32,
                 ));
                 let behind_z = world_entity_y_z(behind.sprite_center_world(0.0).y, 32.0);
                 let front_z = world_entity_y_z(front.sprite_center_world(0.0).y, 32.0);
                 let baseline = world_entity_y_z(-(((row + height) * 32) as f32), 0.0);
                 for dy in 0..height {
-                    for dx in 0..width {
+                    for (dx, &first_solid_row) in first_solid_rows.iter().enumerate() {
+                        let dx = dx as u32;
                         let tile = bundles
                             .iter()
                             .find(|bundle| {
@@ -1875,7 +1907,7 @@ mod tests {
                         assert!(baseline > behind_z && baseline < front_z);
                         assert_eq!(
                             occupancy.is_blocked((column + dx) as i32, (row + dy) as i32),
-                            Some(dy >= first_solid_row || column + dx == 0),
+                            Some(dy >= first_solid_row),
                             "{path} crown at {},{}",
                             column + dx,
                             row + dy

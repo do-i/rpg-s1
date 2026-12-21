@@ -1086,6 +1086,15 @@ pub(crate) mod tests {
             assert!(restored.flags().is_set(flag));
         }
         assert_eq!(restored.repository().item_count("sky_crystal"), 1);
+        use crate::transport_domain::{TransportDomain, TravelAvailability, TravelMode};
+        let transport = TransportDomain::try_from_catalog(
+            scenario_yaml::from_str(include_str!(scenario_file!("data/transport.yaml"))).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            transport.availability(TravelMode::Fly, restored.map(), restored.flags()),
+            TravelAvailability::Available
+        );
         assert!(
             restored
                 .map()

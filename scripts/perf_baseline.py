@@ -79,7 +79,7 @@ LEAK_CHECK_LOOPS = {
     # being the walking steps that reach a portal and the map they arrive on.
     "leak-check": (
         "zone_01_starting_forest",
-        "29,1",
+        "28,1",
         [(["hold 20 move_up"], "town_01_ardel"), (["hold 15 move_down"], "zone_01_starting_forest")],
     ),
     "leak-check-house": (
@@ -213,10 +213,11 @@ def autosave_loop_script(crossings: int, settle: int) -> str:
     """Load the fixture save, then cross Starting Forest <-> Ardel; each arrival autosaves."""
     legs = LEAK_CHECK_LOOPS["leak-check"][2]
     lines = [*SAVE_LOAD_STEPS, "wait_state World", "wait_map zone_01_starting_forest", "wait 90"]
-    lines += ["measure 200000", "snapshot start"]
+    # The historical save starts on the moved ARDEL ROAD sign at (29, 1).
+    # Step west onto the normal Forest landing before measuring.
+    lines += ["hold 3 move_left", "wait 10", "measure 200000", "snapshot start"]
     for crossing in range(crossings):
-        steps, destination = (["hold 20 move_up"], "town_01_ardel") if crossing % 2 == 0 else (
-            ["hold 15 move_down"], "zone_01_starting_forest")
+        steps, destination = legs[crossing % len(legs)]
         lines += [*steps, f"wait_map {destination}", "wait_state World", f"wait {settle}"]
     lines.append("snapshot end")
     return "\n".join(lines) + "\n"
@@ -373,9 +374,9 @@ wait_text Aric: choose an action.
         "expect_entity_churn": True,
     },
     "transition": {
-        "about": "walk from Starting Forest (29,1) north through the portal into Ardel; debug "
+        "about": "walk from Starting Forest (28,1) north through the portal into Ardel; debug "
         "session, so no autosave",
-        "args": ["--start-map", "zone_01_starting_forest", "--start-position", "29,1"],
+        "args": ["--start-map", "zone_01_starting_forest", "--start-position", "28,1"],
         "script": """\
 wait_state World
 wait_map zone_01_starting_forest
@@ -406,6 +407,8 @@ wait_state World
 wait_map zone_01_starting_forest
 # The first arrival writes an autosave here, before the window opens.
 wait 90
+hold 3 move_left
+wait 10
 measure 300
 hold 20 move_up
 wait_map town_01_ardel
@@ -430,7 +433,7 @@ WORKLOADS["autosave-loop"] = snapshot_loop_workload(
 WORKLOADS["autosave-loop"]["expect_snapshots"] = 2
 WORKLOADS["autosave-control"] = snapshot_loop_workload(
     "the same 24 crossings as autosave-loop from a debug start, which never autosaves",
-    ["--start-map", "zone_01_starting_forest", "--start-position", "29,1"],
+    ["--start-map", "zone_01_starting_forest", "--start-position", "28,1"],
     leak_check_script(
         "zone_01_starting_forest", LEAK_CHECK_LOOPS["leak-check"][2], 24, 90
     ),

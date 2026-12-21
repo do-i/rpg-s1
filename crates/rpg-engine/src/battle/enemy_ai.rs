@@ -2,10 +2,10 @@ use crate::{
     battle_log::LogKind,
     encounter::BattleSide,
     gameplay_rng::GameplayRng,
-    scenario_class::{BuffEffect, EffectTarget, OngoingEffect},
+    scenario_class::{BuffEffect, EffectStat, EffectTarget, OngoingEffect, StatModifierEffect},
     scenario_enemy::{
         AbilityHitOutcome, AccessoryBlockedTargetOverride, EnemyAiPattern, EnemyBehavior,
-        EnemyDefaultTarget, EnemyMove, EnemyMoveCondition, EnemyOverrideTarget,
+        EnemyDefaultTarget, EnemyEffect, EnemyMove, EnemyMoveCondition, EnemyOverrideTarget,
         EnemyTargetOverride,
     },
 };
@@ -13,7 +13,7 @@ use crate::{
 use super::{
     action::BattleEvent,
     model::{BattleCombatant, BattlePhase, BattleState, CombatantKey},
-    rules::roll_succeeds,
+    rules::{damage_margin, roll_succeeds},
     status::{ActiveStatus, StatusEffect},
 };
 
@@ -246,7 +246,34 @@ pub(super) fn resolve_enemy_ability(
             _ => None,
         })
     });
-    if let Some(effect) = configured_effect {
+    if let Some(EnemyEffect::SelfHeal { heal_self_pct }) = configured_effect {
+        let amount = (f64::from(source.max_health) * heal_self_pct.get()) as u32;
+        heal_enemy(state, source.key, amount, &mut events);
+        finish_enemy_ability(state, source, ability_id, &[source.key], &events);
+        return;
+    }
+    if let Some(EnemyEffect::SelfWard {
+        self_def,
+        self_mres,
+        duration_turns,
+    }) = configured_effect
+    {
+        for (stat, modifier) in [
+            (EffectStat::Defense, *self_def),
+            (EffectStat::MagicResistance, *self_mres),
+        ] {
+            let buff = BuffEffect::StatModifier(StatModifierEffect {
+                target: EffectTarget::SelfTarget,
+                stat,
+                modifier,
+                duration_turns: *duration_turns,
+            });
+            super::ability::apply_buff(state, source.key, source.key, &buff, &mut events);
+        }
+        finish_enemy_ability(state, source, ability_id, &[source.key], &events);
+        return;
+    }
+    if let Some(EnemyEffect::Support(effect)) = configured_effect {
         let (target_plan, buff) = match effect {
             OngoingEffect::Modifier(value) => {
                 (value.target, BuffEffect::StatModifier(value.clone()))
@@ -283,6 +310,10 @@ pub(super) fn resolve_enemy_ability(
         return;
     }
     for &requested_target in targets {
+        // A malformed self override must never fall through to hostile damage.
+        if requested_target == source.key {
+            continue;
+        }
         let target = state
             .actor(requested_target)
             .and_then(BattleCombatant::redirected_target)
@@ -309,9 +340,8 @@ pub(super) fn resolve_enemy_ability(
         {
             defender.health.saturating_sub(1)
         } else {
-            defender
-                .mitigated_damage((source.attack - defender.effective_defense()).max(1) as u32)
-                .min(defender.health)
+            let raw = enemy_ability_damage(source, &defender, configured_effect);
+            defender.mitigated_damage(raw).min(defender.health)
         };
         state
             .actor_mut(target)
@@ -323,6 +353,9 @@ pub(super) fn resolve_enemy_ability(
             amount,
             knocked_out: amount >= defender.health,
         });
+        if matches!(configured_effect, Some(EnemyEffect::Drain { .. })) {
+            heal_enemy(state, source.key, amount, &mut events);
+        }
         if state.actor(target).is_some_and(BattleCombatant::is_alive) {
             for (chance, status) in enemy_ability_statuses(ability_id, source.attack) {
                 if !roll_succeeds(rng, chance) {
@@ -343,6 +376,48 @@ pub(super) fn resolve_enemy_ability(
         }
     }
     finish_enemy_ability(state, source, ability_id, targets, &events);
+}
+
+fn heal_enemy(
+    state: &mut BattleState,
+    source: CombatantKey,
+    amount: u32,
+    events: &mut Vec<BattleEvent>,
+) {
+    let amount = state
+        .actor_mut(source)
+        .expect("acting enemy")
+        .apply_heal(amount);
+    events.push(BattleEvent::Heal {
+        source,
+        target: source,
+        amount,
+        revived: false,
+    });
+}
+
+// Match party ability scaling. Enemies have one offensive stat for both schools.
+fn enemy_ability_damage(
+    source: &BattleCombatant,
+    defender: &BattleCombatant,
+    effect: Option<&EnemyEffect>,
+) -> u32 {
+    let attack = source.effective_attack();
+    match effect {
+        Some(EnemyEffect::Physical { physical_coeff }) => {
+            let base = damage_margin(attack, defender.effective_defense());
+            ((f64::from(base) * physical_coeff.get()) as u32).max(1)
+        }
+        Some(EnemyEffect::Magic { magic_coeff }) => damage_margin(
+            (attack as f64 * magic_coeff.get()) as i64,
+            defender.effective_magic_resistance(),
+        ),
+        Some(EnemyEffect::Drain { drain_hp_pct }) => {
+            (f64::from(defender.health) * drain_hp_pct.get()) as u32
+        }
+        None => damage_margin(attack, defender.effective_defense()),
+        Some(_) => unreachable!("support effects resolve before attacks"),
+    }
 }
 
 fn finish_enemy_ability(

@@ -22,12 +22,14 @@ ai:
         hp_pct_below: 0.45
       action: ability
       id: dark_wave         # all party; what the grief actually looks like
+      effect: { physical_coeff: 1.2 }
       weight: 45
     - condition:
         turn_mod:
           every: 5
       action: ability
       id: soul_barrier      # self ward, the discipline he never lost
+      effect: { self_def: 1.2, self_mres: 1.4, duration_turns: 2 }
       weight: 100
 
 targeting:

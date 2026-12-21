@@ -11,7 +11,7 @@ use std::{
 use bevy::{
     asset::{AssetApp, AssetMetaCheck, AssetPlugin, AssetServer, LoadState},
     image::{CompressedImageFormats, ImageLoader, ImagePlugin},
-    prelude::{App, Image, MinimalPlugins},
+    prelude::{App, Assets, Image, MinimalPlugins},
 };
 
 use crate::{
@@ -261,7 +261,12 @@ fn try_build_encounter_sweep(
                 construction_context,
                 false,
             );
-            collect_assets(&result, &mut atlas_paths, &mut background_paths);
+            collect_assets(
+                &result,
+                &inventory.enemy_battler_sheets,
+                &mut atlas_paths,
+                &mut background_paths,
+            );
             constructions.push(EncounterSweepConstruction {
                 label,
                 enemies: result.as_ref().map_or(0, |entry| {
@@ -284,7 +289,12 @@ fn try_build_encounter_sweep(
                 construction_context,
                 true,
             );
-            collect_assets(&result, &mut atlas_paths, &mut background_paths);
+            collect_assets(
+                &result,
+                &inventory.enemy_battler_sheets,
+                &mut atlas_paths,
+                &mut background_paths,
+            );
             constructions.push(EncounterSweepConstruction {
                 label: "boss".to_owned(),
                 enemies: result.as_ref().map_or(0, |entry| {
@@ -305,6 +315,15 @@ fn try_build_encounter_sweep(
         });
     }
 
+    // Some shipped variants are absent from the current formations. Check
+    // their attack art too, without requiring optional files for any enemy.
+    atlas_paths.extend(
+        inventory
+            .enemy_battler_sheets
+            .iter()
+            .filter(|path| path.as_str().ends_with("-attack.tsx"))
+            .cloned(),
+    );
     let asset_failures = load_battle_assets(asset_base, root, &atlas_paths, &background_paths);
     Ok(EncounterSweepReport {
         scenario_id: Some(manifest.id),
@@ -383,6 +402,7 @@ fn construct(
 
 fn collect_assets(
     result: &Result<crate::encounter::BattleEntry, String>,
+    available: &BTreeSet<ScenarioRelativePath>,
     atlases: &mut BTreeSet<ScenarioRelativePath>,
     backgrounds: &mut BTreeSet<ScenarioRelativePath>,
 ) {
@@ -397,16 +417,22 @@ fn collect_assets(
         .iter()
         .filter(|participant| participant.side == BattleSide::Enemy)
     {
-        if let Ok(path) = ScenarioRelativePath::try_from(
-            format!(
-                "media/sprites/enemies/v2/{}-status.tsx",
-                participant.sprite_id
-            )
-            .as_str(),
-        ) {
-            atlases.insert(path);
-        }
+        // As in the UI, either sheet can be absent during migration.
+        atlases.extend(optional_sheets(&participant.sprite_id, available));
     }
+}
+
+fn optional_sheets<'a>(
+    sprite: &str,
+    available: &'a BTreeSet<ScenarioRelativePath>,
+) -> impl Iterator<Item = ScenarioRelativePath> + 'a {
+    [
+        crate::battle::status_sheet_path(sprite),
+        crate::battle::attack_sheet_path(sprite),
+    ]
+    .into_iter()
+    .flatten()
+    .filter(|path| available.contains(path))
 }
 
 fn load_battle_assets(
@@ -429,10 +455,28 @@ fn load_battle_assets(
         .register_asset_loader(ImageLoader::new(CompressedImageFormats::empty()))
         .insert_resource(root.clone())
         .add_plugins(TsxAtlasAssetPlugin);
+    // Limit live decoded textures, including unused poses on large status sheets.
+    let mut failures = Vec::new();
+    let paths = atlas_paths.iter().collect::<Vec<_>>();
+    for batch in paths.chunks(16) {
+        failures.extend(load_batch(&mut app, root, batch, &BTreeSet::new()));
+        app.update();
+    }
+    failures.extend(load_batch(&mut app, root, &[], background_paths));
+    failures
+}
+
+fn load_batch(
+    app: &mut App,
+    root: &ScenarioRoot,
+    atlas_paths: &[&ScenarioRelativePath],
+    background_paths: &BTreeSet<ScenarioRelativePath>,
+) -> Vec<String> {
     let atlas_handles = {
         let server = app.world().resource::<AssetServer>();
         atlas_paths
             .iter()
+            .copied()
             .map(|path| (path, server.load::<TsxAtlasAsset>(root.resolve(path))))
             .collect::<Vec<_>>()
     };
@@ -459,27 +503,60 @@ fn load_battle_assets(
         thread::yield_now();
     }
     let server = app.world().resource::<AssetServer>();
-    atlas_handles
-        .iter()
-        .map(|(path, handle)| (path, handle.id().untyped()))
-        .chain(
-            background_handles
-                .iter()
-                .map(|(path, handle)| (path, handle.id().untyped())),
-        )
-        .filter_map(|(path, id)| {
-            if server.is_loaded_with_dependencies(id) {
-                None
-            } else {
-                Some(format!(
-                    "{}: root={:?}, dependencies={:?}",
-                    path.as_str(),
-                    server.load_state(id),
-                    server.recursive_dependency_load_state(id)
-                ))
-            }
-        })
-        .collect()
+    let atlases = app.world().resource::<Assets<TsxAtlasAsset>>();
+    let images = app.world().resource::<Assets<Image>>();
+    let mut errors = Vec::new();
+    for (path, handle) in &atlas_handles {
+        if !server.is_loaded_with_dependencies(handle.id()) {
+            continue;
+        }
+        let (columns, rows) = if path.as_str().ends_with("-attack.tsx") {
+            (2, 1)
+        } else {
+            (4, 4)
+        };
+        let valid = atlases.get(handle).is_some_and(|atlas| {
+            let meta = atlas.metadata();
+            meta.tile_count() == columns * rows
+                && meta.columns() == columns
+                && meta.tile_width() == 256
+                && meta.tile_height() == 256
+                && meta.image().width() == columns * 256
+                && meta.image().height() == rows * 256
+                && images.get(atlas.image()).is_some_and(|image| {
+                    image.width() == columns * 256 && image.height() == rows * 256
+                })
+        });
+        if !valid {
+            errors.push(format!(
+                "{}: expected {columns}x{rows} tiles of 256x256 pixels and matching PNG",
+                path.as_str()
+            ));
+        }
+    }
+    errors.extend(
+        atlas_handles
+            .iter()
+            .map(|(path, handle)| (path, handle.id().untyped()))
+            .chain(
+                background_handles
+                    .iter()
+                    .map(|(path, handle)| (path, handle.id().untyped())),
+            )
+            .filter_map(|(path, id)| {
+                if server.is_loaded_with_dependencies(id) {
+                    None
+                } else {
+                    Some(format!(
+                        "{}: root={:?}, dependencies={:?}",
+                        path.as_str(),
+                        server.load_state(id),
+                        server.recursive_dependency_load_state(id)
+                    ))
+                }
+            }),
+    );
+    errors
 }
 
 fn asset_settled<A: bevy::asset::Asset>(server: &AssetServer, id: bevy::asset::AssetId<A>) -> bool {
@@ -516,6 +593,33 @@ fn yaml_paths(directory: &Path) -> Result<Vec<std::path::PathBuf>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn absent_sheets_fall_back_and_invalid_attack_dimensions_fail() {
+        let attack = crate::battle::attack_sheet_path("fixture").unwrap();
+        let sheets = BTreeSet::from([attack.clone()]);
+        assert_eq!(optional_sheets("absent", &sheets).count(), 0);
+        assert_eq!(
+            optional_sheets("fixture", &sheets).collect::<Vec<_>>(),
+            std::slice::from_ref(&attack)
+        );
+        let base = std::env::temp_dir().join(format!("rpg-attack-test-{}", std::process::id()));
+        let root = ScenarioRoot::default();
+        let tsx = base.join(root.resolve(&attack));
+        fs::create_dir_all(tsx.parent().unwrap()).unwrap();
+        let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/tsx-atlas-asset/scenarios/invented_atlas/assets/tiles");
+        fs::copy(source.join("invented.tsx"), &tsx).unwrap();
+        fs::copy(
+            source.join("invented.png"),
+            tsx.with_file_name("invented.png"),
+        )
+        .unwrap();
+        let errors = load_battle_assets(&base, &root, &sheets, &BTreeSet::new());
+        fs::remove_dir_all(base).unwrap();
+        assert_eq!(errors.len(), 1);
+        assert!(errors[0].contains("expected 2x1"), "{errors:?}");
+    }
 
     #[test]
     fn missing_package_returns_a_bounded_load_error() {

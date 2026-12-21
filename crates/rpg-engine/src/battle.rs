@@ -17,6 +17,7 @@ mod rules;
 mod status;
 mod ui;
 
+pub(crate) use enemy_pose::{attack_sheet_path, status_sheet_path};
 pub(crate) use ui::BattlePlugin;
 
 #[cfg(test)]

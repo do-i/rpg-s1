@@ -9,6 +9,7 @@ ai:
         hp_pct_below: 1.0
       action: ability
       id: shadow_slash      # 150% physical, single target
+      effect: { physical_coeff: 1.5 }
       weight: 25
     - condition:
         hp_pct_below: 1.0
@@ -19,12 +20,14 @@ ai:
         hp_pct_below: 0.50
       action: ability
       id: dark_wave         # all party, 120% physical
+      effect: { physical_coeff: 1.2 }
       weight: 50
     - condition:
         turn_mod:
           every: 4
       action: ability
       id: soul_barrier      # MRES up 40% + DEF up 20% self, 2 turns
+      effect: { self_def: 1.2, self_mres: 1.4, duration_turns: 2 }
       weight: 100
 
 targeting:

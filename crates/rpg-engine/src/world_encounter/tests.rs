@@ -546,12 +546,12 @@ fn production_open_plains_and_caves_spawn_encounters_and_treasure() {
     );
     let mut query = app.world_mut().query::<&WorldEnemy>();
     let enemies = query.iter(app.world()).cloned().collect::<Vec<_>>();
-    assert_eq!(enemies.len(), 7, "6 spawn_tile entries plus the boss");
+    assert_eq!(enemies.len(), 15, "14 spawn_tile entries plus the boss");
     assert!(enemies.iter().all(|enemy| !enemy.formation().is_empty()));
     let boss = enemies.iter().find(|enemy| enemy.is_boss()).unwrap();
     assert_eq!(boss.encounter_id(), "zone_02_open_plains:boss");
     assert_eq!(boss.formation(), ["wolf_beast_black_fur"]);
-    assert_eq!(boss.tile_position(), Position::new(3, 18));
+    assert_eq!(boss.tile_position(), Position::new(3, 38));
 
     for (map_id, entry, expected_enemies, expected_boxes) in [
         ("zone_02_open_plains_cave_01", Position::new(1, 3), 6, 4),
@@ -1074,7 +1074,7 @@ fn production_ancient_ruins_maps_spawn_barriers_and_build_the_sanctum_boss_hando
                     );
                 }
             }
-            for (column, row) in [(30, 26), (44, 26), (9, 16), (13, 30)] {
+            for (column, row) in [(30, 26), (44, 26), (9, 16), (13, 32)] {
                 assert_eq!(collision.is_blocked(column, row), Some(true));
             }
             for (column, row) in [(6, 12), (18, 17), (23, 15), (26, 16)] {
@@ -1084,7 +1084,7 @@ fn production_ancient_ruins_maps_spawn_barriers_and_build_the_sanctum_boss_hando
             for (column, row) in [(1, 10), (70, 10), (8, 54), (55, 54)] {
                 assert_eq!(collision.is_blocked(column, row), Some(true));
             }
-            for (column, row) in [(0, 29), (71, 29), (53, 0)] {
+            for (column, row) in [(0, 29), (71, 29), (53, 0), (13, 30)] {
                 assert_eq!(collision.is_blocked(column, row), Some(false));
             }
             // Grass and ground between the old map edge and the new perimeter

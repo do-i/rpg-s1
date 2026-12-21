@@ -424,6 +424,11 @@ or grid lines.
 Work on sheets under `temp/`, which git ignores. Copy approved sheets into `v2/`, and give
 every copied PNG and TSX a row in the [asset ledger](asset-license-inventory.md).
 
+To re-roll poses of a shipped enemy (`scripts/imggen ID 1 --overwrite POSE...`), every pose
+is edited from `raw/ready.jpg` in the stage folder. If that file is missing or no longer
+matches the shipped art, make it from tile 0 of the status sheet: a 1024×1024 flat magenta
+canvas with the figure centred, about 80% of the canvas height.
+
 **Status sheet:** 1024×1024, 4 columns, 16 tiles. `index = row * 4 + col`.
 
 | Index | Pose | Engine value |

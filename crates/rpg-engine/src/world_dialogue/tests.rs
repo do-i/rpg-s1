@@ -1956,10 +1956,52 @@ fn port_master_intro_gates_the_sail_unlock_on_act_two_and_is_idempotent_after_un
 }
 
 #[test]
+fn quarantine_scenes_change_when_the_guild_lifts_the_order() {
+    for (id, yaml, before, after) in [
+        (
+            "harborgate_priestess",
+            include_str!(scenario_file!("data/dialogue/harborgate_priestess.yaml")),
+            "Iron lung",
+            "The guild calls the quarantine lifted",
+        ),
+        (
+            "harborgate_patient",
+            include_str!(scenario_file!("data/dialogue/harborgate_patient.yaml")),
+            "We came south",
+            "They say the harbor opens",
+        ),
+    ] {
+        let mut flags = RuntimeFlags::from_bootstrap(["story_act2_started"]);
+        for expected in [before, after] {
+            let mut session = DialogueSession::resolve(id, None, dialogue(yaml), &flags)
+                .unwrap()
+                .unwrap();
+            assert!(session.current_line().starts_with(expected));
+            assert_eq!(
+                complete_linear(&mut session, &flags),
+                [DialogueActions::default()]
+            );
+            flags.set("story_act3_started");
+        }
+    }
+}
+
+#[test]
 fn frostholm_vault_grants_the_sky_crystal_once_and_reopens_only_as_repeat_dialogue() {
     let dialogue = dialogue(include_str!(scenario_file!(
         "data/dialogue/frostholm_vault_warden.yaml"
     )));
+    let early = RuntimeFlags::from_bootstrap(["story_act3_started"]);
+    let mut denied =
+        DialogueSession::resolve("frostholm_vault_warden", None, dialogue.clone(), &early)
+            .unwrap()
+            .unwrap();
+    assert!(denied.current_line().starts_with("Two hundred years"));
+    assert_eq!(
+        complete_linear(&mut denied, &early),
+        [DialogueActions::default()]
+    );
+
     let first_flags = RuntimeFlags::from_bootstrap(["story_act4_started"]);
     let mut first = DialogueSession::resolve(
         "frostholm_vault_warden",

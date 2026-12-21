@@ -9,6 +9,7 @@ ai:
         hp_pct_below: 1.0
       action: ability
       id: maul              # 150% physical, single target
+      effect: { physical_coeff: 1.5 }
       weight: 25
     - condition:
         hp_pct_below: 1.0
@@ -19,6 +20,7 @@ ai:
         hp_pct_below: 0.40  # enrage phase
       action: ability
       id: maul
+      effect: { physical_coeff: 1.5 }
       weight: 60
 
 targeting:

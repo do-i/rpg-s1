@@ -709,7 +709,7 @@ fn starting_forest_portals_cover_the_ardel_return_and_reversible_plains_boundary
     assert_eq!(
         destinations,
         [
-            ("zone_02_open_plains", Position::new(28, 6)),
+            ("zone_02_open_plains", Position::new(58, 6)),
             ("town_01_ardel", Position::new(20, 17)),
         ]
     );
@@ -717,8 +717,10 @@ fn starting_forest_portals_cover_the_ardel_return_and_reversible_plains_boundary
         ardel_portals()
             .iter()
             .filter(|portal| portal.target_map().as_str() == "zone_01_starting_forest")
-            .count(),
-        2
+            .map(|portal| portal.target_position())
+            .collect::<Vec<_>>(),
+        // The alternate hole lands below the ARDEL ROAD board at (29, 1).
+        [Position::new(28, 1), Position::new(29, 2)]
     );
     assert_reversible_link(
         "zone_01_starting_forest",
@@ -756,7 +758,7 @@ fn open_plains_portals_cover_all_four_authored_exits() {
         [
             ("zone_02_open_plains_cave_02", Position::new(8, 27)),
             ("zone_01_starting_forest", Position::new(1, 26)),
-            ("town_02_millhaven", Position::new(19, 29)),
+            ("town_02_millhaven", Position::new(19, 39)),
             ("zone_03_marshland", Position::new(40, 1)),
         ]
     );
@@ -796,7 +798,7 @@ fn open_plains_cave_chain_links_plains_and_cave_02_and_cave_01_with_no_direct_pl
     assert_eq!(
         cave_02_destinations,
         [
-            ("zone_02_open_plains", Position::new(25, 3)),
+            ("zone_02_open_plains", Position::new(55, 3)),
             ("zone_02_open_plains_cave_01", Position::new(1, 3)),
         ]
     );
@@ -938,7 +940,7 @@ fn marshland_portals_cover_all_three_authored_exits_including_the_w12_4_boundary
     assert_eq!(
         destinations,
         [
-            ("zone_02_open_plains", Position::new(3, 18)),
+            ("zone_02_open_plains", Position::new(3, 38)),
             ("zone_04_ancient_ruins_01_gate", Position::new(70, 29)),
             ("town_03_harborgate", Position::new(4, 1)),
         ]
@@ -990,6 +992,7 @@ fn harborgate_authored_doors_have_reversible_interior_links() {
         ("town_03_harborgate_shop", Position::new(7, 9)),
         ("town_03_harborgate_house_02", Position::new(4, 7)),
         ("town_03_harborgate_storage", Position::new(7, 11)),
+        ("town_03_harborgate_quarantine", Position::new(5, 9)),
     ]
     .map(|(id, position)| (id.to_owned(), position));
     assert_eq!(destinations, expected);
@@ -1056,6 +1059,13 @@ fn harborgate_authored_doors_have_reversible_interior_links() {
                 "media/maps/town_03/town_03_harborgate_storage.tmx"
             )),
             Position::new(7, 16),
+        ),
+        (
+            "town_03_harborgate_quarantine",
+            include_str!(scenario_file!(
+                "media/maps/town_03/town_03_harborgate_quarantine.tmx"
+            )),
+            Position::new(18, 6),
         ),
     ];
     for (map_id, document, expected_return_position) in interiors {
@@ -1261,6 +1271,170 @@ fn ruinwatch_portals_cover_every_interior_with_reversible_return_links() {
     );
 }
 
+// Follow cardinal waypoints one pixel at a time. Each leg must begin clear
+// of triggers and reach only the intended exit on its final segment.
+fn walk(id: &str, xml: &str, start: Position, path: &[(i32, i32)], target: &str) -> Position {
+    use crate::scenario_spatial::collision_occupancy::CollisionOccupancy;
+    let owner = ScenarioRelativePath::try_from(crate::scenario_map_path::map_tmx_relative(
+        "media/maps",
+        id,
+    ))
+    .unwrap();
+    let doc = parse_tmx_map_document(xml, &owner).unwrap();
+    let collision = CollisionOccupancy::from_tmx_document(&doc).unwrap();
+    let portals = runtime_portals(&doc).unwrap();
+    let mut motion = WorldPlayerMotion::from_tile(start);
+    let mut previous = start;
+    for (segment, &(x, y)) in path.iter().enumerate() {
+        let dx = x - previous.x;
+        let dy = y - previous.y;
+        assert!(dx == 0 || dy == 0);
+        let step = Vec2::new(dx.signum() as f32, dy.signum() as f32);
+        for pixel in 0..=32 * (dx.abs() + dy.abs()) {
+            if pixel > 0 {
+                motion.set_top_left(motion.top_left() + step);
+            }
+            let feet = motion.collision_rect();
+            assert!(
+                !collision.is_rect_blocked(feet.x, feet.y, feet.width, feet.height),
+                "{id}: {feet:?}"
+            );
+            if let Some(p) = portals.iter().find(|p| p.bounds().is_triggered_by(feet)) {
+                assert!(
+                    pixel > 0 && segment + 1 == path.len(),
+                    "early trigger in {id}"
+                );
+                assert_eq!(p.target_map().as_str(), target);
+                return p.target_position();
+            }
+        }
+        previous = Position::new(x, y);
+    }
+    panic!("missed {id} -> {target}");
+}
+
+#[test]
+fn plains_exits_can_be_walked_in_both_directions_from_their_landing_tiles() {
+    let plains = "zone_02_open_plains";
+    for (id, xml, start, exit, back) in [
+        (
+            "zone_01_starting_forest",
+            include_str!(scenario_file!(
+                "media/maps/zone_01/zone_01_starting_forest.tmx"
+            )),
+            Position::new(58, 6),
+            (60, 6),
+            (-1, 26),
+        ),
+        (
+            "town_02_millhaven",
+            millhaven_document(),
+            Position::new(2, 1),
+            (2, -1),
+            (19, 41),
+        ),
+        (
+            "zone_02_open_plains_cave_02",
+            include_str!(scenario_file!(
+                "media/maps/zone_02/zone_02_open_plains_cave_02.tmx"
+            )),
+            Position::new(55, 3),
+            (55, 1),
+            (8, 30),
+        ),
+        (
+            "zone_03_marshland",
+            marshland_document(),
+            Position::new(3, 38),
+            (3, 40),
+            (40, -1),
+        ),
+    ] {
+        let landing = walk(plains, open_plains_document(), start, &[exit], id);
+        assert_eq!(walk(id, xml, landing, &[back], plains), start);
+    }
+}
+
+#[test]
+fn palace_and_quarantine_routes_walk_to_the_npcs_and_back_without_bouncing() {
+    let town = "town_04_frostholm";
+    let palace = "town_04_frostholm_palace";
+    let vault = "town_04_frostholm_vault";
+    let town_xml = include_str!(scenario_file!("media/maps/town_04/town_04_frostholm.tmx"));
+    let palace_xml = include_str!(scenario_file!(
+        "media/maps/town_04/town_04_frostholm_palace.tmx"
+    ));
+    let vault_xml = include_str!(scenario_file!(
+        "media/maps/town_04/town_04_frostholm_vault.tmx"
+    ));
+    let door = Position::new(18, 6);
+    let entry = walk(
+        town,
+        town_xml,
+        Position::new(20, 8),
+        &[(20, 6), (18, 6), (18, 5)],
+        palace,
+    );
+    let stairs = walk(
+        palace,
+        palace_xml,
+        entry,
+        &[(10, 8), (21, 8), (21, 9), (23, 9)],
+        vault,
+    );
+    // Approach Warden Hild at (8,4) before returning down the corridor.
+    let back = walk(
+        vault,
+        vault_xml,
+        stairs,
+        &[(5, 5), (8, 5), (5, 5), (5, 11)],
+        palace,
+    );
+    let landing = walk(
+        palace,
+        palace_xml,
+        back,
+        &[(21, 8), (10, 8), (10, 13)],
+        town,
+    );
+    assert_eq!(landing, door);
+    walk(
+        town,
+        town_xml,
+        landing,
+        &[(20, 6), (20, 5)],
+        "town_04_frostholm_house_02",
+    );
+
+    let harbor = "town_03_harborgate";
+    let ward = "town_03_harborgate_quarantine";
+    let entry = walk(
+        harbor,
+        harborgate_document(),
+        Position::new(7, 16),
+        &[(11, 16), (11, 6), (18, 6), (18, 5)],
+        ward,
+    );
+    // Stop one tile south of Maren and Edda before leaving.
+    let landing = walk(
+        ward,
+        include_str!(scenario_file!(
+            "media/maps/town_03/town_03_harborgate_quarantine.tmx"
+        )),
+        entry,
+        &[(5, 6), (8, 6), (8, 5), (8, 6), (14, 6), (5, 6), (5, 11)],
+        harbor,
+    );
+    assert_eq!(landing, door);
+    walk(
+        harbor,
+        harborgate_document(),
+        landing,
+        &[(20, 6), (20, 5)],
+        "town_03_harborgate_shop",
+    );
+}
+
 #[test]
 fn town_building_doorways_allow_sideways_passing_and_trigger_on_walking_in() {
     let towns = [
@@ -1279,8 +1453,8 @@ fn town_building_doorways_allow_sideways_passing_and_trigger_on_walking_in() {
         (
             "town_03_harborgate",
             include_str!(scenario_file!("media/maps/town_03/town_03_harborgate.tmx")),
-            9,
-            9,
+            10,
+            10,
         ),
         (
             "town_03_ruinwatch",
@@ -1291,8 +1465,8 @@ fn town_building_doorways_allow_sideways_passing_and_trigger_on_walking_in() {
         (
             "town_04_frostholm",
             include_str!(scenario_file!("media/maps/town_04/town_04_frostholm.tmx")),
-            8,
-            8,
+            9,
+            9,
         ),
         (
             "town_05_ashenveil",

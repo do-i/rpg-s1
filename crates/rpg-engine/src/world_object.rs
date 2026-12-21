@@ -700,11 +700,11 @@ mod tests {
         )
         .unwrap();
         for (map_id, expected) in [
-            ("zone_01_starting_forest", &[(2, 24), (27, 2)][..]),
+            ("zone_01_starting_forest", &[(2, 24), (29, 1)][..]),
             ("zone_02_open_plains_cave_02", &[(6, 27), (57, 17)][..]),
             (
                 "zone_02_open_plains",
-                &[(3, 3), (5, 18), (10, 7), (24, 3), (29, 3)][..],
+                &[(3, 3), (5, 38), (10, 7), (54, 3), (59, 3)][..],
             ),
         ] {
             let path = crate::scenario_map_path::map_tmx_relative("media/maps", map_id);

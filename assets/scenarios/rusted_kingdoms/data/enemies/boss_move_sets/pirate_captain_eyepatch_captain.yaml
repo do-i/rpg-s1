@@ -9,17 +9,20 @@ ai:
         hp_pct_below: 1.0
       action: ability
       id: frost_breath      # all party, 90% magic, freeze 30%
+      effect: { magic_coeff: 0.9 }
       weight: 40
     - condition:
         hp_pct_below: 0.50
       action: ability
       id: blizzard_roar     # all party, 120% magic, freeze 50%
+      effect: { magic_coeff: 1.2 }
       weight: 60
     - condition:
         turn_mod:
           every: 3
       action: ability
       id: ice_shield        # DEF up 30% self, 2 turns
+      effect: { target: self, stat: def, modifier: 1.30, duration_turns: 2 }
       weight: 100
 
 targeting:

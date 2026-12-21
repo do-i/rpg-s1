@@ -363,6 +363,7 @@ ai:
       weight: 25
     - action: ability
       id: granite_hide
+      effect: { target: self, stat: def, modifier: 1.30, duration_turns: 2 }
       weight: 15
 targeting:
   default: random_alive
