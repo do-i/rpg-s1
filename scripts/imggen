@@ -128,10 +128,10 @@ mkdir -p "$IMGGEN_STAGE"
 POSES=(poison sleep stun silence burn freeze knockback taunt guard cover haste slow regen ko attack-thrust attack-lunge)
 # what each pose shows, same order as POSES
 POSE_PROMPTS=(
-  "now sick with poison: body slumped, yellow-green venom dripping from the mouth, green stains on the body, both feet planted"
+  "now visibly ill from poison: pale, muted violet-gray tones across the cheeks and beneath heavy eyes, a strained closed-mouth expression, lightly slumped shoulders, and both feet planted. Keep the violet tint confined to the face so the character and equipment retain their original colors. Keep the face and clothing dry and clean, with no vomit, drool, foam, dripping liquid, stains, or aura"
   "now asleep: slumped forward with eyes closed and head drooped, held item hanging loosely, no floor drawn"
   "now stunned: upright, head snapped to one side, eyes unfocused, three small yellow stars beside the head, one foot lifted, held item dangling"
-  "now silenced: the free hand (or a paw) clamped over the closed mouth, eyes wide, held item low"
+  "now magically silenced mid-shout: jaw visibly open as if trying to yell, eyebrows raised and drawn together in startled frustration. Pull the head slightly back and rest the free fingertips lightly at the base of the throat, well below the chin, with the held item low in the other hand. Show two small broken pale-blue sound ripples touching the collar below the jaw, like the spell is cutting off the voice. Keep the open mouth in clear view. No hand covering the mouth, finger to lips, shushing gesture, choking grip, speech bubbles, letters, or detached effects"
   "now burning: small flames licking the body and arms, flinching with arms wide and mouth open"
   "now frozen: rigid, a thin layer of pale blue rime and short icicles over the body and gear, keeping the original colors visible underneath, both feet planted"
   "knocked back: rocked back on the heels, one foot lifted, arms wide, mouth open in a pained grimace"
