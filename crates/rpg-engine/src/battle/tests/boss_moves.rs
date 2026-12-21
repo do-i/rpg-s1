@@ -146,3 +146,129 @@ fn shipped_attacks_scale_damage_and_hit_the_intended_party_members() {
         );
     }
 }
+
+// Compare policies in the same resolver without changing the authored spell
+// chances. Resistance here affects only hard control, never damage or Silence.
+#[derive(Clone, Copy)]
+enum Control {
+    Unrestricted,
+    Recovery,
+    Diminishing,
+}
+
+fn control_trial(
+    initial: &BattleState,
+    policy: Control,
+    alternate: bool,
+    seed: u64,
+) -> (BattleState, Vec<bool>) {
+    let mut skipped = Vec::new();
+    let mut state = state_with(initial.combatants.clone());
+    let mut rng = GameplayRng::from_seed(seed);
+    let mut resistance = GameplayRng::from_seed(seed + 1000);
+    let mut skips = 0;
+    state.begin_active_turn(&mut rng);
+    for turn in 0..5 {
+        if state.phase != BattlePhase::Command {
+            break;
+        }
+        let index = usize::from(alternate && turn % 2 == 1);
+        resolve_ability(
+            &mut state,
+            CombatantKey::party(0),
+            index,
+            &[CombatantKey::enemy(0)],
+            &mut rng,
+        )
+        .unwrap();
+        state.assess_result();
+        if state.phase == BattlePhase::Victory {
+            break;
+        }
+        let resist = match policy {
+            Control::Unrestricted => false,
+            Control::Recovery => skips > 0,
+            Control::Diminishing => {
+                skips > 0 && !roll_succeeds(&mut resistance, 0.5_f64.powi(skips))
+            }
+        };
+        if resist {
+            state.combatants[1].remove_status(StatusEffect::Freeze);
+            state.combatants[1].remove_status(StatusEffect::Stun);
+        }
+        state.advance(&mut rng);
+        skips = if state.combatants[1].skip_turn_reason().is_some() {
+            skips + 1
+        } else {
+            0
+        };
+        skipped.push(skips > 0);
+        state.assess_result();
+        state.advance(&mut rng);
+    }
+    (state, skipped)
+}
+
+fn control_fixture(id: &str) -> BattleState {
+    let definition = EnemyCatalogFile::from_yaml_stream(include_str!(scenario_file!(
+        "data/enemies/enemies_rank_1_SS.yaml"
+    )))
+    .unwrap()
+    .0
+    .into_iter()
+    .find(|enemy| enemy.id == id)
+    .unwrap();
+    let mut boss = actor(
+        BattleSide::Enemy,
+        0,
+        definition.dexterity.get().into(),
+        definition.hp.get(),
+    );
+    boss.id = id.to_owned();
+    boss.boss = definition.boss;
+    boss.enemy_type = Some(definition.enemy_type);
+    boss.magic_resistance = definition.magic_resistance.get().into();
+    boss.attack = definition.attack.get().into();
+    let path = std::path::Path::new(scenario_file!("data/enemies/boss_move_sets"))
+        .join(format!("{id}.yaml"));
+    boss.behavior = Some(enemy_behavior(&std::fs::read_to_string(path).unwrap()));
+    // Rank I, level-39 geared offensive stats. Extra HP isolates enemy
+    // opportunities. Alternation models a second source of hard control.
+    let mut reiya = actor(BattleSide::Party, 0, 70, 1000);
+    reiya.magic_resistance = 124;
+    reiya.max_mana = 2083;
+    reiya.mana = 2083;
+    reiya.abilities = vec![ability("absolute_zero"), ability("terra_break")];
+    state_with(vec![reiya, boss])
+}
+
+#[test]
+fn five_unrestricted_casts_defeat_the_crown_before_it_acts() {
+    let (state, skipped) = control_trial(&control_fixture(CROWN), Control::Unrestricted, false, 1);
+    assert_eq!(state.phase, BattlePhase::Victory);
+    assert_eq!(state.combatants[0].mana, 2083 - 150);
+    assert_eq!(skipped, [true; 4]);
+}
+
+#[test]
+fn shared_recovery_guarantees_an_action_while_diminishing_returns_can_chain() {
+    for id in [CROWN, JUDICATOR] {
+        let initial = control_fixture(id);
+        for alternate in [false, true] {
+            let mut sleep = false;
+            let mut chained = 0;
+            for seed in 0..256 {
+                let (trial, skipped) = control_trial(&initial, Control::Recovery, alternate, seed);
+                assert!(skipped.starts_with(&[true, false]));
+                assert!(!skipped.windows(2).any(|pair| pair == [true, true]));
+                sleep |= trial.combatants[0].has_status(StatusEffect::Sleep);
+                let (_, other) = control_trial(&initial, Control::Diminishing, alternate, seed);
+                chained += usize::from(other.starts_with(&[true, true]));
+            }
+            assert!((1..256).contains(&chained));
+            if id == CROWN && !alternate {
+                assert!(sleep);
+            }
+        }
+    }
+}

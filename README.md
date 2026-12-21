@@ -184,20 +184,12 @@ cargo run -- dialogue-sweep rusted_kingdoms
 cargo run -- encounter-sweep rusted_kingdoms
 ```
 
-The production scenario intentionally retains four undefined Sorcerer ultimate
-flags and one orphan transport flag from the inherited content, so a bare
-`validate-scenario` exits unsuccessfully by design. The accepted diagnostics
-and their source-parity rationale are kept beside the scenario rather than
-being hidden by disabling a check.
-
-That is why CI gates on `--baseline` instead. The accepted diagnostics are
-enumerated in
-[`assets/scenarios/rusted_kingdoms/validation-baseline.txt`](assets/scenarios/rusted_kingdoms/validation-baseline.txt),
-and the run passes only when the report matches that file exactly: a diagnostic
-the file omits fails as a regression, and a line the validator no longer
-produces fails too, so paying down a debt includes deleting its line. Adding a
-line records a decision — the file is not a mute button. The runtime map,
-dialogue, and encounter sweeps remain the passing production load checks.
+The production scenario's [validation baseline](assets/scenarios/rusted_kingdoms/validation-baseline.txt)
+contains no accepted diagnostics. Bare validation should pass. CI uses
+`--baseline` and requires an exact match. Both a new diagnostic and an
+accepted diagnostic that disappears fail the check. Review any change to
+the baseline alongside the content change. The map, dialogue and encounter
+sweeps separately check runtime loading.
 
 Gameplay defaults to deterministic seed `1`. A debug launch requires a map and
 walkable position together and can add a party preset or session-only flags:

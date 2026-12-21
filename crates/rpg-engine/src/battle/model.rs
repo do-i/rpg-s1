@@ -189,7 +189,7 @@ impl BattleCombatant {
             .status_effects
             .iter()
             .filter_map(|status| match status.potency {
-                StatusPotency::Reduction(reduction) => Some(reduction),
+                StatusPotency::Reduction { fraction, .. } => Some(fraction),
                 _ => None,
             })
             .fold(0.0_f64, |combined, reduction| {
@@ -305,15 +305,22 @@ impl BattleCombatant {
     pub(super) fn skip_turn_reason(&self) -> Option<StatusEffect> {
         self.status_effects
             .iter()
-            .map(|status| status.effect)
-            .find(|effect| {
-                matches!(
-                    effect,
-                    StatusEffect::Sleep
-                        | StatusEffect::Stun
-                        | StatusEffect::Freeze
-                        | StatusEffect::DamageReduction
-                )
+            .find_map(|status| match status.effect {
+                StatusEffect::Sleep | StatusEffect::Stun | StatusEffect::Freeze => {
+                    Some(status.effect)
+                }
+                StatusEffect::DamageReduction
+                    if matches!(
+                        status.potency,
+                        StatusPotency::Reduction {
+                            restrict_actions: true,
+                            ..
+                        }
+                    ) =>
+                {
+                    Some(status.effect)
+                }
+                _ => None,
             })
     }
 

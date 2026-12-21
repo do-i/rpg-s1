@@ -39,7 +39,10 @@ pub(super) enum StatusPotency {
     DamagePerTurn(u32),
     HealingPercent(f64),
     Multiplier(f64),
-    Reduction(f64),
+    Reduction {
+        fraction: f64,
+        restrict_actions: bool,
+    },
     Redirect(CombatantKey),
 }
 
@@ -93,11 +96,14 @@ impl ActiveStatus {
         }
     }
 
-    pub(super) const fn reduction(turns: u32, reduction: f64) -> Self {
+    pub(super) const fn reduction(turns: u32, fraction: f64, restrict_actions: bool) -> Self {
         Self {
             effect: StatusEffect::DamageReduction,
             remaining_turns: Some(turns),
-            potency: StatusPotency::Reduction(reduction),
+            potency: StatusPotency::Reduction {
+                fraction,
+                restrict_actions,
+            },
             starts_next_round: false,
         }
     }

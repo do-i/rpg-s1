@@ -29,6 +29,8 @@ use crate::{
     world_encounter::{BattleBgmFadeOut, WorldEncounterRestore},
 };
 
+mod badges;
+mod enemy_atlas;
 use super::{
     ability::{AbilityError, AbilityTargetPlan, resolve_ability, target_plan},
     item::{ItemUseError, auto_items, battle_item, resolve_item, target_plan as item_target_plan},
@@ -40,6 +42,8 @@ use super::{
     rewards::{apply_rewards, commit_ability_casts},
     rules::{flee_chance, phase_after_flee_confirmation, roll_flee, wrap_index},
 };
+use badges::{spawn_status_badges, sync_status_badges};
+use enemy_atlas::drive_battle_assets;
 
 mod deck;
 mod input;
@@ -385,36 +389,11 @@ fn enter_battle(
             })
         })
         .collect();
-    let v2_enemies = entry
-        .participants
+    let (status_atlases, attack_atlases) =
+        enemy_atlas::load_sheets(&entry, &inventory, &asset_server, &root);
+    let v2_enemies = status_atlases
         .iter()
-        .filter(|participant| participant.side == BattleSide::Enemy)
-        .map(|participant| {
-            super::enemy_pose::status_sheet_path(&participant.sprite_id)
-                .is_ok_and(|path| inventory.enemy_battler_sheets.contains(&path))
-        })
-        .collect::<Vec<_>>();
-    let status_atlases = entry
-        .participants
-        .iter()
-        .filter(|participant| participant.side == BattleSide::Enemy)
-        .map(|participant| {
-            super::enemy_pose::status_sheet_path(&participant.sprite_id)
-                .ok()
-                .filter(|path| inventory.enemy_battler_sheets.contains(path))
-                .map(|path| asset_server.load(root.resolve(&path)))
-        })
-        .collect::<Vec<_>>();
-    let attack_atlases = entry
-        .participants
-        .iter()
-        .filter(|participant| participant.side == BattleSide::Enemy)
-        .map(|participant| {
-            super::enemy_pose::attack_sheet_path(&participant.sprite_id)
-                .ok()
-                .filter(|path| inventory.enemy_battler_sheets.contains(path))
-                .map(|path| asset_server.load(root.resolve(&path)))
-        })
+        .map(Option::is_some)
         .collect::<Vec<_>>();
     let background = ScenarioRelativePath::try_from(entry.background_asset.as_str())
         .ok()
@@ -910,206 +889,6 @@ fn spawn_party_meter(
             )
             .insert(BattlePartyMeterText(marker));
         });
-}
-
-/// Lays out the combatant's status pills where [`BadgeAnchor`] puts them.
-///
-/// Every slot is spawned up front and hidden; [`sync_status_badges`] only ever toggles and
-/// updates their artwork or fallback text. The absolute stack never changes the card's layout.
-///
-/// The stack sits inside its own parent, so it is layered with a plain [`ZIndex`] and not a
-/// `GlobalZIndex` — see [`BATTLE_ROOT_Z`] for why the global form would have hidden it behind the
-/// battle screen entirely.
-fn spawn_status_badges(
-    parent: &mut ChildSpawnerCommands<'_>,
-    key: CombatantKey,
-    anchor: BadgeAnchor,
-    font: &Handle<Font>,
-) {
-    let (icon_size, node) = match anchor {
-        BadgeAnchor::FrameCorner => (
-            STATUS_ICON_SIZE,
-            Node {
-                position_type: PositionType::Absolute,
-                top: px(BADGE_INSET),
-                right: px(BADGE_INSET),
-                flex_direction: FlexDirection::Column,
-                align_items: AlignItems::FlexEnd,
-                row_gap: px(2),
-                ..default()
-            },
-        ),
-        BadgeAnchor::SpriteTopCenter { sprite_size } => (
-            (sprite_size * 0.20).floor().max(16.0),
-            Node {
-                position_type: PositionType::Absolute,
-                top: px(0),
-                left: px(0),
-                width: percent(100),
-                flex_direction: FlexDirection::Row,
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::FlexStart,
-                column_gap: px(1),
-                ..default()
-            },
-        ),
-    };
-    parent
-        .spawn((node, ZIndex(BADGE_Z), Pickable::IGNORE))
-        .with_children(|stack| {
-            for slot in 0..super::badge::MAX_BADGES {
-                stack
-                    .spawn((
-                        Node {
-                            display: Display::None,
-                            padding: UiRect::axes(px(4), px(1)),
-                            border_radius: BorderRadius::all(px(3)),
-                            ..default()
-                        },
-                        BackgroundColor(Color::NONE),
-                        ImageNode {
-                            color: Color::NONE,
-                            ..default()
-                        },
-                        BattleStatusBadge {
-                            key,
-                            slot,
-                            icon_size,
-                        },
-                    ))
-                    .with_children(|pill| {
-                        spawn_battle_text(
-                            pill,
-                            "",
-                            font,
-                            (icon_size * 0.38).max(11.0),
-                            battle_ink(),
-                            Justify::Center,
-                        )
-                        .insert(BattleStatusBadgeLabel {
-                            key,
-                            slot,
-                            icon_size,
-                        });
-                    });
-            }
-        });
-}
-
-/// Shows active statuses as icons, retaining text for effects without artwork.
-///
-/// Runs off the same `is_changed` gate as the other sync systems: statuses only move when the
-/// resolver writes them, so there is nothing to recompute on a quiet frame.
-fn sync_status_badges(
-    state: Option<Res<BattleState>>,
-    asset_server: Option<Res<AssetServer>>,
-    root: Option<Res<ScenarioRoot>>,
-    inventory: Option<Res<ScenarioInventory>>,
-    mut pills: Query<(
-        &BattleStatusBadge,
-        &mut Node,
-        &mut BackgroundColor,
-        &mut ImageNode,
-    )>,
-    mut labels: Query<
-        (
-            &BattleStatusBadgeLabel,
-            &mut Text,
-            &mut TextColor,
-            &mut Node,
-            &mut TextFont,
-        ),
-        Without<BattleStatusBadge>,
-    >,
-) {
-    let Some(state) = state else { return };
-    if !state.is_changed() {
-        return;
-    }
-    let badges_for = |key: CombatantKey| {
-        state
-            .actor(key)
-            .map(|actor| {
-                if actor.is_alive() {
-                    super::badge::badges(&actor.status_effects)
-                } else if key.side == BattleSide::Party {
-                    vec![super::badge::knocked_out_badge()]
-                } else {
-                    Vec::new()
-                }
-            })
-            .unwrap_or_default()
-    };
-    let image_for = |badge: super::badge::StatusBadge| -> Option<Handle<Image>> {
-        let path = inventory.as_ref()?.status_images.get(badge.icon_id()?)?;
-        Some(asset_server.as_ref()?.load(root.as_ref()?.resolve(path)))
-    };
-    for (marker, mut node, mut background, mut image) in &mut pills {
-        let badge = badges_for(marker.key).get(marker.slot).copied();
-        let handle = badge.and_then(image_for);
-        let has_image = handle.is_some();
-        node.display = if badge.is_some() {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        node.width = if has_image {
-            px(marker.icon_size)
-        } else {
-            Val::Auto
-        };
-        node.height = if has_image {
-            px(marker.icon_size)
-        } else {
-            Val::Auto
-        };
-        node.flex_shrink = 0.0;
-        node.padding = if has_image {
-            UiRect::ZERO
-        } else {
-            UiRect::axes(px(4), px(1))
-        };
-        image.image = handle.unwrap_or_default();
-        image.color = if has_image { Color::WHITE } else { Color::NONE };
-        background.0 = if has_image {
-            Color::srgba(0.0, 0.0, 0.0, 0.5)
-        } else {
-            badge.map_or(Color::NONE, |badge| badge.fill)
-        };
-    }
-    for (marker, mut text, mut color, mut node, mut font) in &mut labels {
-        let badge = badges_for(marker.key).get(marker.slot).copied();
-        let has_image = badge.and_then(image_for).is_some();
-        font.font_size = if has_image {
-            (marker.icon_size * 0.38).max(11.0)
-        } else {
-            11.0
-        }
-        .into();
-        text.0 = match badge {
-            Some(badge) if has_image => badge
-                .remaining_turns
-                .map(|turns| turns.to_string())
-                .unwrap_or_default(),
-            Some(badge) => badge
-                .remaining_turns
-                .map(|turns| format!("{} {turns}", badge.label))
-                .unwrap_or_else(|| badge.label.to_owned()),
-            None => String::new(),
-        };
-        node.position_type = if has_image {
-            PositionType::Absolute
-        } else {
-            PositionType::Relative
-        };
-        node.bottom = if has_image { px(0) } else { Val::Auto };
-        node.right = if has_image { px(2) } else { Val::Auto };
-        color.0 = if has_image {
-            Color::WHITE
-        } else {
-            badge.map_or(Color::NONE, |badge| badge.ink)
-        };
-    }
 }
 
 fn spawn_command_rows(parent: &mut ChildSpawnerCommands<'_>, font: &Handle<Font>) {
@@ -1649,99 +1428,6 @@ fn enemy_health() -> Color {
 
 fn battle_mana() -> Color {
     Color::srgb_u8(88, 72, 138)
-}
-
-enum Sheet<'a> {
-    Absent,
-    Pending,
-    Ready(&'a TsxAtlasAsset),
-}
-
-/// Where one enemy sheet stands. A sheet is ready only once its PNG has loaded too: a TSX whose
-/// image is missing would otherwise count as loaded and draw an invisible body.
-fn sheet_state<'a>(
-    asset_server: &AssetServer,
-    atlases: &'a Assets<TsxAtlasAsset>,
-    handle: Option<&Option<Handle<TsxAtlasAsset>>>,
-) -> Sheet<'a> {
-    let Some(Some(handle)) = handle else {
-        return Sheet::Absent;
-    };
-    match asset_server.recursive_dependency_load_state(handle.id()) {
-        RecursiveDependencyLoadState::Failed(_) => Sheet::Absent,
-        RecursiveDependencyLoadState::Loaded => {
-            atlases.get(handle).map_or(Sheet::Pending, Sheet::Ready)
-        }
-        RecursiveDependencyLoadState::NotLoaded | RecursiveDependencyLoadState::Loading => {
-            Sheet::Pending
-        }
-    }
-}
-
-fn drive_battle_assets(
-    asset_server: Res<AssetServer>,
-    atlases: Res<Assets<TsxAtlasAsset>>,
-    assets: Option<Res<BattleAssetState>>,
-    state: Option<Res<BattleState>>,
-    attacks: Option<Res<super::fx::BattleAttackAnimations>>,
-    mut images: Query<(&BattleEnemyImage, &mut ImageNode)>,
-) {
-    let Some(assets) = assets else { return };
-    for (marker, mut image) in &mut images {
-        let animation = attacks
-            .as_deref()
-            .and_then(|attacks| attacks.progress(marker.index));
-        let sheet = |handles: &[Option<Handle<TsxAtlasAsset>>]| {
-            sheet_state(&asset_server, &atlases, handles.get(marker.index))
-        };
-        let actor = state
-            .as_deref()
-            .and_then(|state| state.actor(CombatantKey::enemy(marker.index)));
-        // The v2 status sheet owns the body; an enemy without a loadable one draws nothing. A
-        // swing shows the attack sheet when there is one and otherwise holds the status pose.
-        let (atlas, tile) = match (sheet(&assets.status_atlases), actor) {
-            (Sheet::Pending | Sheet::Absent, _) | (Sheet::Ready(_), None) => continue,
-            (Sheet::Ready(status), Some(actor)) => {
-                let alive = actor.is_alive();
-                let swing = animation.filter(|_| alive).and_then(|(kind, _)| {
-                    match sheet(&assets.attack_atlases) {
-                        Sheet::Ready(attack) => {
-                            Some((attack, super::enemy_pose::attack_tile(kind)))
-                        }
-                        Sheet::Absent | Sheet::Pending => None,
-                    }
-                });
-                swing.unwrap_or_else(|| {
-                    (
-                        status,
-                        super::enemy_pose::status_tile(alive, &actor.status_effects),
-                    )
-                })
-            }
-        };
-        // A sheet with fewer tiles than the table expects shows its first pose rather than
-        // freezing on whatever the body last drew.
-        let sprite = atlas
-            .sprite_for_tile(tile)
-            .or_else(|_| atlas.sprite_for_tile(0));
-        if let Ok(sprite) = sprite {
-            image.image = sprite.image;
-            image.texture_atlas = sprite.texture_atlas;
-            let source_width = atlas.metadata().tile_width() as f32;
-            let source_height = atlas.metadata().tile_height() as f32;
-            let split = source_height * marker.split_fraction;
-            image.rect = Some(match marker.part {
-                EnemySpritePart::Upper | EnemySpritePart::ShadowUpper => {
-                    Rect::new(0.0, 0.0, source_width, split)
-                }
-                EnemySpritePart::Lower | EnemySpritePart::ShadowLower => {
-                    Rect::new(0.0, split, source_width, source_height)
-                }
-            });
-            image.image_mode = NodeImageMode::Stretch;
-            image.color = marker.full_color();
-        }
-    }
 }
 
 fn position_enemy_cards(

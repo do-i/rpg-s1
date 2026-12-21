@@ -527,9 +527,11 @@ pub(super) fn apply_buff(
         BuffEffect::RedirectDamage(value) => {
             ActiveStatus::redirect(value.duration_turns.get(), source)
         }
-        BuffEffect::DamageReduction(value) => {
-            ActiveStatus::reduction(value.duration_turns.get(), value.damage_reduction.get())
-        }
+        BuffEffect::DamageReduction(value) => ActiveStatus::reduction(
+            value.duration_turns.get(),
+            value.damage_reduction.get(),
+            value.restrict_actions,
+        ),
     };
     apply_status(state, source, target, status, events);
 }

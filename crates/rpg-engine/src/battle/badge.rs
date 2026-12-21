@@ -77,7 +77,7 @@ const BANE: ((u8, u8, u8), (u8, u8, u8)) = ((110, 46, 46), (240, 180, 180));
 fn beneficial(potency: StatusPotency) -> bool {
     match potency {
         StatusPotency::Multiplier(factor) => factor >= 1.0,
-        StatusPotency::Reduction(_) => true,
+        StatusPotency::Reduction { .. } => true,
         StatusPotency::HealingPercent(_) => true,
         StatusPotency::None | StatusPotency::DamagePerTurn(_) | StatusPotency::Redirect(_) => false,
     }
@@ -215,7 +215,7 @@ mod tests {
         assert_ne!(raised.fill, lowered.fill);
         // A flat damage reduction always favours its wearer, whatever the number.
         assert_eq!(
-            badge_for(ActiveStatus::reduction(2, 0.3)),
+            badge_for(ActiveStatus::reduction(2, 0.3, false)),
             Some(StatusBadge {
                 remaining_turns: Some(2),
                 ..badge("GRD", BOON.0, BOON.1)

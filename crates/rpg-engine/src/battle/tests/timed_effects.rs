@@ -167,3 +167,43 @@ fn regen_feedback_is_emitted_for_actual_healing() {
     assert_eq!(state.combatants[0].health, 85);
     assert!(!state.combatants[0].has_status(StatusEffect::Regen));
 }
+
+#[test]
+fn warrior_wards_refresh_the_action_rule_and_expire_independently_of_stun() {
+    let mut warrior = actor(BattleSide::Party, 0, 50, 100);
+    warrior.abilities = ["fortress_stance", "bulwark_rune", "unbroken_vow"]
+        .map(ability)
+        .to_vec();
+    warrior.mana = 400;
+    warrior.max_mana = 400;
+    let mut state = state_with(vec![warrior, actor(BattleSide::Enemy, 0, 1, 50)]);
+    let key = CombatantKey::party(0);
+    let mut rng = GameplayRng::from_seed(4);
+    for index in [1, 0, 2] {
+        resolve_ability(&mut state, key, index, &[key], &mut rng).unwrap();
+        assert_eq!(state.combatants[0].status_effects.len(), 1);
+        state.begin_active_turn(&mut rng);
+        assert_eq!(
+            state.phase,
+            if index == 0 {
+                BattlePhase::Resolve
+            } else {
+                BattlePhase::Command
+            }
+        );
+        state.assess_result();
+    }
+    state.combatants[0].add_status(ActiveStatus::timed(StatusEffect::Stun, 1));
+    state.begin_active_turn(&mut rng);
+    assert_eq!(state.phase, BattlePhase::Resolve);
+    assert_eq!(
+        state.combatants[0].skip_turn_reason(),
+        Some(StatusEffect::Stun)
+    );
+    state.assess_result();
+    state.begin_active_turn(&mut rng);
+    assert_eq!(state.phase, BattlePhase::Command);
+    assert!(state.combatants[0].has_status(StatusEffect::DamageReduction));
+    state.assess_result();
+    assert!(state.combatants[0].status_effects.is_empty());
+}

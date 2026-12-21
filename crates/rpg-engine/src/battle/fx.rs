@@ -847,7 +847,7 @@ fn status_cue(status_effect: StatusEffect, potency: StatusPotency) -> &'static s
     }
     let beneficial = match potency {
         StatusPotency::Multiplier(factor) => factor >= 1.0,
-        StatusPotency::Reduction(_) => true,
+        StatusPotency::Reduction { .. } => true,
         StatusPotency::HealingPercent(_) => true,
         StatusPotency::None | StatusPotency::DamagePerTurn(_) | StatusPotency::Redirect(_) => false,
     };
@@ -1237,7 +1237,10 @@ mod tests {
             ),
             (
                 StatusEffect::DamageReduction,
-                StatusPotency::Reduction(0.3),
+                StatusPotency::Reduction {
+                    fraction: 0.3,
+                    restrict_actions: false,
+                },
                 cue::DEF_BUFF,
             ),
             // Poison and sleep are read before potency and get their own samples.

@@ -41,6 +41,7 @@ Ground                group
 Game Logic            group
 ├── Bridges           optional object layer, hidden
 ├── Collision         tile layer, hidden
+├── Sort Break        optional tile layer, hidden
 ├── Stairs            optional object layer, hidden
 ├── Triggers          group
 │   └── portals       object layer
