@@ -673,7 +673,7 @@ item_boxes:
             missing_ids += usize::from(map.id.is_none());
         }
 
-        assert_eq!(files.len(), 92);
+        assert_eq!(files.len(), 93);
         assert_eq!(missing_ids, 29);
     }
 }

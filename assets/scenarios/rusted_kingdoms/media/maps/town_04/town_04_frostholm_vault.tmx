@@ -24,11 +24,11 @@
   </layer>
   <group id="9" name="Triggers">
    <objectgroup id="4" name="portals">
-    <object id="1" name="town_04_frostholm_palace" x="160.242" y="349.003" width="31.6364" height="3.32955">
+    <object id="1" name="town_04_frostholm_antechamber" x="160.242" y="349.003" width="31.6364" height="3.32955">
      <properties>
-      <property name="target_map" value="town_04_frostholm_palace"/>
-      <property name="target_position_x" type="int" value="21"/>
-      <property name="target_position_y" type="int" value="9"/>
+      <property name="target_map" value="town_04_frostholm_antechamber"/>
+      <property name="target_position_x" type="int" value="8"/>
+      <property name="target_position_y" type="int" value="3"/>
      </properties>
     </object>
    </objectgroup>

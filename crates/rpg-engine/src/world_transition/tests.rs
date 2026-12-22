@@ -1375,28 +1375,51 @@ fn palace_and_quarantine_routes_walk_to_the_npcs_and_back_without_bouncing() {
         &[(20, 24), (30, 24), (30, 10)],
         palace,
     );
-    // Follow the carpet to the King at (12,6), then cross the hall to the vault.
-    let stairs = walk(
-        palace,
-        palace_xml,
-        entry,
-        &[(12, 7), (12, 9), (23, 9)],
-        vault,
-    );
-    // Approach Warden Hild at (8,4) before returning down the corridor.
-    let back = walk(
-        vault,
-        vault_xml,
-        stairs,
-        &[(5, 5), (8, 5), (5, 5), (5, 11)],
-        palace,
-    );
-    let landing = walk(palace, palace_xml, back, &[(12, 9), (12, 17)], town);
-    assert_eq!(landing, door);
+    let chamber = "town_04_frostholm_antechamber";
+    let chamber_xml = include_str!(scenario_file!(
+        "media/maps/town_04/town_04_frostholm_antechamber.tmx"
+    ));
+    // Both doors lead to the same room. Walk across it and leave by the opposite door.
+    for (hall_x, arrival_x, exit_x, return_x) in [(6, 3, 14, 18), (18, 14, 3, 6)] {
+        let arrival = walk(
+            palace,
+            palace_xml,
+            entry,
+            &[(12, 7), (12, 9), (hall_x, 9), (hall_x, 4)],
+            chamber,
+        );
+        assert_eq!(arrival, Position::new(arrival_x, 9));
+        let stairs = walk(chamber, chamber_xml, arrival, &[(8, 9), (8, 2)], vault);
+        // Approach Warden Hild at (8,4) before returning down the corridor.
+        let back = walk(
+            vault,
+            vault_xml,
+            stairs,
+            &[(5, 5), (8, 5), (5, 5), (5, 11)],
+            chamber,
+        );
+        assert_eq!(back, Position::new(8, 3));
+        let hall = walk(
+            chamber,
+            chamber_xml,
+            back,
+            &[(8, 9), (exit_x, 9), (exit_x, 11)],
+            palace,
+        );
+        assert_eq!(hall, Position::new(return_x, 5));
+        let landing = walk(
+            palace,
+            palace_xml,
+            hall,
+            &[(return_x, 9), (12, 9), (12, 17)],
+            town,
+        );
+        assert_eq!(landing, door);
+    }
     walk(
         town,
         town_xml,
-        landing,
+        door,
         &[(30, 24), (20, 24), (20, 22)],
         "town_04_frostholm_house_02",
     );

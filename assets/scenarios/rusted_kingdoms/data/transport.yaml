@@ -79,6 +79,7 @@ regions:
       - { id: town_04_frostholm_shop_armor }
       - { id: town_04_frostholm_shop_mc }
       - { id: town_04_frostholm_palace }
+      - { id: town_04_frostholm_antechamber }
       - { id: town_04_frostholm_shop }
       - { id: town_04_frostholm_vault }
       - { id: zone_05_mountain_foothills_01, outdoor: true }
