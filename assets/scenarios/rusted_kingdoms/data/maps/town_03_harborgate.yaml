@@ -32,13 +32,13 @@ npcs:
   - id: harborgate_dockhand
     name: "Cobb"
     dialogue: harborgate_dockhand
-    position: [21, 14]
+    position: [14, 11]
     sprite: media/sprites/npc/village_male_person_market_runner.tsx
     default_facing: down
     animation:
       mode: wander
       speed: 1.6
-      range: 4
+      range: 2
 
   - id: harborgate_clerk
     name: "Clerk Isolde"
@@ -53,20 +53,20 @@ npcs:
   - id: harborgate_stevedore
     name: "Brant"
     dialogue: harborgate_stevedore
-    position: [30, 9]
+    position: [35, 41]
     sprite: media/sprites/npc/male_sword_fighter_base.tsx
     default_facing: left
 
   - id: harborgate_sailor
     name: "Tam"
     dialogue: harborgate_sailor
-    position: [33, 17]
+    position: [32, 44]
     sprite: media/sprites/npc/man_01.tsx
     default_facing: down
     animation:
       mode: wander
       speed: 1.4
-      range: 3
+      range: 1
 
   - id: harborgate_fishwife
     name: "Marla"
@@ -74,3 +74,29 @@ npcs:
     position: [5, 16]
     sprite: media/sprites/npc/village_female_person_basket_carrier.tsx
     default_facing: right
+
+  # The middle lane at (23,15) always stays open to visitors.
+  - id: harborgate_watch
+    name: Guild Watchman
+    type: gate
+    position: [23, 13]
+    sprite: media/sprites/npc/plate_knight_open_helmet.tsx
+    default_facing: left
+    present:
+      excludes: [story_act3_started]
+
+  - id: harborgate_seal
+    name: Guild Seal
+    type: gate
+    position: [23, 15]
+    sprite: media/tilesets/harborgate/quarantine_barrier.tsx
+    present:
+      excludes: [story_act3_started]
+
+  - id: harborgate_lys
+    name: Lys
+    position: [27, 15]
+    sprite: media/sprites/npc/village_female_person_headscarf_neighbor.tsx
+    default_facing: left
+    present:
+      requires: [story_act3_started]

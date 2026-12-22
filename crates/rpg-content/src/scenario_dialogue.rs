@@ -649,8 +649,8 @@ entries:
             }
         }
 
-        assert_eq!(files.len(), 151);
-        assert_eq!((cutscenes, entry_documents, line_pools), (1, 149, 1));
+        assert_eq!(files.len(), 156);
+        assert_eq!((cutscenes, entry_documents, line_pools), (1, 154, 1));
         assert_eq!(idless, 2);
     }
 }

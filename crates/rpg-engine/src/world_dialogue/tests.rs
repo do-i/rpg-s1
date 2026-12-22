@@ -1431,7 +1431,12 @@ fn harborgate_sailor_traverses_relay_reminder_sail_and_default_terminals() {
     let dialogue = dialogue(include_str!(scenario_file!(
         "data/dialogue/harborgate_sailor.yaml"
     )));
-    let cases: [(Vec<&str>, &str, Option<&str>); 5] = [
+    let cases: [(Vec<&str>, &str, Option<&str>); 6] = [
+        (
+            vec!["story_act3_started", "transport_sail_unlocked"],
+            "They took down the flag",
+            None,
+        ),
         (
             vec!["sq_catch_started"],
             "The fishwife wants my hold?",

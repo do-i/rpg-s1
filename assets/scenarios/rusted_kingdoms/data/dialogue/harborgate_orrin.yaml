@@ -1,0 +1,10 @@
+id: harborgate_orrin
+type: npc
+entries:
+  - condition:
+      requires: [story_act3_started]
+    lines:
+      - "Walked to the gate and back this morning. Tomorrow I'll try for the pier."
+  - lines:
+      - "Six days in the hold on half a cup of water. My hands shook so hard I couldn't tie a knot."
+      - "Maren brought me broth. By supper I could mend her nets."

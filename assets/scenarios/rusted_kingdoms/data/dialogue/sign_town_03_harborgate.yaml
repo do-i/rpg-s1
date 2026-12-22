@@ -2,7 +2,13 @@
 id: sign_town_03_harborgate
 type: board
 entries:
+  - condition:
+      requires: [story_act3_started]
+    lines:
+      - "Notice Board — Harborgate"
+      - "Quarantine lifted by order of the guild. Crews may report to the docks."
+      - "Maren still needs helping hands at the infirmary in the northeast quarter."
   - lines:
       - "Notice Board — Harborgate"
       - "Free port, open to all flags and most lies. North passage is closed: quarantine, by order of the harbormaster's guild."
-      - "The sick are tended in the quarantine quarter by a priestess the guild would rather you forget."
+      - "The sick are tended in the northeast quarantine quarter by a priestess the guild would rather you forget."

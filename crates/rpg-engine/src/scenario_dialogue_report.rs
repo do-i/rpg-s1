@@ -902,8 +902,8 @@ entries:
         // The count covers the sign boards and zone NPCs, the marshal camp (its field standard,
         // the duel, and its two aftermath documents), the three late-town apothecaries, the three
         // companion conversations in the staged Ardel epilogue, the nine stationary Zone 1-9
-        // flavor NPCs, and the Ruinwatch smith's forge conversation.
-        assert_eq!(report.documents.len(), 151);
+        // flavor NPCs, the Ruinwatch smith’s forge conversation, and Harborgate’s infirmary and checkpoint.
+        assert_eq!(report.documents.len(), 156);
         assert!(!report.documents.iter().any(|doc| doc.too_many_flags));
 
         assert_eq!(report.documents_with_only_accepted_dead_entries(), 4);

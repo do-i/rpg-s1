@@ -1,5 +1,5 @@
 id: town_03_harborgate_quarantine
-name: Harborgate
+name: Harborgate Infirmary
 bgm: town.harborgate
 
 npcs:
@@ -22,3 +22,16 @@ npcs:
     animation:
       mode: step
       speed: 0.4
+
+  - id: harborgate_lys
+    name: Lys
+    position: [3, 5]
+    sprite: media/sprites/npc/village_female_person_headscarf_neighbor.tsx
+    present:
+      excludes: [story_act3_started]
+
+  - id: harborgate_orrin
+    name: Orrin
+    position: [11, 4]
+    sprite: media/sprites/npc/village_male_person_older_villager.tsx
+    default_facing: left

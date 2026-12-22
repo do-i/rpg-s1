@@ -992,7 +992,7 @@ fn harborgate_authored_doors_have_reversible_interior_links() {
         ("town_03_harborgate_shop", Position::new(7, 9)),
         ("town_03_harborgate_house_02", Position::new(4, 7)),
         ("town_03_harborgate_storage", Position::new(7, 11)),
-        ("town_03_harborgate_quarantine", Position::new(5, 9)),
+        ("town_03_harborgate_quarantine", Position::new(5, 13)),
     ]
     .map(|(id, position)| (id.to_owned(), position));
     assert_eq!(destinations, expected);
@@ -1065,7 +1065,7 @@ fn harborgate_authored_doors_have_reversible_interior_links() {
             include_str!(scenario_file!(
                 "media/maps/town_03/town_03_harborgate_quarantine.tmx"
             )),
-            Position::new(18, 6),
+            Position::new(31, 14),
         ),
     ];
     for (map_id, document, expected_return_position) in interiors {
@@ -1412,25 +1412,25 @@ fn palace_and_quarantine_routes_walk_to_the_npcs_and_back_without_bouncing() {
         harbor,
         harborgate_document(),
         Position::new(7, 16),
-        &[(11, 16), (11, 6), (18, 6), (18, 5)],
+        &[(11, 16), (11, 15), (31, 15), (31, 13)],
         ward,
     );
-    // Stop one tile south of Maren and Edda before leaving.
+    // Approach Maren from below and Edda from the west before leaving.
     let landing = walk(
         ward,
         include_str!(scenario_file!(
             "media/maps/town_03/town_03_harborgate_quarantine.tmx"
         )),
         entry,
-        &[(5, 6), (8, 6), (8, 5), (8, 6), (14, 6), (5, 6), (5, 11)],
+        &[(5, 7), (8, 7), (8, 6), (14, 6), (14, 7), (5, 7), (5, 15)],
         harbor,
     );
-    assert_eq!(landing, door);
+    assert_eq!(landing, Position::new(31, 14));
     walk(
         harbor,
         harborgate_document(),
         landing,
-        &[(20, 6), (20, 5)],
+        &[(31, 15), (20, 15), (20, 6), (20, 5)],
         "town_03_harborgate_shop",
     );
 }

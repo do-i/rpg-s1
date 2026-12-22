@@ -1,0 +1,6 @@
+id: harborgate_watch
+type: npc
+entries:
+  - lines:
+      - "Maren's taking visitors. Straight through, under the green sign."
+      - "Keep your hands off that cart. Every crate's been counted."

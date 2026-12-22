@@ -1,0 +1,11 @@
+id: sign_town_03_harborgate_22_17
+type: board
+entries:
+  - condition:
+      requires: [story_act3_started]
+    lines:
+      - "QUARANTINE LIFTED"
+      - "The infirmary remains open. Please leave clean linen with Lys."
+  - lines:
+      - "QUARANTINE QUARTER"
+      - "Visitors to the infirmary may pass through the middle lane. All cargo must bear the guild seal."

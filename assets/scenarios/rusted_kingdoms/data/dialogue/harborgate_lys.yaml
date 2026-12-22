@@ -1,0 +1,11 @@
+id: harborgate_lys
+type: npc
+entries:
+  - condition:
+      requires: [story_act3_started]
+    lines:
+      - "First day back on the cart. I know that cracked wheel anywhere."
+      - "I'm taking the linen up to Maren myself this time."
+  - lines:
+      - "See that cart outside? I hauled clean linen here every morning."
+      - "Yesterday they took the linen off me and put me in the bed I'd just made."

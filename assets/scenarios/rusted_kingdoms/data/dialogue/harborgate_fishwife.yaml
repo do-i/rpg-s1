@@ -13,7 +13,7 @@ entries:
   - condition:
       requires: [sq_catch_done]
     lines:
-      - "Salt cod on every table in the quarter, and the quarantine can keep its opinion."
+      - "Salt cod on every table in the quarter, and the guild can keep its opinion."
       - "Dock four, after the watch turns. Best arrangement I've made all season."
 
   # Sailor agreed — reward
@@ -41,7 +41,7 @@ entries:
   - condition:
       excludes: [sq_catch_started]
     lines:
-      - "Stall's near empty. Nothing lands, nothing sells — the quarantine's starving us slow."
+      - "Stall's near empty. That quarantine picked us clean. I've still got mouths to feed."
       - "That sailor moping on the pier has a hold full of salted catch going to waste under seal."
       - "Salt cod never carried a plague in its life. Ask him if he'll sell it to me, would you?"
     on_complete:

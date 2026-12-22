@@ -1102,40 +1102,10 @@ mod tests {
         scenario_yaml::from_str(document).unwrap()
     }
 
-    /// Unlike Millhaven's Reiya (`excludes: [npc_reiya_joined]`), none of the five authored
-    /// Harborgate town NPCs carry a `present:` clause at all — the production spawn set is the
-    /// full authored roster under every flag state. This fixture proves the exact ids, positions,
-    /// and dialogue references `world_actor::present_npcs` resolves, and that the set is stable
-    /// across fresh, Act II, and Act III flags (i.e. no accidental gating).
     #[test]
-    fn presence_conditions_keep_the_full_harborgate_town_roster_present_across_story_flags() {
-        let metadata = harborgate_metadata();
-        assert_eq!(metadata.npcs.len(), 5);
-
-        let expected = [
-            (
-                "harborgate_dockhand",
-                Position::new(21, 14),
-                "harborgate_dockhand",
-            ),
-            ("harborgate_clerk", Position::new(12, 7), "harborgate_clerk"),
-            (
-                "harborgate_stevedore",
-                Position::new(30, 9),
-                "harborgate_stevedore",
-            ),
-            (
-                "harborgate_sailor",
-                Position::new(33, 17),
-                "harborgate_sailor",
-            ),
-            (
-                "harborgate_fishwife",
-                Position::new(5, 16),
-                "harborgate_fishwife",
-            ),
-        ];
-
+    fn harborgate_reopens_the_lane_and_lys_returns_to_her_cart_in_act_three() {
+        let town = harborgate_metadata();
+        let ward = harborgate_quarantine_metadata();
         for flags in [
             RuntimeFlags::default(),
             RuntimeFlags::from_bootstrap(["story_act2_started"]),
@@ -1147,61 +1117,39 @@ mod tests {
                 "sq_catch_done",
             ]),
         ] {
-            let present = present_npcs(&metadata, &flags);
-            assert_eq!(present.len(), 5);
-            let observed = present
-                .iter()
-                .map(|npc| {
-                    (
-                        npc.id.as_str(),
-                        npc.position,
-                        npc.dialogue.as_deref().unwrap_or_default(),
-                    )
-                })
-                .collect::<Vec<_>>();
-            assert_eq!(observed, expected);
-        }
-    }
-
-    /// The quarantine interior's two NPCs (priestess and patient) are likewise ungated: both are
-    /// present under fresh flags and remain present once the story flags they narrate over
-    /// (Act II/III) are set.
-    #[test]
-    fn presence_conditions_keep_both_quarantine_npcs_present_across_story_flags() {
-        let metadata = harborgate_quarantine_metadata();
-        assert_eq!(metadata.npcs.len(), 2);
-
-        let expected = [
-            (
-                "quarantine_priestess",
-                Position::new(8, 4),
-                "harborgate_priestess",
-            ),
-            (
-                "quarantine_patient",
-                Position::new(14, 5),
-                "harborgate_patient",
-            ),
-        ];
-
-        for flags in [
-            RuntimeFlags::default(),
-            RuntimeFlags::from_bootstrap(["story_act2_started"]),
-            RuntimeFlags::from_bootstrap(["story_act3_started"]),
-        ] {
-            let present = present_npcs(&metadata, &flags);
-            assert_eq!(present.len(), 2);
-            let observed = present
-                .iter()
-                .map(|npc| {
-                    (
-                        npc.id.as_str(),
-                        npc.position,
-                        npc.dialogue.as_deref().unwrap_or_default(),
-                    )
-                })
-                .collect::<Vec<_>>();
-            assert_eq!(observed, expected);
+            let mut outside = vec![
+                ("harborgate_dockhand", 14, 11, "harborgate_dockhand"),
+                ("harborgate_clerk", 12, 7, "harborgate_clerk"),
+                ("harborgate_stevedore", 35, 41, "harborgate_stevedore"),
+                ("harborgate_sailor", 32, 44, "harborgate_sailor"),
+                ("harborgate_fishwife", 5, 16, "harborgate_fishwife"),
+            ];
+            let mut inside = vec![
+                ("quarantine_priestess", 8, 4, "harborgate_priestess"),
+                ("quarantine_patient", 14, 5, "harborgate_patient"),
+            ];
+            if flags.is_set("story_act3_started") {
+                outside.push(("harborgate_lys", 27, 15, "harborgate_lys"));
+            } else {
+                outside.push(("harborgate_watch", 23, 13, "harborgate_watch"));
+                outside.push(("harborgate_seal", 23, 15, "harborgate_seal"));
+                inside.push(("harborgate_lys", 3, 5, "harborgate_lys"));
+            }
+            inside.push(("harborgate_orrin", 11, 4, "harborgate_orrin"));
+            for (metadata, expected) in [(&town, outside), (&ward, inside)] {
+                let observed = present_npcs(metadata, &flags)
+                    .into_iter()
+                    .map(|npc| {
+                        (
+                            npc.id.as_str(),
+                            npc.position.x,
+                            npc.position.y,
+                            npc.effective_dialogue_id(),
+                        )
+                    })
+                    .collect::<Vec<_>>();
+                assert_eq!(observed, expected);
+            }
         }
     }
 

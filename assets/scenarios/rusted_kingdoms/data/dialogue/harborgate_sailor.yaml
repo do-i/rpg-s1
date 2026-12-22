@@ -14,8 +14,8 @@ entries:
       requires: [sq_catch_started]
       excludes: [sq_catch_relayed]
     lines:
-      - "The fishwife wants my hold? It's under quarantine seal. They'd have my ticket."
-      - "...Then again, my ticket's worth nothing tied to a pier, and salt cod never sickened anyone."
+      - "The fishwife wants my hold? It's still under guild seal. They'd have my ticket."
+      - "...Then again, my ticket won't buy supper, and salt cod never sickened anyone."
       - "Tell her dock four, after the watch turns. And tell her my price is fair, not kind."
     on_complete:
       set_flag: sq_catch_relayed
@@ -26,6 +26,12 @@ entries:
       excludes: [sq_catch_done]
     lines:
       - "Dock four, after the watch turns. Go tell her before I remember I'm an honest man."
+
+  - condition:
+      requires: [story_act3_started]
+    lines:
+      - "They took down the flag at last. Now I just need a crew."
+      - "I asked Orrin. He says he wants to walk this far before he sails anywhere."
 
   - condition:
       requires: [transport_sail_unlocked]

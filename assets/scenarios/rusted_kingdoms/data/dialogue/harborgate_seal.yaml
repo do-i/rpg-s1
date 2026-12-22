@@ -1,0 +1,6 @@
+id: harborgate_seal
+type: npc
+entries:
+  - lines:
+      - "By order of the guild, all goods from flagged vessels are forfeit."
+      - "A second hand has pencilled a price beside each lot."
