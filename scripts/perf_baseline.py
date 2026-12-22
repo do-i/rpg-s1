@@ -64,8 +64,7 @@ SAVE_FIXTURE = REPO / "tests" / "fixtures" / "native-save-v1.yaml"
 XVFB_SCREEN = "-screen 0 1400x900x24"
 RUN_TIMEOUT_SECONDS = 300
 
-# The map with the most NPCs in the shipped scenario data: town_02_millhaven, town_04_frostholm and
-# town_01_ardel tie at six; Frostholm is the largest of the three (61x35 tiles).
+# Frostholm has six NPCs and a long walk from the lower ward to the palace.
 DENSE_NPC_MAP = "town_04_frostholm"
 
 # leak-check: how many map arrivals the script makes and how many frames each destination gets
@@ -105,7 +104,7 @@ LEAK_CHECK_LOOPS = {
             (["hold 12 move_down"], "town_01_ardel"),
         ],
     ),
-    # Large maps (TMX tiles: pass_01 76x58, pass_02 84x64, Frostholm 61x35) for map-load costs.
+    # Large maps (TMX tiles: pass_01 76x58, pass_02 84x64, Frostholm 61x52) for map-load costs.
     "leak-check-pass": (
         "zone_06_mountain_pass_01",
         "74,16",

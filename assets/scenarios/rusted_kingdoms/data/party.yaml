@@ -155,7 +155,7 @@ party:
     join:
       condition: story_act4_started
       map: town_04_frostholm
-      position: [6, 4]
+      position: [6, 21]
     recruit:
       npc: kael
       dialogue: kael_join

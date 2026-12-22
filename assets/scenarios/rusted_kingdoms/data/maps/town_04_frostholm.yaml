@@ -4,7 +4,7 @@ warp_order: 120
 bgm: town.frostholm
 inn:
   cost: 450
-  position: [8, 5]
+  position: [8, 22]
 
 shop:
   items:
@@ -43,13 +43,13 @@ npcs:
   - id: frostholm_captain
     name: "Captain Roark"
     dialogue: frostholm_captain_hint
-    position: [18, 27]
+    position: [18, 44]
     sprite: media/sprites/npc/plate_knight_open_helmet.tsx
     default_facing: down
   - id: kael
     name: "Kael"
     dialogue: kael_join
-    position: [21, 27]
+    position: [21, 44]
     sprite: media/sprites/party/05_kael_walk.tsx
     default_facing: left
     present:
@@ -60,7 +60,7 @@ npcs:
   - id: frostholm_quartermaster
     name: "Quartermaster Brida"
     dialogue: frostholm_quartermaster
-    position: [12, 7]
+    position: [12, 24]
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
     default_facing: down
     animation:
@@ -70,14 +70,14 @@ npcs:
   - id: frostholm_sentry
     name: "Sentry Ulf"
     dialogue: frostholm_sentry
-    position: [26, 7]
+    position: [32, 15]
     sprite: media/sprites/npc/plate_knight_mace_knight.tsx
     default_facing: left
 
   - id: frostholm_courtier
     name: "Lady Ashwyn"
     dialogue: frostholm_courtier
-    position: [33, 15]
+    position: [33, 32]
     sprite: media/sprites/npc/village_female_person_long_hair_green_skirt.tsx
     default_facing: down
     animation:
@@ -88,6 +88,6 @@ npcs:
   - id: frostholm_beggar
     name: "Old Skerry"
     dialogue: frostholm_beggar
-    position: [5, 16]
+    position: [5, 33]
     sprite: media/sprites/npc/village_male_person_quiet_neighbor.tsx
     default_facing: right

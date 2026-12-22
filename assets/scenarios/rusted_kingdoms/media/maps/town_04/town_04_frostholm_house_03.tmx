@@ -28,7 +28,7 @@
      <properties>
       <property name="target_map" value="town_04_frostholm"/>
       <property name="target_position_x" type="int" value="35"/>
-      <property name="target_position_y" type="int" value="26"/>
+      <property name="target_position_y" type="int" value="43"/>
      </properties>
     </object>
    </objectgroup>

@@ -6,10 +6,9 @@ npcs:
   - id: frost_king
     name: "King of Frostholm"
     dialogue: frostholm_king
-    position: [20, 7]
+    position: [12, 6]
     sprite: media/sprites/npc/male_old_02.tsx
     default_facing: down
     interaction_range: 2.5
     animation:
-      mode: step
-      speed: 0.3
+      mode: still

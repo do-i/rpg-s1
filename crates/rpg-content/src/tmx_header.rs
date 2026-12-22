@@ -2427,8 +2427,8 @@ mod tests {
         // 591 and 32 since 2026-12-07: six Hearth Descent maps use the shared stairs tileset.
         // 640 since 2026-12-12: 48 interior maps cast floor shadows from shadow.tsx.
         // The excavation and spiral previews are also present in the playable map directory.
-        assert_eq!(reference_count, 681);
-        assert_eq!(distinct_sources.len(), 54);
+        assert_eq!(reference_count, 684);
+        assert_eq!(distinct_sources.len(), 56);
     }
 
     #[test]
@@ -2538,10 +2538,10 @@ mod tests {
 
         assert_eq!(files.len(), 92);
         assert_eq!(layer_count, 773);
-        assert_eq!(gid_count, 1228424);
+        assert_eq!(gid_count, 1238657);
         assert_eq!(
             flip_combination_counts,
-            [1215544, 6659, 1698, 1317, 2109, 449, 632, 16]
+            [1225825, 6659, 1698, 1317, 2109, 401, 632, 16]
         );
     }
 

@@ -1367,19 +1367,20 @@ fn palace_and_quarantine_routes_walk_to_the_npcs_and_back_without_bouncing() {
     let vault_xml = include_str!(scenario_file!(
         "media/maps/town_04/town_04_frostholm_vault.tmx"
     ));
-    let door = Position::new(18, 6);
+    let door = Position::new(30, 11);
     let entry = walk(
         town,
         town_xml,
-        Position::new(20, 8),
-        &[(20, 6), (18, 6), (18, 5)],
+        Position::new(20, 23),
+        &[(20, 24), (30, 24), (30, 10)],
         palace,
     );
+    // Follow the carpet to the King at (12,6), then cross the hall to the vault.
     let stairs = walk(
         palace,
         palace_xml,
         entry,
-        &[(10, 8), (21, 8), (21, 9), (23, 9)],
+        &[(12, 7), (12, 9), (23, 9)],
         vault,
     );
     // Approach Warden Hild at (8,4) before returning down the corridor.
@@ -1390,19 +1391,13 @@ fn palace_and_quarantine_routes_walk_to_the_npcs_and_back_without_bouncing() {
         &[(5, 5), (8, 5), (5, 5), (5, 11)],
         palace,
     );
-    let landing = walk(
-        palace,
-        palace_xml,
-        back,
-        &[(21, 8), (10, 8), (10, 13)],
-        town,
-    );
+    let landing = walk(palace, palace_xml, back, &[(12, 9), (12, 17)], town);
     assert_eq!(landing, door);
     walk(
         town,
         town_xml,
         landing,
-        &[(20, 6), (20, 5)],
+        &[(30, 24), (20, 24), (20, 22)],
         "town_04_frostholm_house_02",
     );
 
