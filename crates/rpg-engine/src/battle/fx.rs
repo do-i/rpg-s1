@@ -285,7 +285,7 @@ pub(super) fn route_battle_fx(
         sfx.write_batch(
             sfx_cues_for_event(event, attacker_type, sword)
                 .into_iter()
-                .map(battle_sfx),
+                .map(PlaySfx::new),
         );
         // The attacker's animation is keyed off the same event that reports the hit.
         if let Some((attacker, kind)) = attack_for_event(event)
@@ -749,22 +749,6 @@ fn cue_for_event(event: &BattleEvent) -> Option<FxCue> {
         },
     };
     Some(cue)
-}
-
-/// Mix level for the slash cue, as a percentage of the authored volume.
-///
-/// The slash sample peaks near -9 dB while the enemy's hurt grunt it sounds alongside peaks near
-/// -2 dB, so at the normal mix the grunt buries the blade entirely. This lifts the slash level with
-/// it (+8 dB) without clipping.
-const SLASH_GAIN_PERCENT: u16 = 250;
-
-/// One battle cue at its mix level.
-fn battle_sfx(key: &'static str) -> PlaySfx {
-    if key == cue::ATK_SLASH {
-        PlaySfx::boosted(key, SLASH_GAIN_PERCENT)
-    } else {
-        PlaySfx::new(key)
-    }
 }
 
 /// Who swung, for the events where that is meaningful to the sound.
@@ -1350,16 +1334,6 @@ mod tests {
         );
     }
 
-    /// The slash is mixed up so the enemy's hurt grunt does not bury it; other cues stay at 100%.
-    #[test]
-    fn the_slash_is_mixed_above_the_hurt_grunt() {
-        assert_eq!(
-            battle_sfx(cue::ATK_SLASH),
-            PlaySfx::boosted(cue::ATK_SLASH, SLASH_GAIN_PERCENT)
-        );
-        assert_eq!(battle_sfx(cue::ENEMY_HIT), PlaySfx::new(cue::ENEMY_HIT));
-    }
-
     /// A poison tick has no attacker behind it, so it must not pick up a flavoured impact.
     #[test]
     fn a_status_tick_keeps_the_generic_impact() {
@@ -1639,6 +1613,46 @@ mod tests {
             (0.0, true)
         );
         assert_eq!(screen_flash_frame(9.0), (0.0, true));
+    }
+
+    /// The slash used to be boosted to 250%, which clipped once its sample was mastered hot. The
+    /// attack and hurt samples are levelled to sum below full scale, so neither may be boosted.
+    #[test]
+    fn a_sword_hit_plays_both_cues_at_their_authored_level() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_message::<PlaySfx>()
+            .insert_resource(BattleFxRouter::default())
+            .insert_resource(BattleAttackAnimations::default())
+            .insert_resource(BattleAssetState::test_stub())
+            .add_systems(Update, route_battle_fx);
+        let mut attacker = crate::battle::tests::actor(BattleSide::Party, 0, 5, 20);
+        attacker.wields_sword = true;
+        let mut state = crate::battle::tests::state_with(vec![
+            attacker,
+            crate::battle::tests::actor(BattleSide::Enemy, 1, 4, 30),
+        ]);
+        state.feedback_events.push(BattleEvent::Damage {
+            action: BattleAction::Physical {
+                attacker: CombatantKey::party(0),
+                target: CombatantKey::enemy(1),
+            },
+            amount: 6,
+            critical: false,
+            knocked_out: false,
+        });
+        app.world_mut().insert_resource(state);
+        app.update();
+
+        let played = app
+            .world_mut()
+            .resource_mut::<Messages<PlaySfx>>()
+            .drain()
+            .collect::<Vec<_>>();
+        assert_eq!(
+            played,
+            [PlaySfx::new(cue::ATK_SLASH), PlaySfx::new(cue::ENEMY_HIT)]
+        );
     }
 
     /// The float and the frame flash are spawned into the struck frame, so they inherit the

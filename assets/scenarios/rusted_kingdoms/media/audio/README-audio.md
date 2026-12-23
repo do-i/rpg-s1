@@ -4,6 +4,29 @@ Every sound effect in this tree is in-house synthesis, made at the author's
 direction. They are MIT, the same terms as the repository `LICENSE`.
 `sfx/CREDIT` is the notice.
 
+## Party sword strikes — 2026-12-22
+
+`battle.atk_slash` now uses B (Soft Cut) in place of the V3 slash.
+The short swish and cutting impact leave room for the enemy hurt and
+KO sounds. Enemy sword attacks use a separate rotation.
+
+## Enemy KO — 2026-12-22
+
+`battle.enemy_death` uses the approved A (Dissolve) mix. Its descending
+tail follows the enemy's 0.45-second fade. The game triggers this cue
+alongside the killing blow.
+
+## Warm confirm, menu, encounter and hit SFX — 2026-12-22
+
+`confirm`, `pause`, `unpause`, `contact_sting`, `encounter` and every physical
+attack and hurt cue (25 files) were re-synthesized by Claude under author
+direction with Python/NumPy and ffmpeg, without external samples, under MIT.
+The five UI and encounter cues retain that V2 mix. For the 20 combat cues,
+Codex layered the original in-house sounds with V2 using NumPy and ffmpeg.
+V3 adds blade resonance and shorter impacts. The pre-encode peak targets
+are -6.5 dBFS for attacks and -9 dBFS for hurt reactions so they can overlap.
+The author is testing this mix in game.
+
 ## Victory SFX — approved and promoted, 2026-11-29
 
 `battle.victory` uses the original Woodland Flourish, candidate 02 v02 (+2 dB):

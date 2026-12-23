@@ -4,6 +4,19 @@ Every sound effect in this tree was synthesized in-house at the author's
 direction and encoded as MP3. They are MIT, the same terms as the repository
 LICENSE.
 
+Party sword strike (`battle/22_Slash_04.mp3`, ALI-0244). Codex layered
+in-house miss, claw and impact samples with NumPy and ffmpeg under the
+author's direction. B (Soft Cut), approved 2026-12-22. MIT.
+
+Enemy KO (`battle/69_Enemy_death_01.mp3`, ALI-0248). Codex layered the
+original in-house death, miss, slash and claw sounds using NumPy and
+ffmpeg under the author's direction. A (Dissolve), approved 2026-12-22. MIT.
+
+2026-12-22 UI, encounter and combat update (25 cues). Claude synthesized
+V2 under the author's direction. Codex edited and layered the original
+in-house synthesis with V2 for the 20 V3 combat cues. Python/NumPy and
+ffmpeg, no external samples. MIT.
+
 Victory cue (`battle/victory.mp3`, ALI-1996): original Woodland Flourish
 composed and synthesized locally by Codex under the author's direction with
 Python/NumPy and ffmpeg; no external recordings or samples. Candidate 02,
