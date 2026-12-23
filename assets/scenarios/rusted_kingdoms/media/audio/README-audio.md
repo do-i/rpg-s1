@@ -48,8 +48,8 @@ on the final blow, and the next Confirm stops it.
 
 ## Boss battle — 2026-12-23
 
-`battle.boss` uses `Sentence_of_the_Fallen.mp3` in place of
-`Crimson_Storm_s_Echo.mp3`. Approved by the owner after in-game testing.
+`battle.boss` uses `Sentence_of_the_Fallen.mp3`. Approved by the owner after
+in-game testing.
 `bgm/CREDIT` lists its provenance.
 
 ## Locally composed replacement score (2026-11-28)
@@ -232,11 +232,6 @@ BGM: Dungeon
 **Request**
 サスペンスな暗い感じで静かでゆっくりなサウンド。唄無しで。真夜中の静寂の中で忍び寄る恐怖を表現した不穏なアンビエント曲。出口のない迷宮に閉じ込められた絶望感を与える重苦しい質感。ループ再生しても継ぎ目が目立たない構成にして。
 
-
-## Crimson_Storm_s_Echo
-BGM: World Map | Boss Battle (replaced for boss battles 2026-12-23)
-
-三味線と尺八
 
 ## Pixelated_Crusade
 BGM: Battle
