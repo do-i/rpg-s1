@@ -2,6 +2,7 @@ id: zone_10_final_stronghold
 name: Final Stronghold
 background: zone10-bg-1280x468
 density: 0.18
+enemy_rows: all
 
 entries:
   - formation: [skeleton_knight_black_knight, skeleton_knight_mace_guard]
