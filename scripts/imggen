@@ -141,7 +141,7 @@ POSE_PROMPTS=(
   "hasted: mid-run, one knee lifted high, leaning forward, held item trailing behind"
   "slowed: heavy and weighed down, shoulders sagging, feet dragging, held item lowered"
   "regenerating: one hand pressed to the chest over a small gold-white mended patch, calm"
-  "knocked out: lying on its side, limbs slack, eyes closed, held item on the ground by the hand; wide magenta margin on every side; do not add a floor"
+  "knocked out: collapsed and lying flat, the whole body stretched horizontally across the frame with the head at one side and the feet at the other, head resting at the same height as the feet, never sitting, standing, or floating upright; limbs slack, eyes fully closed, held item lying flat beside the hand; wide magenta margin on every side; do not add a floor"
   "a basic strike: a one-hand downward chop with the held item (or a claw swipe if none), weight forward"
   "a lunge: a wide step with the held item thrust toward the viewer's right, the other hand back for balance"
 )

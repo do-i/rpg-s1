@@ -177,6 +177,12 @@ def hue_cap(key):
     return key[2] / max(key[0], 1.0) + 0.15
 
 
+def sat_cap(key):
+    """Upper green/blue ratio of field, halo and shadow pixels. The model's magenta varies in green too
+    (g/b 0.27 to 0.47); a fixed 0.35 keeps the shadows of a greener field as art. Only ever relaxes it."""
+    return max(0.35, key[1] / max(key[2], 1.0) + 0.15)
+
+
 def shadowish(r, g, b, key):
     """Dark, key-hued pixel: a shaded patch of the magenta field."""
     ratio = b / np.maximum(r, 1.0)
@@ -184,7 +190,7 @@ def shadowish(r, g, b, key):
     # Dark red cloth and leathery wings often sit below the key hue (b/r ~0.30-0.38);
     # the field's contact shadow stays closer to the key. Keep those reds out of this mask.
     return ((np.minimum(r, b) - g > 14) & (ratio > 0.42 * f) & (ratio < max(0.80 * f, key[2] / max(key[0], 1.0) + 0.15))
-            & (g < 0.35 * b) & (r < 0.85 * key[0]))
+            & (g < sat_cap(key) * b) & (r < 0.85 * key[0]))
 
 
 def clear_stray(alpha, col, key):
@@ -192,7 +198,7 @@ def clear_stray(alpha, col, key):
     ro, go, bo = col[..., 0], col[..., 1], col[..., 2]
     near_gap = dilate(alpha < 0.5, STRAY_REACH)
     pink_out = ((ro - go > 60) & (bo - go > 60) & (np.abs(ro - bo) < 90)
-                & (bo < hue_cap(key) * ro) & (go < 0.35 * np.minimum(ro, bo)))
+                & (bo < hue_cap(key) * ro) & (go < sat_cap(key) * np.minimum(ro, bo)))
     # Shadowed magenta field can remain opaque where a broad gap is enclosed by the pose.
     # Clear those dark field pixels only when they sit beside unmistakable magenta spill.
     shadow_spill = shadowish(ro, go, bo, key) & dilate(pink_out, 12)
@@ -219,7 +225,7 @@ def cutout(src, report):
     # Muted mauve membranes share the key's hue, but contain much more green.
     # Only saturated field/halo colours may flood into the outer silhouette.
     # Without this guard a wing connected to the background is erased wholesale.
-    saturated = g < 0.35 * np.minimum(r, b)
+    saturated = g < sat_cap(key) * np.minimum(r, b)
     halo = (np.minimum(r, b) - g > HALO_T) & (b >= 0.4 * r) & (b < cap * r) & saturated
     f = hue_scale(key)
     plum = (b - g > 18) & (r - g > 30) & (b >= 0.55 * f * r) & (b < cap * r)
@@ -335,11 +341,11 @@ def verify(src, out, report):
     # Fringe and halo only exist at the silhouette: mauve tongues, violet membranes and dark-red
     # embers inside the figure are art, so only count pixels within EDGE_BAND of transparency.
     rim = dilate(al < 128, EDGE_BAND)
-    pink = int((vis & (r - g > 60) & (b - g > 60) & (abs(r - b) < 90) & (b < cap * r) & (g < 0.35 * np.minimum(r, b))).sum())
+    pink = int((vis & (r - g > 60) & (b - g > 60) & (abs(r - b) < 90) & (b < cap * r) & (g < sat_cap(KEY[0]) * np.minimum(r, b))).sum())
     # The cutter uses a broad hue cap to preserve border-connected plum art. Verification
     # uses a tighter key-hue band, so violet robes and feathers are not reported as fringe.
     key_ratio = KEY[0][2] / max(KEY[0][0], 1.0)
-    plum = int((rim & (al > 128) & (b - g > 18) & (r - g > 30) & (b >= 0.55 * hue_scale(KEY[0]) * r) & (b < (key_ratio + PLUM_VERIFY_HUE_MARGIN) * r) & (r < 140) & (g < 0.35 * np.minimum(r, b))).sum())
+    plum = int((rim & (al > 128) & (b - g > 18) & (r - g > 30) & (b >= 0.55 * hue_scale(KEY[0]) * r) & (b < (key_ratio + PLUM_VERIFY_HUE_MARGIN) * r) & (r < 140) & (g < sat_cap(KEY[0]) * np.minimum(r, b))).sum())
     report.append(f"check: {pink} bright-magenta px, {plum} opaque plum px")
     if pink > PINK_MAX:
         fails.append(f"{pink} visible magenta pixels remain")
