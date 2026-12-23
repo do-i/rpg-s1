@@ -1,0 +1,33 @@
+# data/encount/zone_10_hearth_descent_02_sigil.yaml
+#
+# Light battles: each `spawn_tile` cell in the TMX is one roaming enemy.
+id: zone_10_hearth_descent_02_sigil
+name: "Shattered Sigil"
+background: descent-sigil-bg-1280x468
+density: 0.1
+
+entries:
+  - formation: [sigil_scribe]
+    weight: 10
+    chase_range: 0
+  - formation: [gilded_duelist]
+    weight: 8
+    chase_range: 0
+  - formation: [rubble_slinger]
+    weight: 8
+    chase_range: 0
+  - formation: [keystone_mason]
+    weight: 8
+    chase_range: 0
+  - formation: [sigil_scribe, gilded_duelist]
+    weight: 6
+    chase_range: 0
+  - formation: [gilded_duelist, rubble_slinger]
+    weight: 6
+    chase_range: 0
+  - formation: [rubble_slinger, keystone_mason]
+    weight: 6
+    chase_range: 0
+  - formation: [keystone_mason, sigil_scribe]
+    weight: 6
+    chase_range: 0

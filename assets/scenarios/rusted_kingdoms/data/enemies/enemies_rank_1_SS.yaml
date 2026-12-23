@@ -685,6 +685,670 @@ targeting:
       target: all_party
 
 ---
+# Hearth Descent 02 and the Shattered Sigil: a shrine caster remade from ash.
+id: ash_penitent
+name: Ash Penitent
+type: undead
+rank: SS
+size: medium
+sprite_scale: 310
+hp: 324
+atk: 60
+def: 40
+mres: 45
+dex: 40
+exp: 492
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: ember_core
+          weight: 55
+        - item: soul_crystal
+          weight: 45
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 35
+    - action: ability
+      id: divine_strike
+      weight: 40
+    - action: ability
+      id: flame_breath
+      weight: 25
+targeting:
+  default: random_alive
+  overrides:
+    - ability: flame_breath
+      target: all_party
+
+---
+# Hearth Descent 03: a nameless miner of the lost dig crew, remade from ash.
+id: ash_digger
+name: Ash Digger
+type: undead
+rank: SS
+size: medium
+sprite_scale: 310
+hp: 368
+atk: 61
+def: 46
+mres: 38
+dex: 34
+exp: 496
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: stone_chunk
+          weight: 50
+        - item: cave_crystal
+          weight: 50
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: rock_throw
+      weight: 30
+    - action: ability
+      id: maul
+      weight: 25
+targeting:
+  default: random_alive
+
+---
+# Hearth Descent 04: a sentry of the garrison nobody came to relieve.
+id: unrelieved_watchman
+name: Unrelieved Watchman
+type: undead
+rank: SS
+size: medium
+sprite_scale: 330
+hp: 376
+atk: 60
+def: 48
+mres: 42
+dex: 33
+exp: 502
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: dark_armor_shard
+          weight: 55
+        - item: iron_plate
+          weight: 45
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: shield_bash
+      weight: 35
+    - action: ability
+      id: frost_breath
+      weight: 20
+targeting:
+  default: random_alive
+  overrides:
+    - ability: frost_breath
+      target: all_party
+
+---
+# Hearth Descent 01: the vaults' jailer, remade from ash and still holding the key.
+id: vault_turnkey
+name: Vault Turnkey
+type: undead
+rank: SS
+size: medium
+sprite_scale: 320
+hp: 378
+atk: 57
+def: 46
+mres: 38
+dex: 31
+exp: 474
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: iron_plate
+          weight: 55
+        - item: cursed_relic
+          weight: 45
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: maul
+      weight: 30
+    - action: ability
+      id: shield_bash
+      weight: 25
+targeting:
+  default: random_alive
+
+---
+# Hearth Descent 01: a prisoner of the vaults who broke one chain and kept the other.
+id: unbound_prisoner
+name: Unbound Prisoner
+type: undead
+rank: SS
+size: medium
+sprite_scale: 300
+hp: 330
+atk: 59
+def: 40
+mres: 38
+dex: 42
+exp: 470
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: iron_plate
+          weight: 50
+        - item: soul_crystal
+          weight: 50
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: dark_slash
+      weight: 30
+    - action: ability
+      id: iron_fist
+      weight: 25
+targeting:
+  default: random_alive
+
+---
+# Hearth Descent 01: a gate guard carrying a torn portcullis as a shield.
+id: portcullis_bearer
+name: Portcullis Bearer
+type: undead
+rank: SS
+size: medium
+sprite_scale: 330
+hp: 386
+atk: 57
+def: 48
+mres: 38
+dex: 30
+exp: 478
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: iron_plate
+          weight: 55
+        - item: dark_armor_shard
+          weight: 45
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: shield_bash
+      weight: 35
+    - action: ability
+      id: iron_fist
+      weight: 20
+targeting:
+  default: random_alive
+
+---
+# Hearth Descent 02: a choir singer of the burned shrine.
+id: cinder_cantor
+name: Cinder Cantor
+type: undead
+rank: SS
+size: medium
+sprite_scale: 310
+hp: 318
+atk: 60
+def: 39
+mres: 46
+dex: 41
+exp: 492
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: ember_core
+          weight: 50
+        - item: wraith_cloth
+          weight: 50
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 35
+    - action: ability
+      id: sonic_screech
+      weight: 40
+    - action: ability
+      id: flame_breath
+      weight: 25
+targeting:
+  default: random_alive
+  overrides:
+    - ability: flame_breath
+      target: all_party
+
+---
+# Hearth Descent 02: the keeper who raked the shrine fires.
+id: pyre_tender
+name: Pyre Tender
+type: undead
+rank: SS
+size: medium
+sprite_scale: 310
+hp: 342
+atk: 60
+def: 43
+mres: 43
+dex: 36
+exp: 494
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: ember_core
+          weight: 55
+        - item: magma_core
+          weight: 45
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: dark_slash
+      weight: 35
+    - action: ability
+      id: flame_breath
+      weight: 20
+targeting:
+  default: random_alive
+  overrides:
+    - ability: flame_breath
+      target: all_party
+
+---
+# Shattered Sigil: the scribe who carved the seal, horned by what leaked through it.
+id: sigil_scribe
+name: Sigil Scribe
+type: undead
+rank: SS
+size: medium
+sprite_scale: 310
+hp: 322
+atk: 60
+def: 40
+mres: 46
+dex: 39
+exp: 496
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: cursed_relic
+          weight: 50
+        - item: soul_crystal
+          weight: 50
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 35
+    - action: ability
+      id: chaos_bolt
+      weight: 35
+    - action: ability
+      id: holy_seal
+      weight: 30
+targeting:
+  default: random_alive
+
+---
+# Shattered Sigil: a duelist whose cracks were mended with gold.
+id: gilded_duelist
+name: Gilded Duelist
+type: undead
+rank: SS
+size: medium
+sprite_scale: 310
+hp: 336
+atk: 61
+def: 41
+mres: 41
+dex: 43
+exp: 498
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: cursed_blade
+          weight: 50
+        - item: divine_shard
+          weight: 50
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 40
+    - action: ability
+      id: shadow_slash
+      weight: 35
+    - action: ability
+      id: dark_slash
+      weight: 25
+targeting:
+  default: random_alive
+
+---
+# Shattered Sigil: a scavenger who throws pieces of the broken seal.
+id: rubble_slinger
+name: Rubble Slinger
+type: undead
+rank: SS
+size: medium
+sprite_scale: 310
+hp: 328
+atk: 60
+def: 41
+mres: 39
+dex: 42
+exp: 494
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: stone_chunk
+          weight: 55
+        - item: obsidian_shard
+          weight: 45
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: rock_throw
+      weight: 55
+targeting:
+  default: random_alive
+
+---
+# Shattered Sigil: the mason who set the keystone, one arm turned to brick.
+id: keystone_mason
+name: Keystone Mason
+type: undead
+rank: SS
+size: medium
+sprite_scale: 320
+hp: 378
+atk: 60
+def: 47
+mres: 38
+dex: 32
+exp: 500
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: stone_chunk
+          weight: 50
+        - item: cave_crystal
+          weight: 50
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: maul
+      weight: 30
+    - action: ability
+      id: rock_throw
+      weight: 25
+targeting:
+  default: random_alive
+
+---
+# Hearth Descent 03: the lost dig crew's rigger, still carrying the shaft hook.
+id: hoist_rigger
+name: Hoist Rigger
+type: undead
+rank: SS
+size: medium
+sprite_scale: 310
+hp: 344
+atk: 61
+def: 42
+mres: 39
+dex: 40
+exp: 496
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: iron_plate
+          weight: 50
+        - item: cave_crystal
+          weight: 50
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: gore
+      weight: 30
+    - action: ability
+      id: lunge
+      weight: 25
+targeting:
+  default: random_alive
+
+---
+# Hearth Descent 03: the powder carrier of the lost dig crew.
+id: blast_carrier
+name: Blast Carrier
+type: undead
+rank: SS
+size: medium
+sprite_scale: 300
+hp: 350
+atk: 61
+def: 44
+mres: 40
+dex: 33
+exp: 498
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: magma_core
+          weight: 45
+        - item: stone_chunk
+          weight: 55
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: maul
+      weight: 35
+    - action: ability
+      id: flame_breath
+      weight: 20
+targeting:
+  default: random_alive
+  overrides:
+    - ability: flame_breath
+      target: all_party
+
+---
+# Hearth Descent 03: the ore hauler of the lost dig crew, armed with a cart wheel.
+id: cart_hauler
+name: Cart Hauler
+type: undead
+rank: SS
+size: medium
+sprite_scale: 330
+hp: 384
+atk: 60
+def: 47
+mres: 38
+dex: 31
+exp: 500
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: iron_plate
+          weight: 50
+        - item: stone_chunk
+          weight: 50
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: maul
+      weight: 30
+    - action: ability
+      id: rock_throw
+      weight: 25
+targeting:
+  default: random_alive
+
+---
+# Hearth Descent 04: a wall archer of the unrelieved garrison, turned to frost.
+id: rampart_arbalist
+name: Rampart Arbalist
+type: undead
+rank: SS
+size: medium
+sprite_scale: 310
+hp: 334
+atk: 61
+def: 42
+mres: 42
+dex: 42
+exp: 500
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: dark_armor_shard
+          weight: 50
+        - item: specter_veil
+          weight: 50
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 35
+    - action: ability
+      id: piercing_arrow
+      weight: 45
+    - action: ability
+      id: frost_breath
+      weight: 20
+targeting:
+  default: random_alive
+  overrides:
+    - ability: frost_breath
+      target: all_party
+
+---
+# Hearth Descent 04: the garrison cook, frozen at the last post.
+id: garrison_cook
+name: Garrison Cook
+type: undead
+rank: SS
+size: medium
+sprite_scale: 330
+hp: 382
+atk: 59
+def: 47
+mres: 41
+dex: 31
+exp: 500
+drops:
+  mc:
+    - size: L
+      qty: 1
+  loot:
+    - pool:
+        - item: iron_plate
+          weight: 55
+        - item: specter_veil
+          weight: 45
+ai:
+  pattern: random
+  moves:
+    - action: attack
+      weight: 45
+    - action: ability
+      id: shield_bash
+      weight: 35
+    - action: ability
+      id: frost_breath
+      weight: 20
+targeting:
+  default: random_alive
+  overrides:
+    - ability: frost_breath
+      target: all_party
+
+---
 id: fallen_angel_red_judicator
 name: Red Judicator
 type: demon

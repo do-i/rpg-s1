@@ -1,2 +1,7 @@
 name: Furnace Passage
 bgm: zone.dark
+
+enemy_spawn:
+  init: 2
+  max: 3
+  interval: 30.0

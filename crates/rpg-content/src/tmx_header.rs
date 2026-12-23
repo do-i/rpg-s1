@@ -2537,11 +2537,11 @@ mod tests {
         }
 
         assert_eq!(files.len(), 93);
-        assert_eq!(layer_count, 782);
-        assert_eq!(gid_count, 1240439);
+        assert_eq!(layer_count, 789);
+        assert_eq!(gid_count, 1276147);
         assert_eq!(
             flip_combination_counts,
-            [1227607, 6659, 1698, 1317, 2109, 401, 632, 16]
+            [1263315, 6659, 1698, 1317, 2109, 401, 632, 16]
         );
     }
 

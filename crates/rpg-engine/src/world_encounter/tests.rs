@@ -329,7 +329,7 @@ fn production_first_zone_spawns_and_contact_builds_one_complete_battle_handoff()
         }));
     }
     // The shipped enemy count, including the Cinder Marshal.
-    assert_eq!(app.world().resource::<EnemyCatalog>().len(), 105);
+    assert_eq!(app.world().resource::<EnemyCatalog>().len(), 122);
     let expected_party_stats = {
         let world = app.world();
         let member = world

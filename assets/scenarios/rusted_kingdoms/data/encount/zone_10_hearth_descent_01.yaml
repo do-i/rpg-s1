@@ -1,0 +1,27 @@
+# data/encount/zone_10_hearth_descent_01.yaml
+#
+# Light battles: each `spawn_tile` cell in the TMX is one roaming enemy.
+id: zone_10_hearth_descent_01
+name: "The Warden's Vaults"
+background: descent-vaults-bg-1280x468
+density: 0.1
+
+entries:
+  - formation: [vault_turnkey]
+    weight: 10
+    chase_range: 0
+  - formation: [unbound_prisoner]
+    weight: 8
+    chase_range: 0
+  - formation: [portcullis_bearer]
+    weight: 8
+    chase_range: 0
+  - formation: [vault_turnkey, unbound_prisoner]
+    weight: 6
+    chase_range: 0
+  - formation: [unbound_prisoner, portcullis_bearer]
+    weight: 6
+    chase_range: 0
+  - formation: [portcullis_bearer, vault_turnkey]
+    weight: 6
+    chase_range: 0

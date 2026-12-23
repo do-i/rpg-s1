@@ -1,11 +1,16 @@
 # data/maps/zone_10_hearth_descent_02.yaml
 #
-# Hearth Descent chamber 2 of 6. Encounter-free by design — no `enemy_spawn`
-# block and no `data/encount/` file — so the descent is dialogue, not grinding.
+# Hearth Descent chamber 2 of 6. Light battles: `data/encount/zone_10_hearth_descent_02.yaml`
+# and the map's few `spawn_tile` cells, kept away from portals and the memory.
 # See plans/b0-ending-design.md for the ending-path model these chambers feed.
 name: "Hearth Descent — What Power Cost"
 warp_order: 200
 bgm: zone.hearth
+
+enemy_spawn:
+  init: 3
+  max: 6
+  interval: 30.0
 
 npcs:
   - id: memory_reiya

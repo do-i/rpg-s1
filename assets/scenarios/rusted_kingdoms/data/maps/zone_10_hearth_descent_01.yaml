@@ -2,6 +2,11 @@ name: The Warden's Vaults
 warp_order: 190
 bgm: zone.dark
 
+enemy_spawn:
+  init: 3
+  max: 6
+  interval: 30.0
+
 # The wider Warden hall uses portal rules to retain the Judicator gate.
 portal_rules:
   to_watch_vault:

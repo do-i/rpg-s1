@@ -1,0 +1,33 @@
+# data/encount/zone_10_hearth_descent_03.yaml
+#
+# Light battles: each `spawn_tile` cell in the TMX is one roaming enemy.
+id: zone_10_hearth_descent_03
+name: "The Dig Crew"
+background: descent-dig-crew-bg-1280x468
+density: 0.1
+
+entries:
+  - formation: [ash_digger]
+    weight: 10
+    chase_range: 0
+  - formation: [hoist_rigger]
+    weight: 8
+    chase_range: 0
+  - formation: [blast_carrier]
+    weight: 8
+    chase_range: 0
+  - formation: [cart_hauler]
+    weight: 8
+    chase_range: 0
+  - formation: [ash_digger, hoist_rigger]
+    weight: 6
+    chase_range: 0
+  - formation: [hoist_rigger, blast_carrier]
+    weight: 6
+    chase_range: 0
+  - formation: [blast_carrier, cart_hauler]
+    weight: 6
+    chase_range: 0
+  - formation: [cart_hauler, ash_digger]
+    weight: 6
+    chase_range: 0

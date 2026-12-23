@@ -1,6 +1,6 @@
 # data/encount/zone_10_hearth_core.yaml
 #
-# Boss allocation only. The Hearth Descent is encounter-free by design, so
+# Boss allocation only. The hearth itself has no roaming enemies, so
 # `density` is zero and `entries` is empty; this file exists to give the
 # `boss_enemy` object in zone_10_hearth_core.tmx an enemy and a completion flag.
 id: zone_10_hearth_core
