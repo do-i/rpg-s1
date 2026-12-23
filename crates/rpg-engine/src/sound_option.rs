@@ -36,7 +36,7 @@ pub(crate) fn channel_gain(options: &PlayerOptions, music: bool, forced_mute: bo
     }
 }
 
-fn forced_mute() -> bool {
+pub(crate) fn forced_mute() -> bool {
     std::env::var_os(crate::env_switches::MUTE_AUDIO).is_some()
 }
 

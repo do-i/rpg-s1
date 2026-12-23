@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use bevy::{ecs::system::SystemParam, prelude::*};
+use bevy::{audio::Volume, ecs::system::SystemParam, prelude::*};
 
 mod level;
 mod scroll;
@@ -18,6 +18,8 @@ use super::{
     },
 };
 use crate::{
+    action_input::ActionState,
+    encounter::BattleSide,
     field_menu_domain::FieldMenuCatalog,
     game_state::GameState,
     input_bindings::{AppAction, InputBindings},
@@ -25,10 +27,11 @@ use crate::{
     key_hints::{FIELD_MENU_HINTS, HintKey, key_hint},
     options_domain::Device,
     options_store::PlayerOptions,
+    scenario_audio::{SFX_INDEX_PATH, SfxIndex},
     scenario_path::ScenarioRelativePath,
     scenario_root::ScenarioRoot,
-    sfx_cue::{PlaySfx, cue},
-    sound_option::channel_gain,
+    sfx_cue::cue,
+    sound_option::{channel_gain, forced_mute},
 };
 
 const LOOT_MODAL_WIDTH: f32 = 1020.0;
@@ -38,8 +41,6 @@ const LOOT_CARD_HEIGHT: f32 = 66.0;
 const LOOT_VIEW_HEIGHT: f32 = 380.0;
 const PARTY_COLUMN_WIDTH: f32 = 340.0;
 const MODAL_Z: i32 = 300;
-/// Matches the authored victory sample (1.80 s).
-const VICTORY_PRELUDE_SECONDS: f32 = 1.8;
 
 #[derive(Component)]
 pub(super) struct BattleRewardModal;
@@ -143,41 +144,60 @@ impl BattleRewardScreen {
     }
 }
 
-/// Locks dismissal until the victory sting finishes and the loot is revealed. Confirm cuts it
-/// short, and it is never inserted while sound effects are muted, since there is no sting to wait
-/// for.
-#[derive(Resource)]
-pub(super) struct BattleRewardPrelude {
-    timer: Timer,
-    skipped: bool,
+#[derive(Component)]
+pub(super) struct RewardCelebrationAudio;
+
+#[derive(Component)]
+pub(super) struct VictoryAudio;
+
+#[derive(Default, Resource)]
+pub(super) struct RewardAudioAssets {
+    index: Option<Handle<SfxIndex>>,
+    victory: Option<Handle<AudioSource>>,
+    celebration: Option<Handle<AudioSource>>,
 }
 
-impl BattleRewardPrelude {
-    pub(super) fn new() -> Self {
-        Self {
-            timer: Timer::from_seconds(VICTORY_PRELUDE_SECONDS, TimerMode::Once),
-            skipped: false,
+impl RewardAudioAssets {
+    fn preload(&mut self, server: &AssetServer, root: &ScenarioRoot, indexes: &Assets<SfxIndex>) {
+        let handle = self.index.get_or_insert_with(|| {
+            let path =
+                ScenarioRelativePath::try_from(SFX_INDEX_PATH).expect("canonical SFX index path");
+            server.load(root.resolve(&path))
+        });
+        if let Some(index) = indexes.get(handle) {
+            if self.victory.is_none() {
+                self.victory = index
+                    .resolve_key(root, cue::VICTORY)
+                    .map(|path| server.load(path));
+            }
+            if self.celebration.is_none() {
+                self.celebration = index
+                    .resolve_key(root, cue::LEVEL_UP)
+                    .map(|path| server.load(path));
+            }
         }
     }
+}
 
-    /// Reveals the loot on the next modal sync instead of waiting out the sting.
-    pub(super) fn skip(&mut self) {
-        self.skipped = true;
-    }
-
-    #[cfg(test)]
-    pub(super) const fn is_skipped(&self) -> bool {
-        self.skipped
-    }
+fn reward_player(source: &Handle<AudioSource>, gain: f32) -> impl Bundle {
+    (
+        BattleUi,
+        AudioPlayer::new(source.clone()),
+        PlaybackSettings {
+            volume: Volume::Linear(gain),
+            ..PlaybackSettings::DESPAWN
+        },
+    )
 }
 
 #[derive(SystemParam)]
 pub(super) struct RewardModalContext<'w> {
     state: Option<Res<'w, BattleState>>,
     assets: Option<Res<'w, BattleAssetState>>,
-    prelude: Option<ResMut<'w, BattleRewardPrelude>>,
     screen: Option<Res<'w, BattleRewardScreen>>,
-    time: Res<'w, Time>,
+    actions: Option<Res<'w, ActionState>>,
+    indexes: Option<Res<'w, Assets<SfxIndex>>>,
+    sources: Option<Res<'w, Assets<AudioSource>>>,
     server: Option<Res<'w, AssetServer>>,
     root: Option<Res<'w, ScenarioRoot>>,
     game: Option<Res<'w, GameState>>,
@@ -189,21 +209,64 @@ pub(super) struct RewardModalContext<'w> {
 /// leaves [`BattlePhase::Rewards`].
 pub(super) fn sync_reward_modal(
     mut commands: Commands,
-    mut context: RewardModalContext,
+    context: RewardModalContext,
     existing: Query<Entity, With<BattleRewardModal>>,
-    mut sfx: MessageWriter<PlaySfx>,
+    victory_players: Query<Entity, With<VictoryAudio>>,
+    mut audio: ResMut<RewardAudioAssets>,
+    mut victory_started: Local<bool>,
     mut spawned: Local<Option<BattleRewardScreen>>,
 ) {
-    let (Some(state), Some(assets)) = (context.state.as_deref(), context.assets.as_deref()) else {
+    let (Some(state), Some(assets)) = (context.state.as_ref(), context.assets.as_deref()) else {
         *spawned = None;
+        *victory_started = false;
         return;
     };
+    if let (Some(server), Some(root), Some(indexes)) = (
+        context.server.as_deref(),
+        context.root.as_deref(),
+        context.indexes.as_deref(),
+    ) {
+        audio.preload(server, root, indexes);
+    }
+    let options = context.options.as_deref();
+    let muted =
+        forced_mute() || options.is_some_and(|options| channel_gain(options, false, false) == 0.0);
+    let ready = |handle: &Handle<AudioSource>| {
+        context
+            .sources
+            .as_ref()
+            .is_some_and(|sources| sources.contains(handle))
+    };
+    let defeated = state.phase == BattlePhase::Victory
+        || (state
+            .combatants
+            .iter()
+            .any(|actor| actor.key.side == BattleSide::Enemy)
+            && state.all_defeated(BattleSide::Enemy));
+    if state.is_added() || !defeated {
+        *victory_started = false;
+    }
+    if state.phase == BattlePhase::Rewards
+        || context
+            .actions
+            .as_ref()
+            .is_some_and(|actions| actions.just_pressed(AppAction::Confirm))
+    {
+        for entity in &victory_players {
+            commands.entity(entity).despawn();
+        }
+    }
+    if defeated && state.phase != BattlePhase::Rewards && !*victory_started {
+        *victory_started = true;
+        if !muted && let Some(source) = audio.victory.as_ref().filter(|source| ready(source)) {
+            commands.spawn((VictoryAudio, reward_player(source, 2.2)));
+        }
+    }
     let showing = state.phase == BattlePhase::Rewards;
     if !showing {
         for entity in &existing {
             commands.entity(entity).despawn();
         }
-        commands.remove_resource::<BattleRewardPrelude>();
         commands.remove_resource::<BattleRewardScreen>();
         *spawned = None;
         return;
@@ -214,21 +277,6 @@ pub(super) fn sync_reward_modal(
     let screen = context.screen.as_deref().copied().unwrap_or_default();
     if context.screen.is_none() {
         commands.insert_resource(screen);
-    }
-    let sfx_muted = context
-        .options
-        .as_deref()
-        .is_some_and(|options| channel_gain(options, false, false) == 0.0);
-    if spawned.is_none() && context.prelude.is_none() && !sfx_muted {
-        commands.insert_resource(BattleRewardPrelude::new());
-        sfx.write(PlaySfx::boosted(cue::VICTORY, 220));
-        return;
-    }
-    if let Some(prelude) = context.prelude.as_deref_mut() {
-        if !prelude.skipped && !prelude.timer.tick(context.time.delta()).just_finished() {
-            return;
-        }
-        commands.remove_resource::<BattleRewardPrelude>();
     }
     if *spawned == Some(screen) {
         return;
@@ -242,20 +290,38 @@ pub(super) fn sync_reward_modal(
     }
     let fallback = PlayerOptions::default();
     let bindings = &context.options.as_deref().unwrap_or(&fallback).bindings;
+    if screen != BattleRewardScreen::Loot
+        && !muted
+        && let Some(source) = audio.celebration.as_ref().filter(|source| ready(source))
+    {
+        commands.spawn((RewardCelebrationAudio, reward_player(source, 2.5)));
+    }
     match screen {
         BattleRewardScreen::Loot => {
             spawn_reward_modal(&mut commands, rewards, &assets.font, &art, bindings)
         }
         BattleRewardScreen::LevelUp(index) => {
             spawn_level_up_modal(&mut commands, rewards, index, &assets.font, &art, bindings);
-            sfx.write(PlaySfx::boosted(cue::LEVEL_UP, 250));
         }
         BattleRewardScreen::RankUp(index) => {
             level::spawn_rank_up_modal(&mut commands, rewards, index, &assets.font, &art, bindings);
-            sfx.write(PlaySfx::boosted(cue::LEVEL_UP, 250));
         }
     }
     *spawned = Some(screen);
+}
+
+pub(super) fn sync_reward_continue(
+    celebrations: Query<(), With<RewardCelebrationAudio>>,
+    mut buttons: Query<&mut Visibility, With<BattleRewardContinue>>,
+) {
+    let visibility = if celebrations.is_empty() {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    for mut button in &mut buttons {
+        button.set_if_neq(visibility);
+    }
 }
 
 /// Match the preview's top-aligned portrait crop without assuming source image dimensions.

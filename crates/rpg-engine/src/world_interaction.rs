@@ -893,7 +893,10 @@ fn play_interaction_sfx(
         commands.spawn((
             AudioPlayer::new(asset_server.load(asset_path.clone())),
             PlaybackSettings {
-                volume: Volume::Linear(0.6),
+                volume: Volume::Linear(match logical_event {
+                    InteractionSound::Box => 2.0,
+                    _ => 0.6,
+                }),
                 ..PlaybackSettings::DESPAWN
             },
             WorldInteractionSfx {

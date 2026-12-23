@@ -4,6 +4,14 @@ Every sound effect in this tree was synthesized in-house at the author's
 direction and encoded as MP3. They are MIT, the same terms as the repository
 LICENSE.
 
+Field chest loot (`dungeon/01_chest_open_1.mp3`, ALI-0257). C (Warm)
+was edited and layered by Codex from the in-house level-up and menu
+confirmation sounds with NumPy and ffmpeg. Approved 2026-12-23. MIT.
+
+Level-up and rank-up (`buffs_heals/level_up.mp3`, ALI-1997). Codex
+edited the in-house Across the Sundered Peaks recording into Brass Finish
+with NumPy and ffmpeg. Approved 2026-12-23. MIT.
+
 Party sword strike (`battle/22_Slash_04.mp3`, ALI-0244). Codex layered
 in-house miss, claw and impact samples with NumPy and ffmpeg under the
 author's direction. B (Soft Cut), approved 2026-12-22. MIT.
@@ -17,7 +25,6 @@ V2 under the author's direction. Codex edited and layered the original
 in-house synthesis with V2 for the 20 V3 combat cues. Python/NumPy and
 ffmpeg, no external samples. MIT.
 
-Victory cue (`battle/victory.mp3`, ALI-1996): original Woodland Flourish
-composed and synthesized locally by Codex under the author's direction with
-Python/NumPy and ffmpeg; no external recordings or samples. Candidate 02,
-v02 (+2 dB), owner-approved and promoted 2026-11-29. MIT.
+Victory cue (`battle/victory.mp3`, ALI-1996). Codex synthesized the
+original drum-led fanfare using NumPy and ffmpeg under the author's
+direction. Approved 2026-12-23. MIT.

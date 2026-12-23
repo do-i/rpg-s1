@@ -1,8 +1,6 @@
 use super::*;
 use crate::battle::rewards::{AbilityRankUp, LootReward, MemberReward, RewardStatDelta};
 use crate::runtime_member::RuntimeLevelUp;
-use bevy::time::TimeUpdateStrategy;
-use std::time::Duration;
 
 fn level_up(old_level: u32, new_level: u32) -> RuntimeLevelUp {
     RuntimeLevelUp {
@@ -43,30 +41,34 @@ fn rewards_with(members: Vec<MemberReward>) -> BattleRewards {
     }
 }
 
-/// Bevy clamps a virtual-time step to 250 ms, so ask for exactly that.
-const FRAME: Duration = Duration::from_millis(250);
-
-/// Updates after the victory sting before the prelude ends, from the authored sample length.
-fn prelude_frames() -> usize {
-    (VICTORY_PRELUDE_SECONDS / FRAME.as_secs_f32()).ceil() as usize
-}
-
 fn reward_reveal_app(rewards: BattleRewards) -> App {
     let mut state = crate::battle::tests::state_with(Vec::new());
     state.phase = BattlePhase::Rewards;
     state.rewards = Some(rewards);
+    let mut sources = Assets::<AudioSource>::default();
+    let victory = sources.add(AudioSource {
+        bytes: Vec::new().into(),
+    });
+    let celebration = sources.add(AudioSource {
+        bytes: Vec::new().into(),
+    });
     let mut app = App::new();
     app.add_plugins(MinimalPlugins)
-        .add_message::<PlaySfx>()
-        .insert_resource(TimeUpdateStrategy::ManualDuration(FRAME))
+        .insert_resource(sources)
+        .insert_resource(RewardAudioAssets {
+            victory: Some(victory),
+            celebration: Some(celebration),
+            ..default()
+        })
+        .init_resource::<ActionState>()
         .insert_resource(state)
         .insert_resource(BattleAssetState::test_stub())
-        .add_systems(Update, sync_reward_modal);
+        .add_systems(Update, (sync_reward_modal, sync_reward_continue).chain());
     app
 }
 
 #[test]
-fn level_up_replaces_loot_only_after_continue_and_plays_its_own_cue() {
+fn level_up_replaces_loot_and_starts_its_cue_in_the_same_update() {
     let rewards = rewards_with(vec![MemberReward {
         member_id: "aric".to_owned(),
         member_name: "Aric".to_owned(),
@@ -80,38 +82,7 @@ fn level_up_replaces_loot_only_after_continue_and_plays_its_own_cue() {
     }]);
     let mut app = reward_reveal_app(rewards.clone());
     app.update();
-    let mut cues = app.world().resource::<Messages<PlaySfx>>().get_cursor();
-    assert_eq!(
-        cues.read(app.world().resource::<Messages<PlaySfx>>())
-            .copied()
-            .collect::<Vec<_>>(),
-        [PlaySfx::boosted(cue::VICTORY, 220)]
-    );
-    for _ in 0..prelude_frames() - 1 {
-        app.update();
-    }
-    assert_eq!(
-        app.world_mut()
-            .query::<&BattleRewardModal>()
-            .iter(app.world())
-            .count(),
-        0
-    );
-    app.update();
-    assert!(!app.world().contains_resource::<BattleRewardPrelude>());
-    assert_eq!(
-        app.world_mut()
-            .query_filtered::<&Name, With<BattleRewardModal>>()
-            .single(app.world())
-            .unwrap()
-            .as_str(),
-        "Victory loot modal"
-    );
-    assert!(
-        cues.read(app.world().resource::<Messages<PlaySfx>>())
-            .next()
-            .is_none()
-    );
+    assert_eq!(modal_count(&mut app), 1);
     assert!(
         app.world_mut()
             .resource_mut::<BattleRewardScreen>()
@@ -126,80 +97,51 @@ fn level_up_replaces_loot_only_after_continue_and_plays_its_own_cue() {
             .as_str(),
         "Level up modal"
     );
-    assert_eq!(
-        cues.read(app.world().resource::<Messages<PlaySfx>>())
-            .copied()
-            .collect::<Vec<_>>(),
-        [PlaySfx::boosted(cue::LEVEL_UP, 250)]
-    );
+    let player = app
+        .world_mut()
+        .query_filtered::<Entity, With<RewardCelebrationAudio>>()
+        .single(app.world())
+        .unwrap();
+    let mut buttons = app
+        .world_mut()
+        .query_filtered::<&Visibility, With<BattleRewardContinue>>();
+    assert_eq!(buttons.single(app.world()).unwrap(), &Visibility::Hidden);
     app.update();
-    assert!(
-        cues.read(app.world().resource::<Messages<PlaySfx>>())
-            .next()
-            .is_none()
-    );
-    assert!(
-        !app.world_mut()
-            .resource_mut::<BattleRewardScreen>()
-            .advance(&rewards)
-    );
-    app.world_mut().resource_mut::<BattleState>().phase = BattlePhase::Command;
+    assert!(app.world().get::<RewardCelebrationAudio>(player).is_some());
+
+    // Bevy despawns the player when the sink finishes.
+    app.world_mut().despawn(player);
     app.update();
-    assert!(!app.world().contains_resource::<BattleRewardScreen>());
-    assert_eq!(
-        app.world_mut()
-            .query::<&BattleRewardModal>()
-            .iter(app.world())
-            .count(),
-        0
-    );
+    assert_eq!(buttons.single(app.world()).unwrap(), &Visibility::Inherited);
 }
 
 #[test]
-fn rewards_without_a_level_up_wait_for_the_victory_sting() {
-    let rewards = rewards_with(vec![MemberReward {
-        member_id: "aric".to_owned(),
-        member_name: "Aric".to_owned(),
-        experience_gained: 20,
-        experience_applied: 20,
-        experience_now: 450,
-        experience_next: 1000,
-        level_ups: Vec::new(),
-        learned_abilities: Vec::new(),
-        rank_ups: Vec::new(),
-    }]);
-    let mut app = reward_reveal_app(rewards);
+fn the_final_blow_starts_victory_before_confirm_and_confirm_stops_it() {
+    let mut app = reward_reveal_app(plain_rewards());
+    let mut state = app.world_mut().resource_mut::<BattleState>();
+    state.phase = BattlePhase::Resolve;
+    state
+        .combatants
+        .push(crate::battle::tests::actor(BattleSide::Enemy, 0, 1, 0));
 
     app.update();
+    let mut players = app
+        .world_mut()
+        .query_filtered::<Entity, With<VictoryAudio>>();
+    assert_eq!(players.iter(app.world()).count(), 1);
+    assert_eq!(modal_count(&mut app), 0);
 
-    assert!(app.world().contains_resource::<BattleRewardPrelude>());
-    assert_eq!(
-        app.world()
-            .resource::<Messages<PlaySfx>>()
-            .get_cursor()
-            .read(app.world().resource::<Messages<PlaySfx>>())
-            .copied()
-            .collect::<Vec<_>>(),
-        [PlaySfx::boosted(cue::VICTORY, 220)]
-    );
-    assert_eq!(
-        app.world_mut()
-            .query::<&BattleRewardModal>()
-            .iter(app.world())
-            .count(),
-        0
-    );
-    for _ in 0..prelude_frames() {
-        app.update();
-    }
-    assert!(!app.world().contains_resource::<BattleRewardPrelude>());
-    assert_eq!(
-        app.world_mut()
-            .query::<&BattleRewardModal>()
-            .iter(app.world())
-            .count(),
-        1
-    );
+    app.world_mut()
+        .resource_mut::<ActionState>()
+        .press(AppAction::Confirm);
+    app.update();
+    assert_eq!(players.iter(app.world()).count(), 0);
+
+    app.world_mut().resource_mut::<ActionState>().clear();
+    app.world_mut().resource_mut::<BattleState>().phase = BattlePhase::Rewards;
+    app.update();
+    assert_eq!(players.iter(app.world()).count(), 0);
+    assert_eq!(modal_count(&mut app), 1);
 }
 
 #[test]
@@ -1198,8 +1140,9 @@ fn modal_count(app: &mut App) -> usize {
 }
 
 #[test]
-fn muted_sound_effects_reveal_the_loot_without_a_sting() {
+fn muted_sound_effects_do_not_spawn_a_victory_player() {
     let mut app = reward_reveal_app(plain_rewards());
+    app.world_mut().resource_mut::<BattleState>().phase = BattlePhase::Victory;
     app.insert_resource(PlayerOptions {
         sound_enabled: false,
         ..PlayerOptions::default()
@@ -1207,29 +1150,13 @@ fn muted_sound_effects_reveal_the_loot_without_a_sting() {
 
     app.update();
 
-    assert!(!app.world().contains_resource::<BattleRewardPrelude>());
-    assert_eq!(modal_count(&mut app), 1);
-    assert!(
-        app.world()
-            .resource::<Messages<PlaySfx>>()
-            .get_cursor()
-            .read(app.world().resource::<Messages<PlaySfx>>())
-            .next()
-            .is_none()
+    assert_eq!(
+        app.world_mut()
+            .query_filtered::<Entity, With<VictoryAudio>>()
+            .iter(app.world())
+            .count(),
+        0
     );
-}
-
-#[test]
-fn skipping_the_prelude_reveals_the_loot_on_the_next_sync() {
-    let mut app = reward_reveal_app(plain_rewards());
-    app.update();
-    assert_eq!(modal_count(&mut app), 0);
-
-    app.world_mut().resource_mut::<BattleRewardPrelude>().skip();
-    app.update();
-
-    assert!(!app.world().contains_resource::<BattleRewardPrelude>());
-    assert_eq!(modal_count(&mut app), 1);
 }
 
 #[test]

@@ -103,7 +103,8 @@ pub(crate) struct BattlePlugin;
 
 impl Plugin for BattlePlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<PlaySfx>()
+        app.init_resource::<super::reward_modal::RewardAudioAssets>()
+            .add_message::<PlaySfx>()
             .add_message::<BattleBgmFadeOut>()
             .init_resource::<LastBattleLog>()
             .add_systems(OnEnter(AppState::Battle), enter_battle)
@@ -136,7 +137,11 @@ impl Plugin for BattlePlugin {
                     sync_battle_message,
                     sync_enemy_cards,
                     sync_enemy_meters,
-                    super::reward_modal::sync_reward_modal,
+                    (
+                        super::reward_modal::sync_reward_modal,
+                        super::reward_modal::sync_reward_continue,
+                    )
+                        .chain(),
                     super::reward_modal::handle_reward_scroll,
                 )
                     .chain()
@@ -1864,7 +1869,6 @@ fn cleanup_battle(mut commands: Commands, entities: Query<Entity, With<BattleUi>
     commands.remove_resource::<BattleState>();
     commands.remove_resource::<deck::BattleDeck>();
     commands.remove_resource::<BattleAssetState>();
-    commands.remove_resource::<super::reward_modal::BattleRewardPrelude>();
     commands.remove_resource::<super::reward_modal::BattleRewardScreen>();
     commands.remove_resource::<super::fx::BattleFxRouter>();
     commands.remove_resource::<super::fx::BattleAttackAnimations>();
@@ -2804,6 +2808,7 @@ mod tests {
             .add_message::<PlaySfx>()
             .add_message::<bevy::input::mouse::MouseWheel>()
             .init_resource::<FieldMenuCatalog>()
+            .init_resource::<super::super::reward_modal::RewardAudioAssets>()
             .add_systems(
                 Update,
                 (

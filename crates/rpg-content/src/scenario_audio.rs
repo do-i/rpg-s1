@@ -411,7 +411,7 @@ mod tests {
         );
         assert_eq!(
             bgm.path_for_key("battle.boss").unwrap().as_str(),
-            "bgm/Crimson_Storm_s_Echo.mp3"
+            "bgm/Sentence_of_the_Fallen.mp3"
         );
         assert_eq!(
             bgm.path_for_key("zone.sunken_cave").unwrap().as_str(),

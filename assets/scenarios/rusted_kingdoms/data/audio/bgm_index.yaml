@@ -3,7 +3,7 @@ title:
 
 battle:
   normal:           bgm/Pixelated_Crusade.mp3
-  boss:             bgm/Crimson_Storm_s_Echo.mp3
+  boss:             bgm/Sentence_of_the_Fallen.mp3
 
 town:
   default:          bgm/Whiteveil_Streets.mp3

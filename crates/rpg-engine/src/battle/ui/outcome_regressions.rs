@@ -252,7 +252,66 @@ fn level_up_confirm_advances_from_loot_before_restoring_the_world() {
         banked,
         "advancing reward screens must not award anything twice"
     );
+    let celebration = app
+        .world_mut()
+        .spawn(super::super::reward_modal::RewardCelebrationAudio)
+        .id();
     press(&mut app, NormalizedAction::Confirm);
+    assert_eq!(
+        *app.world()
+            .resource::<super::super::reward_modal::BattleRewardScreen>(),
+        super::super::reward_modal::BattleRewardScreen::LevelUp(0)
+    );
+    app.world_mut().despawn(celebration);
+    app.world_mut().resource_mut::<ActionState>().clear();
+    app.update();
+    press(&mut app, NormalizedAction::Confirm);
+    app.world_mut().resource_mut::<ActionState>().clear();
+    app.update();
+    assert_eq!(
+        *app.world().resource::<State<AppState>>().get(),
+        AppState::World
+    );
+    assert_eq!(payload(&app).repository, banked.repository);
+}
+
+#[test]
+fn back_stops_each_level_up_sound_and_moves_on() {
+    use crate::battle::reward_modal::{BattleRewardScreen, RewardCelebrationAudio};
+    let mut app = fixture(BattlePhase::Victory);
+    app.world_mut()
+        .resource_mut::<BattleState>()
+        .combatants
+        .iter_mut()
+        .find(|actor| actor.key.side == BattleSide::Enemy)
+        .unwrap()
+        .experience_yield = 1_000;
+    press(&mut app, NormalizedAction::Confirm);
+    let banked = payload(&app);
+    let mut battle = app.world_mut().resource_mut::<BattleState>();
+    let members = &mut battle.rewards.as_mut().unwrap().members;
+    let second = members[0].clone();
+    members.push(second);
+
+    // Loot has no celebration sound, so Back leaves it alone.
+    press(&mut app, NormalizedAction::Back);
+    assert_eq!(
+        *app.world().resource::<BattleRewardScreen>(),
+        BattleRewardScreen::Loot
+    );
+    press(&mut app, NormalizedAction::Confirm);
+
+    let first = app.world_mut().spawn(RewardCelebrationAudio).id();
+    press(&mut app, NormalizedAction::Back);
+    assert!(app.world().get_entity(first).is_err());
+    assert_eq!(
+        *app.world().resource::<BattleRewardScreen>(),
+        BattleRewardScreen::LevelUp(1)
+    );
+
+    let second = app.world_mut().spawn(RewardCelebrationAudio).id();
+    press(&mut app, NormalizedAction::Back);
+    assert!(app.world().get_entity(second).is_err());
     app.world_mut().resource_mut::<ActionState>().clear();
     app.update();
     assert_eq!(
@@ -391,26 +450,6 @@ fn sequential_level_ups_require_a_fresh_confirm_per_member_and_never_rebank_rewa
         AppState::World
     );
     assert_eq!(payload(&app).repository, banked.repository);
-}
-
-#[test]
-fn confirm_during_the_victory_sting_skips_it_without_dismissing_the_loot() {
-    use crate::battle::reward_modal::BattleRewardPrelude;
-    let mut app = fixture(BattlePhase::Victory);
-    press(&mut app, NormalizedAction::Confirm);
-    app.insert_resource(BattleRewardPrelude::new());
-
-    press(&mut app, NormalizedAction::Confirm);
-
-    assert_eq!(
-        app.world().resource::<BattleState>().phase,
-        BattlePhase::Rewards
-    );
-    assert!(app.world().resource::<BattleRewardPrelude>().is_skipped());
-    assert_eq!(
-        *app.world().resource::<State<AppState>>().get(),
-        AppState::Battle
-    );
 }
 
 #[test]

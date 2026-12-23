@@ -39,10 +39,6 @@ impl PlaySfx {
         }
     }
 
-    pub(crate) const fn boosted(key: &'static str, gain_percent: u16) -> Self {
-        Self { key, gain_percent }
-    }
-
     pub(crate) const fn key(self) -> &'static str {
         self.key
     }
@@ -98,7 +94,7 @@ pub(crate) mod cue {
     pub(crate) const STATUS_POISON: &str = "status_poison";
     pub(crate) const SPEED_BUFF: &str = "speed_buff";
 
-    /// A short rising flourish that finishes before level-up rewards are revealed.
+    /// The flourish played while level-up rewards are shown.
     pub(crate) const LEVEL_UP: &str = "level_up";
 
     /// The victory sting that precedes the optional level-up flourish.

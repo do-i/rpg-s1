@@ -430,3 +430,10 @@ The owner approved the dedicated Hearth Core background (ALI-2062) on
 December 12, 2026. It is an author-directed OpenAI ImageGen illustration
 exported as a 1280×468 lossless WebP. The exact approved export is used by
 the Ashen Crown encounter. It follows the repository's home-grown MIT policy.
+
+## Victory SFX replacement — 2026-12-23
+
+The approved three-second drum-led fanfare replaces Woodland Flourish at
+the existing victory cue path (ALI-1996). Codex synthesized the recording
+locally with NumPy and encoded it with ffmpeg. It contains no external
+samples and uses the repository MIT license.

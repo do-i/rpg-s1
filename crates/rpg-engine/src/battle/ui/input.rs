@@ -8,7 +8,7 @@ pub(super) struct BattleInputContext<'w, 's> {
     game: Option<ResMut<'w, GameState>>,
     deck: Option<ResMut<'w, deck::BattleDeck>>,
     entry: Option<Res<'w, BattleEntry>>,
-    reward_prelude: Option<ResMut<'w, super::super::reward_modal::BattleRewardPrelude>>,
+    reward_audio: Query<'w, 's, Entity, With<super::super::reward_modal::RewardCelebrationAudio>>,
     reward_screen: Option<ResMut<'w, super::super::reward_modal::BattleRewardScreen>>,
     pointer: Option<Res<'w, crate::gameplay_canvas::pointer::CanvasPointer>>,
     reward_buttons: Query<
@@ -127,14 +127,13 @@ pub(super) fn handle_battle_input(
         {
             victory_phase(&mut commands, state, game, entry, &input, &mut transitions);
         }
-        // Confirm or a click during the victory sting reveals the loot now. The modal's own
-        // Continue needs a fresh press, so this one press cannot also dismiss it.
-        BattlePhase::Rewards if reveal_loot_requested(&actions, &context) => {
-            if let Some(prelude) = context.reward_prelude.as_deref_mut() {
-                prelude.skip();
+        BattlePhase::Rewards
+            if continue_rewards_requested(&actions, &context)
+                || skip_celebration_requested(&actions, &context) =>
+        {
+            for player in &context.reward_audio {
+                commands.entity(player).despawn();
             }
-        }
-        BattlePhase::Rewards if continue_rewards_requested(&actions, &context) => {
             continue_rewards(
                 &mut commands,
                 state,
@@ -441,17 +440,8 @@ fn victory_phase(
     }
 }
 
-fn reveal_loot_requested(actions: &ActionState, context: &BattleInputContext) -> bool {
-    context.reward_prelude.is_some()
-        && (actions.just_pressed(AppAction::Confirm)
-            || context
-                .pointer
-                .as_ref()
-                .is_some_and(|pointer| pointer.just_clicked()))
-}
-
 fn continue_rewards_requested(actions: &ActionState, context: &BattleInputContext) -> bool {
-    context.reward_prelude.is_none()
+    context.reward_audio.is_empty()
         && (actions.just_pressed(AppAction::Confirm)
             || context.pointer.as_ref().is_some_and(|pointer| {
                 pointer.just_clicked()
@@ -460,6 +450,11 @@ fn continue_rewards_requested(actions: &ActionState, context: &BattleInputContex
                         .iter()
                         .any(|(node, transform)| pointer.is_over(node, transform))
             }))
+}
+
+/// Back cuts a level-up or rank-up flourish short and moves on, while Confirm waits for it.
+fn skip_celebration_requested(actions: &ActionState, context: &BattleInputContext) -> bool {
+    !context.reward_audio.is_empty() && actions.just_pressed(AppAction::Back)
 }
 
 fn continue_rewards(

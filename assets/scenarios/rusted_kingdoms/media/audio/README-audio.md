@@ -4,6 +4,17 @@ Every sound effect in this tree is in-house synthesis, made at the author's
 direction. They are MIT, the same terms as the repository `LICENSE`.
 `sfx/CREDIT` is the notice.
 
+## Field chest loot — 2026-12-23
+
+Field chests play the approved C (Warm) clip on the loot reveal through
+`world.chest_open`. This is the original preview at the existing field
+interaction volume.
+
+## Level-up and rank-up — 2026-12-23
+
+Both reward screens use the approved Brass Finish through `battle.level_up`.
+The 10-second cue is mastered for the existing 250% playback volume.
+
 ## Party sword strikes — 2026-12-22
 
 `battle.atk_slash` now uses B (Soft Cut) in place of the V3 slash.
@@ -27,17 +38,11 @@ V3 adds blade resonance and shorter impacts. The pre-encode peak targets
 are -6.5 dBFS for attacks and -9 dBFS for hurt reactions so they can overlap.
 The author is testing this mix in game.
 
-## Victory SFX — approved and promoted, 2026-11-29
+## Victory SFX — 2026-12-23
 
-`battle.victory` uses the original Woodland Flourish, candidate 02 v02 (+2 dB):
-a G-major flute run, warm strings and a soft bell accent. Synthesized locally
-by Codex under author direction using Python/NumPy and ffmpeg, without external
-samples, under MIT. The exact owner-approved MP3 replaces `sfx/battle/victory.mp3`
-(ALI-1996). It decodes to 1.80 seconds, preserving the reward-screen delay;
-48 kHz stereo, 320 kbps, -14.01 LUFS, -5.81 dBTP. Review source and reproduction
-script: `temp/2026-11-29-011-victory-review/`. In-game listening remains pending.
-
-# BGM
+`battle.victory` uses the approved three-second drum-led fanfare. The
+reward prelude allows the full cue to play, and Confirm can still reveal
+loot early.
 
 ## Locally composed replacement score (2026-11-28)
 
