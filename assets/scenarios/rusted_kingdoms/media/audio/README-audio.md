@@ -7,13 +7,14 @@ direction. They are MIT, the same terms as the repository `LICENSE`.
 ## Field chest loot — 2026-12-23
 
 Field chests play the approved C (Warm) clip on the loot reveal through
-`world.chest_open`. This is the original preview at the existing field
-interaction volume.
+`world.chest_open`. It plays at 200% volume; other field interaction sounds
+stay at 60%.
 
 ## Level-up and rank-up — 2026-12-23
 
 Both reward screens use the approved Brass Finish through `battle.level_up`.
-The 10-second cue is mastered for the existing 250% playback volume.
+The 10-second cue is mastered for the existing 250% playback volume. Continue
+stays hidden until it ends; Back (Esc) stops it and moves on.
 
 ## Party sword strikes — 2026-12-22
 
@@ -40,9 +41,16 @@ The author is testing this mix in game.
 
 ## Victory SFX — 2026-12-23
 
-`battle.victory` uses the approved three-second drum-led fanfare. The
-reward prelude allows the full cue to play, and Confirm can still reveal
-loot early.
+`battle.victory` uses the approved three-second drum-led fanfare. It starts
+on the final blow, and the next Confirm stops it.
+
+# BGM
+
+## Boss battle — 2026-12-23
+
+`battle.boss` uses `Sentence_of_the_Fallen.mp3` in place of
+`Crimson_Storm_s_Echo.mp3`. Approved by the owner after in-game testing.
+`bgm/CREDIT` lists its provenance.
 
 ## Locally composed replacement score (2026-11-28)
 
@@ -226,7 +234,7 @@ BGM: Dungeon
 
 
 ## Crimson_Storm_s_Echo
-BGM: World Map | Boss Battle
+BGM: World Map | Boss Battle (replaced for boss battles 2026-12-23)
 
 三味線と尺八
 
