@@ -31,7 +31,10 @@ npcs:
 
   - id: memory_elise
     name: "Elise, as she was"
-    position: [44, 17]
+    position: [44, 8]
+    # A still figure: walls or props close its back and sides, and the short range leaves only
+    # the south side to talk from.
+    interaction_range: 0.9
     dialogue: hearth_memory_elise
-    sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    sprite: media/sprites/npc/memory_elise.tsx
     default_facing: down

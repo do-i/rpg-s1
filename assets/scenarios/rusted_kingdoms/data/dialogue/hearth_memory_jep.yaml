@@ -1,7 +1,8 @@
 # data/dialogue/hearth_memory_jep.yaml
 #
-# Hearth Descent chamber 3. Jep's memory: the Ruinwatch dig crew that went into
-# the ruins without him and did not come back — the events behind `sq_crew`.
+# Hearth Descent chamber 3. Jep's memory: an older Ruinwatch dig crew
+# that went into the ruins without him six years ago, when he was ten, and did
+# not come back. It is not the recent crew behind `sq_crew`.
 # Shape and flag contract match hearth_memory_elise.yaml.
 id: hearth_memory_jep
 type: npc
@@ -11,7 +12,7 @@ entries:
       excludes: [counsel_rekindle_jep, counsel_release_jep, counsel_third_jep]
     lines:
       - "Don't. Don't do the face. I know how old I look in this one."
-      - "They went down the shaft and I didn't, because I was small and quick and I was scared."
+      - "I was ten. It was an older crew, not the one you heard about. They went down the shaft and I didn't, because I was small and quick and I was scared."
       - "Everyone keeps telling me that's why I'm alive. Like it's a prize."
       - "So you're going to stand at the bottom of a hole and decide something for everybody. Say it now, where I can hear it."
     choices:

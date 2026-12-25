@@ -1,6 +1,7 @@
 # data/dialogue/hearth_memory_reiya.yaml
 #
-# Hearth Descent chamber 2. Reiya's memory: what her power cost, and why the
+# Hearth Descent chamber 2. Reiya's memory: what her power cost ten years
+# ago, at thirteen, and why the
 # sorcerer is the one companion who already knows the Hearth's price.
 # Shape and flag contract match hearth_memory_elise.yaml.
 id: hearth_memory_reiya
@@ -11,7 +12,7 @@ entries:
       excludes: [counsel_rekindle_reiya, counsel_release_reiya, counsel_third_reiya]
     lines:
       - "Don't look at the hands. Everyone looks at the hands."
-      - "This is the week I learned what I could do, and the week I learned what it takes back."
+      - "I was thirteen. This is the week I learned what I could do, and the week I learned what it takes back."
       - "Every spell any of us cast, all the way down, is a draw on that fire. Mine just showed sooner."
       - "You are about to decide whether anyone ever gets to make that trade again. Say it out loud."
     choices:

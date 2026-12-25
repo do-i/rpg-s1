@@ -15,7 +15,8 @@ enemy_spawn:
 npcs:
   - id: memory_jep
     name: "Jep, as he was"
-    position: [51, 67]
+    position: [24, 10]
+    interaction_range: 0.9
     dialogue: hearth_memory_jep
-    sprite: media/sprites/npc/male_sword_fighter_axe_fighter.tsx
+    sprite: media/sprites/npc/memory_jep.tsx
     default_facing: down

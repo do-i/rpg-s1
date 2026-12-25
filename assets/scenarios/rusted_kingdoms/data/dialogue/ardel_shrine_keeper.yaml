@@ -45,8 +45,9 @@ entries:
       requires: [story_act2_started]
       excludes: [aric_teleport_unlocked]
     lines:
-      - "So the elder finally told you. Sixteen years she carried that."
-      - "This is where they found you, swaddled in ash, right where the altar stood."
+      - "So the elder finally told you. Fourteen years she carried that."
+      - "This is where they found you, six years old and wrapped in ash, right where the altar stood."
+      - "You couldn't tell us one thing that came before."
       - "The fire that took this roof wasn't your fault, {protagonist}. Fires only ever do what we feed them."
       - "...Stand where the altar was. Humour an old woman."
       - "There. You felt it. The ash remembers every step you've taken — and it will carry you back to any ground you have already walked."

@@ -15,7 +15,8 @@ enemy_spawn:
 npcs:
   - id: memory_kael
     name: "Kael, as he was"
-    position: [51, 70]
+    position: [45, 69]
+    interaction_range: 0.9
     dialogue: hearth_memory_kael
-    sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    sprite: media/sprites/npc/memory_kael.tsx
     default_facing: down

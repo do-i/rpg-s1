@@ -1,7 +1,8 @@
 # data/dialogue/hearth_memory_elise.yaml
 #
-# Hearth Descent chamber 1. The memory is Elise's: the Ardel shrine burning on
-# the night the forest rusted, which is where her whole vocation starts.
+# Hearth Descent chamber 1. The memory is Elise's: the Ardel forge fire
+# three years ago (intro_cutscene.yaml), when she was fifteen and Aric turned
+# back for his father. It is where her whole vocation starts.
 #
 # Every memory chamber has the same shape — the memory speaks, then asks what
 # Aric intends, and the answer is recorded as one `counsel_<path>_elise` flag.
@@ -14,7 +15,7 @@ entries:
   - condition:
       excludes: [counsel_rekindle_elise, counsel_release_elise, counsel_third_elise]
     lines:
-      - "She is sixteen here, and the shrine roof is already going."
+      - "She is fifteen here, and the forge roof is already going."
       - "You remember this wrong, you know. You remember running. I remember you turning back."
       - "I have spent every year since asking the same thing of a fire, and never once getting an answer."
       - "So ask me instead, {protagonist}. What do you mean to do when we reach the bottom?"

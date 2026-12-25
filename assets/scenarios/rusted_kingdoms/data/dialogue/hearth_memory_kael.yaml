@@ -1,7 +1,7 @@
 # data/dialogue/hearth_memory_kael.yaml
 #
 # Hearth Descent chamber 4. Kael's memory: the Frostholm watch he could not
-# hold. He is the last companion to join, so his counsel is the one a player
+# hold ten years ago, at twenty-two. He is the last companion to join, so his counsel is the one a player
 # most easily misses — which is deliberate, since Third Fire needs all four.
 # Shape and flag contract match hearth_memory_elise.yaml.
 id: hearth_memory_kael
@@ -11,7 +11,7 @@ entries:
   - condition:
       excludes: [counsel_rekindle_kael, counsel_release_kael, counsel_third_kael]
     lines:
-      - "Frostholm. The long watch, the one they still won't put in the count."
+      - "Frostholm, ten years back. The long watch, the one they still won't put in the count."
       - "I held that wall four nights. On the fifth I sat down, and the wall did not care either way."
       - "There is no lesson in it. Men tell you there is a lesson in it. There is a wall and there is how long you last."
       - "You are walking toward a thing that has outlasted every wall there is. What are you going to do when you reach it?"

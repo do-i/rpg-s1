@@ -30,7 +30,7 @@ party:
       position: [12, 8]
 
     row: front
-    age: 17
+    age: 20
     gender: male
     level: 1
     exp: 0
@@ -63,7 +63,7 @@ party:
       joined_flag: npc_elise_joined
 
     row: back
-    age: 16
+    age: 18
     gender: female
     level: 1
     exp: 0
@@ -96,7 +96,7 @@ party:
       joined_flag: npc_reiya_joined
 
     row: back
-    age: 18
+    age: 23
     gender: female
     level: 1
     exp: 0
@@ -129,7 +129,7 @@ party:
       joined_flag: npc_jep_joined
 
     row: back
-    age: 15
+    age: 16
     gender: male
     level: 1
     exp: 0
@@ -162,7 +162,7 @@ party:
       joined_flag: npc_kael_joined
 
     row: front
-    age: 20
+    age: 32
     gender: male
     level: 1
     exp: 0
