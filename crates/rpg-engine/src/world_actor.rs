@@ -830,6 +830,52 @@ mod tests {
         }
     }
 
+    /// A memory stands on the seam of two tiles, so open floor under it leaves room to
+    /// squeeze past. Its row and the tiles behind it must be solid, with open floor to the south.
+    #[test]
+    fn hearth_memories_can_only_be_reached_from_the_south() {
+        let package = crate::test_support::scenario_package_dir();
+        let owner = ScenarioRelativePath::try_from("media/maps/swept.tmx").unwrap();
+        for floor in 1..=5 {
+            let map = format!("zone_10_hearth_descent_0{floor}");
+            let xml = std::fs::read_to_string(package.join(
+                crate::scenario_map_path::map_tmx_relative("media/maps", &map),
+            ))
+            .unwrap();
+            let document = crate::tmx_header::parse_tmx_map_document(&xml, &owner).unwrap();
+            let collision = CollisionOccupancy::from_tmx_document(&document).unwrap();
+            let metadata: MapMetadata = scenario_yaml::from_str(
+                &std::fs::read_to_string(package.join(format!("data/maps/{map}.yaml"))).unwrap(),
+            )
+            .unwrap();
+            let memory = metadata
+                .npcs
+                .iter()
+                .find(|npc| npc.id.to_string().starts_with("memory_"))
+                .unwrap_or_else(|| panic!("{map} has no memory"));
+            let Position { x, y } = memory.position;
+            for column in x - 1..=x + 2 {
+                assert_eq!(
+                    collision.is_blocked(column, y + 1),
+                    Some(true),
+                    "{map}: open beside the memory at column {column}"
+                );
+            }
+            for column in x..=x + 1 {
+                assert_eq!(
+                    collision.is_blocked(column, y),
+                    Some(true),
+                    "{map}: open behind the memory at column {column}"
+                );
+                assert_eq!(
+                    collision.is_blocked(column, y + 2),
+                    Some(false),
+                    "{map}: no floor south of the memory at column {column}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn no_wandering_npc_spawns_inside_collision() {
         let package = crate::test_support::scenario_package_dir();
