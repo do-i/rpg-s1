@@ -24,7 +24,7 @@ use crate::{
     runtime_member::RuntimeMember,
     scenario_audio::{SFX_INDEX_PATH, SfxIndex},
     scenario_balance::BalanceData,
-    scenario_dialogue::{DialogueActions, DialogueDocument, DialogueTransportMode},
+    scenario_dialogue::{DialogueActions, DialogueDocument, DialogueTransportMode, EntryDialogue},
     scenario_inventory::ScenarioInventory,
     scenario_map::{ItemBoxTrap, MagicCoreSize},
     scenario_party::PartyCatalog,
@@ -595,6 +595,22 @@ fn spring_trap(trap: ItemBoxTrap, game: &mut GameState, catalog: &FieldMenuCatal
     }
 }
 
+/// Fills the authored `{protagonist}` placeholder with the name the player chose.
+///
+/// This runs before the session exists so its typewriter counts the characters on screen.
+fn with_protagonist_name(mut dialogue: EntryDialogue, game: &GameState) -> EntryDialogue {
+    let Some(protagonist) = game.party().protagonist() else {
+        return dialogue;
+    };
+    for entry in &mut dialogue.entries {
+        let choices = entry.choices.iter_mut().map(|choice| &mut choice.text);
+        for text in entry.lines.iter_mut().chain(choices) {
+            *text = text.replace("{protagonist}", protagonist.name());
+        }
+    }
+    dialogue
+}
+
 fn resolve_dialogue_request(
     asset_server: Res<AssetServer>,
     documents: Res<Assets<DialogueDocument>>,
@@ -632,7 +648,7 @@ fn resolve_dialogue_request(
     match DialogueSession::resolve(
         request.id.clone(),
         request.speaker.clone(),
-        dialogue.clone(),
+        with_protagonist_name(dialogue.clone(), &game),
         game.flags(),
     ) {
         Ok(Some(session)) => {
@@ -1721,6 +1737,35 @@ mod tests {
         let sounds = sfx.iter(app.world()).collect::<Vec<_>>();
         assert_eq!(sounds.len(), 1);
         assert_eq!(sounds[0].logical_event, InteractionSound::Dialogue);
+    }
+
+    /// The player names the hero, so shipped lines address them through `{protagonist}`.
+    #[test]
+    fn opened_dialogue_addresses_the_hero_by_the_chosen_name() {
+        let mut app = interaction_app("town_01_ardel", Position::new(5, 5));
+        let mut game = app.world_mut().resource_mut::<GameState>();
+        game.party_mut().rename_protagonist("Rowan").unwrap();
+        game.flags_mut().set("ending_path_release");
+        app.world_mut().spawn(WorldSign::for_test(
+            "epilogue_elise",
+            "ardel_epilogue_elise",
+            Position::new(5, 6),
+        ));
+
+        press_confirm_and_settle(&mut app);
+
+        let flags = app.world().resource::<GameState>().flags().clone();
+        let mut state = app.world_mut().resource_mut::<WorldInteractionState>();
+        let session = state.session.as_mut().expect("the dialogue must open");
+        let mut lines = Vec::new();
+        while session.phase() != DialoguePhase::Closed {
+            lines.push(session.current_line().to_owned());
+            session.confirm(&flags);
+            assert!(lines.len() < 64, "dialogue never closed");
+        }
+        let text = lines.join("\n");
+        assert!(text.contains("Rowan"), "{text}");
+        assert!(!text.contains("{protagonist}"), "{text}");
     }
 
     /// While a line is fully revealed the overlay must not touch any `Text`, or Bevy lays every
