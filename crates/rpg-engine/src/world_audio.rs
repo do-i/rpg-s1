@@ -7,7 +7,8 @@
 //! A map transition only stops and replaces the currently playing loop once the destination's
 //! metadata is loaded *and* names a `bgm` key. A map with no `bgm` field at all (e.g.
 //! `zone_03_marshland`) leaves whatever was already playing running —
-//! it never stops on a silent map, only when it has somewhere new to send the loop.
+//! it never stops on a silent map, only when it has somewhere new to send the loop. A map that
+//! names the track already playing keeps that loop running without a restart.
 
 use std::{error::Error, fmt};
 
@@ -116,6 +117,8 @@ pub(crate) struct WorldBgmState {
     status: WorldBgmStatus,
     failure: Option<WorldBgmFailure>,
     fade_in_on_spawn: bool,
+    /// Set by a hot reload: the audio bytes may have changed, so replace even the same track.
+    restart_same_track: bool,
 }
 
 impl WorldBgmState {
@@ -212,6 +215,7 @@ fn drive_world_audio(
     assets: WorldAudioAssets,
     game: Option<Res<GameState>>,
     logical_players: Query<Entity, With<LogicalBgmPlayer>>,
+    world_players: Query<&WorldBgmPlayer>,
     mut state: ResMut<WorldBgmState>,
 ) {
     let Some(game) = game else {
@@ -398,6 +402,22 @@ fn drive_world_audio(
         return;
     };
 
+    let already_playing = state
+        .player
+        .and_then(|player| world_players.get(player).ok())
+        .is_some_and(|playing| playing.asset_path == asset_path);
+    if already_playing && !state.restart_same_track {
+        state
+            .request
+            .as_mut()
+            .expect("request is set above; only fail() clears it and returns")
+            .resolved = true;
+        state.status = WorldBgmStatus::Playing;
+        state.failure = None;
+        return;
+    }
+    state.restart_same_track = false;
+
     if !logical_players.is_empty() {
         stop_logical_players(&mut commands, &logical_players);
         state.player = None;
@@ -506,6 +526,7 @@ pub(crate) fn reload_world_audio(world: &mut World) {
     if let Some(mut state) = world.get_resource_mut::<WorldBgmState>() {
         state.request = None;
         state.failure = None;
+        state.restart_same_track = true;
     }
 }
 
@@ -805,6 +826,44 @@ mod tests {
                 WorldBgmStatus::Playing
             );
         }
+    }
+
+    #[test]
+    fn only_a_map_with_a_different_track_replaces_the_playing_loop() {
+        let package = TestPackage::with_maps(
+            &[
+                ("town_01_ardel", "name: Ardel\nbgm: town.default\n"),
+                ("ardel_inn", "name: Inn\nbgm: town.default\n"),
+                ("ardel_road", "name: Road\nbgm: zone.road\n"),
+            ],
+            "town:\n  default: bgm/town.mp3\nzone:\n  road: bgm/road.mp3\n",
+        );
+        let mut app = app(&package, AppState::World);
+        wait_for_status(&mut app, WorldBgmStatus::Playing);
+        let town_player = logical_players(&mut app)[0];
+        let enter = |app: &mut App, map_id: &str| {
+            app.world_mut()
+                .resource_mut::<GameState>()
+                .map_mut()
+                .move_to(
+                    RuntimeMapId::try_new(map_id).unwrap(),
+                    Position::new(4, 1),
+                    CardinalDirection::Down,
+                );
+            wait_for_status(app, WorldBgmStatus::Loading);
+            wait_for_status(app, WorldBgmStatus::Playing);
+        };
+
+        enter(&mut app, "ardel_inn");
+        assert_eq!(logical_players(&mut app), [town_player]);
+
+        enter(&mut app, "ardel_road");
+        let [road_player] = logical_players(&mut app)[..] else {
+            panic!("the road must own exactly one logical BGM player");
+        };
+        assert_ne!(road_player, town_player);
+        let road = app.world().get::<WorldBgmPlayer>(road_player).unwrap();
+        assert_eq!(road.key(), "zone.road");
     }
 
     #[test]
