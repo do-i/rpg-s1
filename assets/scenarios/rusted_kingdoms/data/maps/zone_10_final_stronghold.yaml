@@ -7,7 +7,19 @@ enemy_spawn:
   max: 10
   interval: 20.0
 
+portal_rules:
+  to_zone_10_hearth_descent_01:
+    requires: [boss_zone10_defeated]
+
 npcs:
+  - id: stronghold_portcullis
+    name: Stronghold Portcullis
+    type: gate
+    position: [44, 13]
+    sprite: media/tilesets/final_stronghold/portcullis.tsx
+    present:
+      excludes: [boss_zone10_defeated]
+
   - id: stronghold_deserter
     name: "Deserter Roque"
     position: [39, 19]

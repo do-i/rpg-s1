@@ -41,7 +41,7 @@
   name: "The Fire Below"
   type: main
   location: "Hearth Descent"
-  description: "Take the lower passage beneath the Final Stronghold. Speak with each figure, then continue through the passage on the right. Defeat the Ashen Crown and answer the Hearth; afterward, speak with Keeper Joss in Ardel."
+  description: "Enter Hearth Descent through the north gate of the Final Stronghold. Speak with each figure, then continue through the passage on the right. Defeat the Ashen Crown and answer the Hearth; afterward, speak with Keeper Joss in Ardel."
   started_flag: boss_zone10_defeated
   completed_flag: game_complete
 

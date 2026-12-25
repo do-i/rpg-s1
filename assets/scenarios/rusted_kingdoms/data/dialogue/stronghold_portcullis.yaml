@@ -1,0 +1,6 @@
+id: stronghold_portcullis
+type: npc
+
+entries:
+  - lines:
+      - "The portcullis bars the stair to Hearth Descent. It will rise when the Red Judicator falls."
