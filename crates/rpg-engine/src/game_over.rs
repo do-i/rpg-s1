@@ -1,6 +1,6 @@
 //! Retry, native-load, and title routing after total party defeat.
 
-use bevy::prelude::*;
+use bevy::{prelude::*, ui::ColorStop};
 
 use crate::{
     action_input::{ActionState, AppAction},
@@ -10,12 +10,17 @@ use crate::{
     gameplay_canvas::fixed_gameplay_camera,
     save_ui::OpenTitleLoadPicker,
     scenario_inventory::ScenarioInventory,
+    scenario_path::ScenarioRelativePath,
     scenario_root::ScenarioRoot,
     sfx_cue::{MenuSfx, PlaySfx},
     ui_theme::UiTheme,
 };
 
-const OPTIONS: [&str; 3] = ["Retry Battle", "Load Game", "Title Screen"];
+const OPTIONS: [(&str, &str); 3] = [
+    ("Retry Battle", "Start this battle again"),
+    ("Load Game", "Choose a saved game"),
+    ("Title Screen", "Return to the main menu"),
+];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum GameOverAction {
@@ -41,11 +46,7 @@ impl Plugin for GameOverPlugin {
             .add_systems(OnEnter(AppState::GameOver), enter_game_over)
             .add_systems(
                 Update,
-                (
-                    handle_game_over_input,
-                    sync_game_over_ui,
-                    pulse_game_over_frame,
-                )
+                (handle_game_over_input, sync_game_over_ui)
                     .chain()
                     .run_if(in_state(AppState::GameOver)),
             )
@@ -62,32 +63,19 @@ struct GameOverMenu {
 struct GameOverUi;
 
 #[derive(Component)]
-struct GameOverOptions;
+struct GameOverOption(usize);
 
-#[derive(Component)]
-struct GameOverFrame;
-
-fn rest_border() -> Color {
-    crate::menu_chrome::status_border()
-}
-
-/// The options panel takes input whenever the cursor is on a real option.
-const fn options_panel_focused(selected: usize) -> bool {
-    selected < OPTIONS.len()
-}
-
-fn pulse_game_over_frame(
-    menu: Res<GameOverMenu>,
-    time: Res<Time>,
-    mut frames: Query<&mut BorderColor, With<GameOverFrame>>,
-) {
-    let on = options_panel_focused(menu.selected);
-    for mut border in &mut frames {
-        border.set_all(if on {
-            crate::menu_chrome::pulsing_border(time.elapsed_secs(), rest_border())
-        } else {
-            rest_border()
-        });
+fn option_colors(focused: bool) -> (BackgroundColor, BorderColor) {
+    if focused {
+        (
+            BackgroundColor(Color::srgb_u8(65, 35, 32)),
+            BorderColor::all(Color::srgb_u8(227, 174, 114)),
+        )
+    } else {
+        (
+            BackgroundColor(Color::srgb_u8(27, 21, 23)),
+            BorderColor::all(Color::srgb_u8(78, 59, 57)),
+        )
     }
 }
 
@@ -97,14 +85,28 @@ fn enter_game_over(
     root: Res<ScenarioRoot>,
     inventory: Res<ScenarioInventory>,
     theme: Res<UiTheme>,
+    entry: Option<Res<BattleEntry>>,
     mut menu: ResMut<GameOverMenu>,
 ) {
     *menu = GameOverMenu::default();
-    commands.spawn((fixed_gameplay_camera(), GameOverUi));
-    let Some(font_path) = inventory.font.as_ref() else {
-        return;
+    let camera = commands.spawn((fixed_gameplay_camera(), GameOverUi)).id();
+    let font = inventory
+        .font
+        .as_ref()
+        .map(|path| asset_server.load(root.resolve(path)))
+        .unwrap_or_default();
+    let battlefield = entry
+        .as_ref()
+        .and_then(|entry| ScenarioRelativePath::try_from(entry.background_asset.as_str()).ok())
+        .map(|path| asset_server.load(root.resolve(&path)));
+    let landscape = || Node {
+        position_type: PositionType::Absolute,
+        width: percent(100),
+        height: px(468),
+        top: px(0),
+        left: px(0),
+        ..default()
     };
-    let font = asset_server.load(root.resolve(font_path));
     commands
         .spawn((
             Node {
@@ -112,49 +114,110 @@ fn enter_game_over(
                 width: percent(100),
                 height: percent(100),
                 flex_direction: FlexDirection::Column,
-                justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center,
-                row_gap: px(32),
+                justify_content: JustifyContent::Center,
+                row_gap: px(35),
                 ..default()
             },
             BackgroundColor(UiTheme::GAME_OVER_BACKDROP),
+            UiTargetCamera(camera),
             GlobalZIndex(6_000),
             GameOverUi,
         ))
-        .with_children(|root| {
-            root.spawn((
-                Text::new("GAME OVER"),
-                TextFont {
-                    font: font.clone().into(),
-                    font_size: FontSize::Px(theme.scaled(64.0)),
-                    ..default()
-                },
-                TextColor(Color::srgb_u8(190, 55, 55)),
-            ));
-            // New frame around the options: 2 px border plus 14/30 px padding.
-            root.spawn((
-                Node {
-                    padding: UiRect::axes(px(30), px(14)),
-                    border: UiRect::all(px(2)),
-                    border_radius: BorderRadius::all(px(6)),
-                    ..default()
-                },
-                BorderColor::all(rest_border()),
-                GameOverFrame,
-            ))
-            .with_children(|frame| {
-                frame.spawn((
-                    Text::new(""),
-                    TextFont {
-                        font: font.into(),
-                        font_size: FontSize::Px(theme.menu_font_size),
-                        ..default()
-                    },
-                    TextColor(theme.name_entry_input_color),
-                    TextLayout::justify(Justify::Center),
-                    GameOverOptions,
+        .with_children(|screen| {
+            if let Some(image) = battlefield {
+                screen.spawn((
+                    landscape(),
+                    ImageNode::new(image).with_mode(NodeImageMode::Stretch),
                 ));
-            });
+            }
+            screen.spawn((
+                landscape(),
+                BackgroundGradient(vec![
+                    LinearGradient::to_bottom(vec![
+                        ColorStop::new(Color::srgba(0.08, 0.025, 0.025, 0.40), percent(0)),
+                        ColorStop::new(Color::srgba(0.06, 0.02, 0.025, 0.78), percent(45)),
+                        ColorStop::new(UiTheme::GAME_OVER_BACKDROP, percent(100)),
+                    ])
+                    .into(),
+                ]),
+            ));
+            screen
+                .spawn(Node {
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::Center,
+                    row_gap: px(8),
+                    ..default()
+                })
+                .with_children(|heading| {
+                    heading.spawn((
+                        Text::new("Game Over"),
+                        TextFont {
+                            font: font.clone().into(),
+                            font_size: FontSize::Px(theme.scaled(88.0)),
+                            ..default()
+                        },
+                        TextColor(Color::srgb_u8(249, 224, 199)),
+                    ));
+                    heading.spawn((
+                        Text::new("Your party has fallen."),
+                        TextFont {
+                            font: font.clone().into(),
+                            font_size: FontSize::Px(theme.scaled(25.0)),
+                            ..default()
+                        },
+                        TextColor(Color::srgb_u8(232, 178, 157)),
+                    ));
+                });
+            screen
+                .spawn(Node {
+                    width: percent(80),
+                    max_width: px(490),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: px(10),
+                    ..default()
+                })
+                .with_children(|actions| {
+                    for (index, (label, detail)) in OPTIONS.into_iter().enumerate() {
+                        let (background, border) = option_colors(index == menu.selected);
+                        actions
+                            .spawn((
+                                Node {
+                                    flex_direction: FlexDirection::Column,
+                                    padding: UiRect::axes(px(20), px(10)),
+                                    border: UiRect {
+                                        left: px(4),
+                                        ..UiRect::all(px(1))
+                                    },
+                                    border_radius: BorderRadius::all(px(4)),
+                                    ..default()
+                                },
+                                background,
+                                border,
+                                GameOverOption(index),
+                            ))
+                            .with_children(|row| {
+                                row.spawn((
+                                    Text::new(label),
+                                    TextFont {
+                                        font: font.clone().into(),
+                                        font_size: FontSize::Px(theme.scaled(29.0)),
+                                        ..default()
+                                    },
+                                    TextColor(Color::srgb_u8(251, 230, 209)),
+                                ));
+                                row.spawn((
+                                    Text::new(detail),
+                                    TextFont {
+                                        font: font.clone().into(),
+                                        font_size: FontSize::Px(theme.scaled(20.0)),
+                                        ..default()
+                                    },
+                                    TextColor(Color::srgb_u8(208, 184, 176)),
+                                ));
+                            });
+                    }
+                });
         });
 }
 
@@ -194,23 +257,13 @@ fn handle_game_over_input(
 
 fn sync_game_over_ui(
     menu: Res<GameOverMenu>,
-    mut options: Query<&mut Text, With<GameOverOptions>>,
+    mut options: Query<(&GameOverOption, &mut BackgroundColor, &mut BorderColor)>,
 ) {
-    let Ok(mut text) = options.single_mut() else {
-        return;
-    };
-    text.0 = OPTIONS
-        .iter()
-        .enumerate()
-        .map(|(index, label)| {
-            format!(
-                "{}{}",
-                if index == menu.selected { "> " } else { "  " },
-                label
-            )
-        })
-        .collect::<Vec<_>>()
-        .join("\n\n");
+    if menu.is_changed() {
+        for (option, mut background, mut border) in &mut options {
+            (*background, *border) = option_colors(option.0 == menu.selected);
+        }
+    }
 }
 
 fn cleanup_game_over(mut commands: Commands, entities: Query<Entity, With<GameOverUi>>) {
@@ -224,15 +277,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn options_panel_pulses_while_it_takes_input() {
-        assert!(options_panel_focused(0));
-        assert!(options_panel_focused(OPTIONS.len() - 1));
-        assert!(!options_panel_focused(OPTIONS.len()));
-    }
-
-    #[test]
     fn game_over_contract_exposes_retry_load_and_title_in_source_order() {
-        assert_eq!(OPTIONS, ["Retry Battle", "Load Game", "Title Screen"]);
+        assert_eq!(
+            OPTIONS.map(|(label, _)| label),
+            ["Retry Battle", "Load Game", "Title Screen"]
+        );
         assert_eq!(selected_action(0), GameOverAction::Retry);
         assert_eq!(selected_action(1), GameOverAction::Load);
         assert_eq!(selected_action(2), GameOverAction::Title);

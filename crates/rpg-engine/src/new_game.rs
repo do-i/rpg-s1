@@ -524,9 +524,9 @@ mod tests {
         assert_eq!(protagonist.equipment().get(EquipmentSlot::Accessory), None);
         assert_eq!(
             state.map().current().map(RuntimeMapId::as_str),
-            Some("town_01_ardel")
+            Some("town_01_ardel_shop_01")
         );
-        assert_eq!(state.map().position(), Position::new(14, 5));
+        assert_eq!(state.map().position(), Position::new(11, 4));
         assert_eq!(state.map().facing(), CardinalDirection::Down);
         // One bootstrap flag. `aric_teleport_unlocked` is deliberately absent:
         // `ardel_shrine_keeper.yaml` grants the skill in dialogue, so a new game starts

@@ -1,0 +1,24 @@
+# data/dialogue/ardel_carter.yaml
+#
+# Wat, whose cart blocks the way to the shops and the shrine. Starts the first Ardel gate.
+id: ardel_carter
+type: npc
+
+entries:
+  - condition:
+      requires: [sq_cart_done]
+    lines:
+      - "Oswin's lads had it shifted before I'd finished swearing at it."
+      - "Way's clear, {protagonist}. Thank you for the legs."
+
+  - condition:
+      requires: [sq_cart_started]
+    lines:
+      - "Any sign of Oswin? Big fellow, runs the road crew. This hour, I'd try the inn."
+
+  - lines:
+      - "Morning, {protagonist}. Mind the wheel. Well, what's left of it."
+      - "She snapped clean through, right in the gap. Nobody's getting to the shops or the shrine past this."
+      - "I daren't leave the load. Would you find Oswin, the foreman? His crew could shift it in no time."
+    on_complete:
+      set_flag: sq_cart_started

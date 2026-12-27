@@ -391,7 +391,7 @@ fn drive_world_actor_load(
                     Vec2::splat((2 * TILE_SIZE) as f32),
                 )
             });
-        let top_left = character_top_left(npc.position);
+        let top_left = npc_top_left(npc);
         let center = top_left + Vec2::splat(CHARACTER_SPRITE_SIZE / 2.0);
         let actor = WorldNpc {
             map_id: map_id.to_owned(),
@@ -429,6 +429,12 @@ fn drive_world_actor_load(
         ));
     }
     state.status = WorldActorStatus::Spawned;
+}
+
+/// Where an authored NPC's sprite starts: its tile corner plus its optional pixel offset.
+fn npc_top_left(npc: &NpcMetadata) -> Vec2 {
+    character_top_left(npc.position)
+        + Vec2::new(npc.pixel_offset.x as f32, npc.pixel_offset.y as f32)
 }
 
 /// Filters a map's authored NPCs to the ones the given flag state would spawn.
@@ -894,7 +900,7 @@ mod tests {
             let metadata: MapMetadata =
                 scenario_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
             for npc in &metadata.npcs {
-                let rect = character_collision_rect(character_top_left(npc.position));
+                let rect = character_collision_rect(npc_top_left(npc));
                 if npc.animation.mode == NpcAnimationMode::Wander
                     && collision.is_rect_blocked(rect.x, rect.y, rect.width, rect.height)
                 {
@@ -956,22 +962,80 @@ mod tests {
         assert!(!flags_match(None, &same));
     }
 
+    fn upstairs_metadata() -> MapMetadata {
+        scenario_yaml::from_str(include_str!(scenario_file!(
+            "data/maps/town_01_ardel_house_02.yaml"
+        )))
+        .unwrap()
+    }
+
     #[test]
-    fn presence_conditions_select_exact_ardel_elise_state() {
+    fn elise_waits_upstairs_until_she_joins() {
+        let present = |flags: &[&str]| {
+            let flags = RuntimeFlags::from_bootstrap(flags.iter().copied());
+            present_npcs(&upstairs_metadata(), &flags).len()
+        };
+        assert_eq!(present(&["story_quest_started"]), 1);
+        assert_eq!(present(&["story_quest_started", "npc_elise_joined"]), 0);
+        assert!(ardel_metadata().npcs.iter().all(|npc| npc.id != "elise"));
+    }
+
+    /// Collision boxes in Ardel for `flags`, and whether a player box at (x, y) stands clear.
+    fn ardel_clearance(flags: &[&str]) -> impl Fn(u32, u32) -> bool + use<> {
+        let owner = ScenarioRelativePath::try_from("media/maps/swept.tmx").unwrap();
+        let document = crate::tmx_header::parse_tmx_map_document(
+            include_str!(scenario_file!("media/maps/town_01/town_01_ardel.tmx")),
+            &owner,
+        )
+        .unwrap();
+        let collision = CollisionOccupancy::from_tmx_document(&document).unwrap();
         let metadata = ardel_metadata();
-        let initial = RuntimeFlags::from_bootstrap(["story_quest_started"]);
-        assert!(
-            present_npcs(&metadata, &initial)
-                .iter()
-                .any(|npc| npc.id == "elise")
-        );
-        let joined = RuntimeFlags::from_bootstrap(["story_quest_started", "npc_elise_joined"]);
-        assert!(
-            !present_npcs(&metadata, &joined)
-                .iter()
-                .any(|npc| npc.id == "elise")
-        );
-        assert_eq!(present_npcs(&metadata, &joined).len(), 5);
+        let flags = RuntimeFlags::from_bootstrap(flags.iter().copied());
+        let npcs = present_npcs(&metadata, &flags)
+            .into_iter()
+            .map(|npc| character_collision_rect(npc_top_left(npc)))
+            .collect::<Vec<_>>();
+        move |x, y| {
+            let mut player = character_collision_rect(Vec2::ZERO);
+            player.x = x as f32;
+            player.y = y as f32;
+            !collision.is_rect_blocked(player.x, player.y, player.width, player.height)
+                && !npcs.iter().any(|npc| player.overlaps(*npc))
+        }
+    }
+
+    #[test]
+    fn the_broken_cart_seals_the_east_gap_until_the_foreman_moves_it() {
+        let passable = |flags: &[&str]| {
+            let clear = ardel_clearance(flags);
+            // The gap is tile (28, 12). Row 0 is open too, but only roofs lead to it.
+            (5 * TILE_SIZE..19 * TILE_SIZE).any(|y| clear(28 * TILE_SIZE + 22, y))
+        };
+        assert!(!passable(&["story_quest_started"]));
+        assert!(!passable(&["story_quest_started", "sq_cart_started"]));
+        assert!(passable(&["story_quest_started", "sq_cart_done"]));
+        // Saves from before the gate never meet the blocking cart.
+        assert!(passable(&["story_quest_started", "npc_elise_joined"]));
+        assert!(passable(&["boss_zone01_defeated"]));
+    }
+
+    #[test]
+    fn two_guards_seal_the_south_exit_until_they_step_apart() {
+        // Any x on the guards' row that a player's 20px box fits through.
+        let row = 18 * TILE_SIZE + 9;
+        let gaps = |flags: &[&str]| {
+            let clear = ardel_clearance(flags);
+            (18 * TILE_SIZE..23 * TILE_SIZE)
+                .filter(|x| clear(*x, row))
+                .collect::<Vec<_>>()
+        };
+        assert!(gaps(&["story_quest_started"]).is_empty());
+        let open = gaps(&["story_quest_started", "sq_escort_done"]);
+        // A player centred on either tile of the road walks straight out.
+        for tile in [20, 21] {
+            assert!(open.contains(&(tile * TILE_SIZE + 6)), "tile {tile}");
+        }
+        assert!(ardel_metadata().portal_rules.is_empty());
     }
 
     #[test]

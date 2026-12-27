@@ -1,27 +1,5 @@
 id: town_01_ardel_shop_01
-name: Ardel Town House
+name: The Old Smith's House
 bgm: town.default
 
-npcs:
-  - id: ardel_young_woman
-    name: Young Woman
-    dialogue: ardel_house_kitchen
-    position: [2, 3]
-    sprite: media/sprites/npc/village_female_person_apron_keeper.tsx
-    default_facing: down
-    interaction_range: 1.5
-    animation:
-      mode: wander
-      speed: 1.0
-      range: 1
-  - id: ardel_young_man
-    name: Young Man
-    dialogue: ardel_house_dining
-    position: [7, 5]
-    sprite: media/sprites/npc/village_male_person_plain_dark_hair.tsx
-    default_facing: down
-    interaction_range: 1.5
-    animation:
-      mode: wander
-      speed: 0.9
-      range: 2
+# Aric's home. His father, the smith who died in the forge fire, slept in the second bed.

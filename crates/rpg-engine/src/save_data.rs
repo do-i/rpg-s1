@@ -700,8 +700,10 @@ pub(crate) mod tests {
     }
 
     pub(crate) fn fixture_game() -> GameState {
-        let manifest: Manifest =
+        let mut manifest: Manifest =
             scenario_yaml::from_str(include_str!(scenario_file!("manifest.yaml"))).unwrap();
+        // The golden save visited Ardel before the opening moved indoors; keep its visited list.
+        manifest.start.map = "town_01_ardel".to_owned();
         let party: PartyCatalog =
             scenario_yaml::from_str(include_str!(scenario_file!("data/party.yaml"))).unwrap();
         let balance = fixture_balance();

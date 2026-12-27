@@ -1,0 +1,16 @@
+id: town_01_ardel_house_02
+name: Elder's House, Upstairs
+bgm: town.default
+
+npcs:
+  - id: elise
+    name: "Elise"
+    dialogue: elise_join
+    position: [6, 4]
+    sprite: media/sprites/party/02_elise_walk.tsx
+    default_facing: down
+    present:
+      excludes: [npc_elise_joined]
+    animation:
+      mode: step
+      speed: 0.7

@@ -14,25 +14,25 @@ entries:
       - "I packed bandages, salve, and the temple's oldest field prayer."
       - "The sisters would call that too much. I call it a start."
 
+  # Before the elder gives her leave. A cleared forest skips this, for saves older than this scene.
   - condition:
-      requires: [story_quest_started]
+      excludes: [npc_elise_joined, sq_escort_approved, boss_zone01_defeated]
+    lines:
+      - "{protagonist}. You saw it too, didn't you? Last night, near your father's forge."
+      - "Don't answer here. My grandmother hears everything in this house."
+      - "She won't let me past the south road without her leave. If you can get it, I'm already packed."
+
+  - condition:
       excludes: [npc_elise_joined]
     lines:
-      - "Aric. I saw the flame last night near your father's forge."
-      - "I know you saw it too. Please don't pretend you didn't."
-      - "The forest is rusting from the inside, and the elder keeps looking at you like she knows why."
+      - "She said yes? She actually said yes?"
+      - "I saw the flame last night near your father's forge. I know you saw it too. Please don't pretend you didn't."
+      - "The forest is rusting from the inside, and my grandmother keeps looking at you like she knows why."
       - "I can heal. I can read old shrine script. And I am done being protected from answers."
-      - "Please. Let me come."
-      - "And before you answer, take this. A survey from the shrine archive."
+      - "Before we go, take this. A survey from the shrine archive."
       - "It's old, but the paths haven't moved. Open it whenever you lose your bearings."
       - "It won't show what's out there with us, though. Whatever the Rust breeds, it hides."
       - "You'll feel them before you see them. If one finds us, it won't be gentle about it."
     on_complete:
       set_flag: npc_elise_joined
       join_party: elise
-
-  - condition:
-      excludes: [npc_elise_joined]
-    lines:
-      - "Morning, Aric. Tell your father the salve worked."
-      - "And tell him I was right about the dosage."

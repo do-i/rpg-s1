@@ -1,5 +1,5 @@
 # story_content/dialogue/intro_cutscene.yaml
-# Plays after name entry, before loading town_01_ardel
+# Plays after name entry, before Aric wakes at home (town_01_ardel_shop_01)
 # No speaker labels — narration style, black screen with text
 
 id: intro_cutscene
@@ -19,11 +19,13 @@ lines:
   - "..."
   - "Now the flame has returned."
   - "And once again — only one person can see it."
+  - "..."
+  - "Morning comes to Ardel all the same."
 
 on_complete:
   set_flag: story_quest_started  # already set by bootstrap, harmless no-op
   transition:
-    map: town_01_ardel
-    position: [12, 8]
+    map: town_01_ardel_shop_01
+    position: [11, 4]
     fade: in
     

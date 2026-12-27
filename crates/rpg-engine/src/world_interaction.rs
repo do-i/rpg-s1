@@ -1416,7 +1416,7 @@ mod tests {
 
         let mut reward = DialogueSession::resolve(
             "elder_intro",
-            Some("Elder Maeve".to_owned()),
+            Some("Elder Elspeth".to_owned()),
             dialogue.clone(),
             game.flags(),
         )
@@ -1448,13 +1448,13 @@ mod tests {
         let rewarded_repository = game.repository().clone();
         let mut repeat = DialogueSession::resolve(
             "elder_intro",
-            Some("Elder Maeve".to_owned()),
+            Some("Elder Elspeth".to_owned()),
             dialogue,
             game.flags(),
         )
         .unwrap()
         .unwrap();
-        assert!(repeat.current_line().starts_with("The plains to the east"));
+        assert!(repeat.current_line().starts_with("The plains to the west"));
         for actions in complete_linear_dialogue(&mut repeat, game.flags()) {
             apply_dialogue_actions(
                 &actions,

@@ -1046,14 +1046,14 @@ fn audits_the_complete_shipped_scenario_with_the_production_validator() {
     assert_eq!(report.counts.abilities, 65);
     assert_eq!(report.counts.items, 287);
     assert_eq!(report.counts.field_use_items, 14);
-    assert_eq!(report.counts.maps, 93);
-    assert_eq!(report.counts.dialogue_documents, 156);
+    assert_eq!(report.counts.maps, 94);
+    assert_eq!(report.counts.dialogue_documents, 161);
     assert_eq!(report.counts.enemies, 122);
     assert_eq!(report.counts.boss_move_sets, 11);
     assert_eq!(report.counts.encounters, 29);
     assert_eq!(report.counts.battle_backgrounds, 23);
     assert_eq!(report.counts.recipes, 17);
-    assert_eq!(report.counts.quests, 18);
+    assert_eq!(report.counts.quests, 20);
     assert_eq!(report.counts.bgm_keys, 19);
     assert_eq!(report.counts.sfx_keys, 67);
     assert!(

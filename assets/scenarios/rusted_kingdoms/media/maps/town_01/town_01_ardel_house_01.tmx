@@ -26,7 +26,14 @@
   </layer>
   <group id="12" name="Triggers">
    <objectgroup id="5" name="portals">
-    <object id="1" name="up" x="748" y="305"/>
+    <object id="1" name="up" x="746" y="294" width="16" height="20">
+     <properties>
+      <property name="target_facing" value="left"/>
+      <property name="target_map" value="town_01_ardel_house_02"/>
+      <property name="target_position_x" type="int" value="13"/>
+      <property name="target_position_y" type="int" value="8"/>
+     </properties>
+    </object>
     <object id="2" name="down" x="45" y="306"/>
     <object id="3" name="town_01_ardel" x="323.92" y="413.841" width="23.2727" height="2.34091">
      <properties>

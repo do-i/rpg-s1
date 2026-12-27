@@ -9,7 +9,7 @@
   name: "The Ember That Would Not Die"
   type: main
   location: Ardel
-  description: "Rustkin razed the forest and the shrine burned. Follow the elder's revelation north to Millhaven, where the scholar Elise asks the questions no one else dares."
+  description: "Rustkin razed the forest and the shrine burned. Go south into the forest with Elise, the elder's granddaughter, and find what woke there."
   started_flag: story_quest_started
   completed_flag: story_act2_started
 
@@ -44,6 +44,22 @@
   description: "Enter Hearth Descent through the north gate of the Final Stronghold. Speak with each figure, then continue through the passage on the right. Defeat the Ashen Crown and answer the Hearth; afterward, speak with Keeper Joss in Ardel."
   started_flag: boss_zone10_defeated
   completed_flag: game_complete
+
+- id: sq_cart
+  name: "The Broken Cart"
+  type: sub
+  location: Ardel
+  description: "Wat's cart has lost a wheel in the east gap, cutting off the shops and the shrine. Find Oswin the foreman, who is often at the inn."
+  started_flag: sq_cart_started
+  completed_flag: sq_cart_done
+
+- id: sq_escort
+  name: "Not Alone"
+  type: sub
+  location: Ardel
+  description: "Keeper Joss saw the shrine ash move in the night. Speak with Elder Elspeth, bring Elise from upstairs, and ask the guards to open the south exit."
+  started_flag: sq_escort_started
+  completed_flag: sq_escort_done
 
 - id: sq_smith
   name: "The Smith's Whetstone"

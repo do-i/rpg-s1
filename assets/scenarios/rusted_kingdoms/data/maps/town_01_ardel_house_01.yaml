@@ -4,10 +4,10 @@ bgm: town.default
 
 npcs:
   - id: elder
-    name: "Elder Maeve"
+    name: "Elder Elspeth"
     dialogue: elder_intro
     position: [11, 4]
-    sprite: media/sprites/npc/male_old_02.tsx
+    sprite: media/sprites/npc/elder_elspeth.tsx
     default_facing: up
     animation:
       mode: wander

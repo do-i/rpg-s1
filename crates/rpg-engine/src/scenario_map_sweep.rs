@@ -1331,7 +1331,7 @@ item_boxes:
             .filter(|path| path.extension().is_some_and(|ext| ext == "yaml"))
             .map(|path| path.file_stem().unwrap().to_str().unwrap().to_owned())
             .collect::<BTreeSet<_>>();
-        assert_eq!(expected.len(), 93);
+        assert_eq!(expected.len(), 94);
         let actual = report
             .entries
             .iter()

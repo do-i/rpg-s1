@@ -214,7 +214,7 @@ class PortalValidationTests(unittest.TestCase):
                     validate_destination(paths[props['target_map']],
                                          (int(props['target_position_x']), int(props['target_position_y'])))
                 count += 1
-        self.assertEqual(count, 175)
+        self.assertEqual(count, 202)
 
 
 class PortalApiTests(unittest.TestCase):

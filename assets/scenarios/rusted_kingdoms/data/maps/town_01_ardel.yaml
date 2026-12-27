@@ -40,18 +40,6 @@ shop:
       unlock_flag: story_quest_started
 
 npcs:
-  - id: elise
-    name: "Elise"
-    dialogue: elise_join
-    position: [12, 6]
-    sprite: media/sprites/party/02_elise_walk.tsx
-    default_facing: down
-    present:
-      excludes: [npc_elise_joined]
-    animation:
-      mode: step
-      speed: 0.7
-
   - id: guide_ellen
     name: "Guide Ellen"
     type: guide
@@ -104,3 +92,87 @@ npcs:
       mode: wander
       speed: 2.2
       range: 4
+
+  # Gate 1 (Side-Step): the cart fills the one-tile gap in the east fence until the foreman, in
+  # the inn, says his crew has moved it. Saves from before this gate never see the blocking cart.
+  - id: ardel_cart_blocking
+    name: Broken Cart
+    type: gate
+    dialogue: ardel_cart
+    position: [28, 11]
+    sprite: media/sprites/objects/broken_cart.tsx
+    present:
+      excludes: [sq_cart_done, npc_elise_joined, boss_zone01_defeated]
+
+  - id: ardel_cart_aside
+    name: Broken Cart
+    type: gate
+    dialogue: ardel_cart
+    position: [31, 14]
+    sprite: media/sprites/objects/broken_cart.tsx
+    present:
+      requires: [sq_cart_done]
+
+  - id: ardel_carter_waiting
+    name: "Wat"
+    dialogue: ardel_carter
+    position: [25, 12]
+    sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
+    default_facing: up
+    present:
+      excludes: [sq_cart_done, npc_elise_joined, boss_zone01_defeated]
+
+  - id: ardel_carter_aside
+    name: "Wat"
+    dialogue: ardel_carter
+    position: [33, 14]
+    sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
+    default_facing: left
+    present:
+      requires: [sq_cart_done]
+
+  # Gate 2 (Side-Step): two guards look out over the south road. The offsets centre each one on a
+  # tile of the two-tile exit, which leaves no gap; afterwards they stand apart at the posts.
+  - id: ardel_guard_rowan_blocking
+    name: "Guard Rowan"
+    type: gate
+    dialogue: ardel_guard
+    position: [19, 17]
+    pixel_offset: [16, 0]
+    sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    default_facing: down
+    present:
+      excludes: [sq_escort_done]
+
+  - id: ardel_guard_brenna_blocking
+    name: "Guard Brenna"
+    type: gate
+    dialogue: ardel_guard
+    position: [20, 17]
+    pixel_offset: [16, 0]
+    sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    default_facing: down
+    present:
+      excludes: [sq_escort_done]
+
+  - id: ardel_guard_rowan_aside
+    name: "Guard Rowan"
+    type: gate
+    dialogue: ardel_guard
+    position: [19, 17]
+    pixel_offset: [-8, 0]
+    sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    default_facing: down
+    present:
+      requires: [sq_escort_done]
+
+  - id: ardel_guard_brenna_aside
+    name: "Guard Brenna"
+    type: gate
+    dialogue: ardel_guard
+    position: [21, 17]
+    pixel_offset: [8, 0]
+    sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    default_facing: down
+    present:
+      requires: [sq_escort_done]

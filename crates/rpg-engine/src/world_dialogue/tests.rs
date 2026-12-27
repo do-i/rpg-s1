@@ -23,7 +23,7 @@ fn confirm_completes_typewriter_before_advancing_linear_lines() {
     let flags = RuntimeFlags::default();
     let mut session = DialogueSession::resolve(
         "linear",
-        Some("Maeve".into()),
+        Some("Elspeth".into()),
         dialogue("id: linear\ntype: npc\nentries:\n  - lines: [First, Second]\n"),
         &flags,
     )
@@ -222,7 +222,7 @@ fn guide_ardel_traverses_every_story_branch_to_a_terminal() {
             vec!["story_quest_started", "boss_zone01_defeated"],
             "The forest is quiet again",
         ),
-        (vec!["story_quest_started"], "New to Ardel?"),
+        (vec!["story_quest_started"], "Up early, {protagonist}?"),
     ];
     for (flags, expected_start) in cases {
         let flags = RuntimeFlags::from_bootstrap(flags);
@@ -237,6 +237,70 @@ fn guide_ardel_traverses_every_story_branch_to_a_terminal() {
         assert!(session.current_line().starts_with(expected_start));
         let _actions = complete_linear(&mut session, &flags);
     }
+}
+
+/// Leaving town: cart, foreman, shrine, elder, Elise, guard. Each talk must raise the flag the
+/// next one waits for, starting from a new game's flags.
+#[test]
+fn ardel_opening_chain_leads_from_the_cart_to_the_open_south_exit() {
+    let mut flags = RuntimeFlags::from_bootstrap(["story_quest_started"]);
+    let steps = [
+        (
+            "ardel_carter",
+            include_str!(scenario_file!("data/dialogue/ardel_carter.yaml")),
+            "sq_cart_started",
+        ),
+        (
+            "ardel_foreman",
+            include_str!(scenario_file!("data/dialogue/ardel_foreman.yaml")),
+            "sq_cart_done",
+        ),
+        (
+            "ardel_shrine_keeper",
+            include_str!(scenario_file!("data/dialogue/ardel_shrine_keeper.yaml")),
+            "sq_escort_started",
+        ),
+        (
+            "elder_intro",
+            include_str!(scenario_file!("data/dialogue/elder_intro.yaml")),
+            "sq_escort_approved",
+        ),
+        (
+            "elise_join",
+            include_str!(scenario_file!("data/dialogue/elise_join.yaml")),
+            "npc_elise_joined",
+        ),
+        (
+            "ardel_guard",
+            include_str!(scenario_file!("data/dialogue/ardel_guard.yaml")),
+            "sq_escort_done",
+        ),
+    ];
+    let speak = |id: &str, source: &str, flags: &RuntimeFlags| {
+        let mut session = DialogueSession::resolve(id, None, dialogue(source), flags)
+            .unwrap()
+            .unwrap();
+        let actions = complete_linear(&mut session, flags);
+        actions
+            .iter()
+            .filter_map(|action| action.set_flag.as_ref())
+            .flat_map(|set| set.as_slice().to_vec())
+            .collect::<Vec<_>>()
+    };
+    // Talking to the later people early must not skip a step.
+    for (id, source, _) in &steps[3..] {
+        assert!(speak(id, source, &flags).is_empty(), "{id} skipped ahead");
+    }
+    assert!(speak(steps[1].0, steps[1].1, &flags).is_empty());
+    for (id, source, expected) in &steps {
+        let set = speak(id, source, &flags);
+        assert_eq!(set, [*expected], "{id}");
+        flags.set(*expected);
+        assert!(speak(id, source, &flags).is_empty(), "{id} must not repeat");
+    }
+    // A save that already cleared the forest can still leave.
+    let veteran = RuntimeFlags::from_bootstrap(["boss_zone01_defeated"]);
+    assert_eq!(speak(steps[5].0, steps[5].1, &veteran), ["sq_escort_done"]);
 }
 
 #[test]
@@ -736,8 +800,8 @@ fn elise_join_traverses_before_join_offer_and_post_join_terminals() {
             "The forest changed",
         ),
         (vec!["npc_elise_joined"], "I packed bandages"),
-        (vec!["story_quest_started"], "Aric. I saw the flame"),
-        (vec![], "Morning, Aric"),
+        (vec!["sq_escort_approved"], "She said yes?"),
+        (vec!["story_quest_started"], "{protagonist}. You saw it too"),
     ];
     for (index, (flags, expected_start)) in cases.into_iter().enumerate() {
         let flags = RuntimeFlags::from_bootstrap(flags);

@@ -456,7 +456,7 @@ fn snowbound_monster_house_has_walkable_arrivals_and_five_reachable_spawns() {
 #[test]
 fn ardel_runtime_portals_use_inset_doorway_bounds_and_preserve_destinations() {
     let portals = ardel_portals();
-    assert_eq!(portals.len(), 10);
+    assert_eq!(portals.len(), 9);
     let house = portals
         .iter()
         .find(|portal| portal.target_map().as_str() == "town_01_ardel_house_01")
@@ -490,7 +490,6 @@ fn every_ardel_outgoing_destination_has_a_return_portal() {
             "town_01_ardel_house_01",
             "town_01_ardel_shop_01",
             "town_01_ardel_inn_01",
-            "zone_01_starting_forest",
             "town_01_ardel_shrine",
             "town_01_ardel_shop_weapon",
             "town_01_ardel_shop_item",
@@ -583,8 +582,23 @@ fn ardel_house_portal_is_a_reversible_link() {
             "media/maps/town_01/town_01_ardel_house_01.tmx"
         )),
     );
-    assert_eq!(returns.len(), 1);
-    assert_eq!(returns[0].target_position(), Position::new(3, 5));
+    // The second portal is the stair up to Elise's room.
+    assert_eq!(returns.len(), 2);
+    let street = returns
+        .iter()
+        .find(|portal| portal.target_map().as_str() == "town_01_ardel")
+        .unwrap();
+    assert_eq!(street.target_position(), Position::new(3, 5));
+    assert_reversible_link(
+        "town_01_ardel_house_01",
+        include_str!(scenario_file!(
+            "media/maps/town_01/town_01_ardel_house_01.tmx"
+        )),
+        "town_01_ardel_house_02",
+        include_str!(scenario_file!(
+            "media/maps/town_01/town_01_ardel_house_02.tmx"
+        )),
+    );
 }
 
 #[test]
@@ -719,8 +733,7 @@ fn starting_forest_portals_cover_the_ardel_return_and_reversible_plains_boundary
             .filter(|portal| portal.target_map().as_str() == "zone_01_starting_forest")
             .map(|portal| portal.target_position())
             .collect::<Vec<_>>(),
-        // The alternate hole lands below the ARDEL ROAD board at (29, 1).
-        [Position::new(28, 1), Position::new(29, 2)]
+        [Position::new(28, 1)]
     );
     assert_reversible_link(
         "zone_01_starting_forest",

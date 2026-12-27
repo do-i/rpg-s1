@@ -1,0 +1,37 @@
+# data/dialogue/ardel_guard.yaml
+#
+# Rowan and Brenna at the south exit; either one can let Aric go. That sets `sq_escort_done`, which
+# moves both guards apart. The forest-boss entry covers saves made before this gate existed.
+id: ardel_guard
+type: npc
+
+entries:
+  - condition:
+      requires: [sq_escort_done]
+    lines:
+      - "Road's open to you. Come home before dark if you can."
+
+  - condition:
+      requires: [npc_elise_joined]
+    lines:
+      - "Elise too? Then Elspeth has made up her mind."
+      - "Two of you, with a healer. That I can let through."
+      - "Follow the forest trail south and west, and don't stray from it. Go on."
+    on_complete:
+      set_flag: sq_escort_done
+
+  - condition:
+      requires: [boss_zone01_defeated]
+    lines:
+      - "You're the one who cleared the forest. I'd look a fool stopping you. Go on through."
+    on_complete:
+      set_flag: sq_escort_done
+
+  - condition:
+      requires: [sq_escort_approved]
+    lines:
+      - "Elspeth says you may go, but not on your own. Fetch Elise first. She's upstairs at the elder's house."
+
+  - lines:
+      - "Sorry, {protagonist}. Nobody walks into the forest alone. Not with the trees rusting the way they are."
+      - "If you've a reason to go, take it to Elder Elspeth. It's her word I need."

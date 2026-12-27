@@ -987,7 +987,7 @@ mod tests {
             .query::<(&WorldBgmPlayer, &AudioPlayer<AudioSource>)>()
             .single(world)
             .expect("production World must own one BGM player");
-        assert_eq!(selection.map_id(), "town_01_ardel");
+        assert_eq!(selection.map_id(), "town_01_ardel_shop_01");
         assert_eq!(selection.key(), "town.default");
         assert_eq!(
             selection.asset_path(),

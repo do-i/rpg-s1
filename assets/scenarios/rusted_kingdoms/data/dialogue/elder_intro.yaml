@@ -9,7 +9,7 @@ entries:
   # [boss_zone01_defeated]` and no excludes, where the two entries above it
   # covered every state that condition could describe, so it never played. It is
   # a congratulation, and the elder had none for the one deed that deserves it:
-  # the forest boss already has the reward entry, and after that he repeats the
+  # the forest boss already has the reward entry, and after that she repeats the
   # eastward warning through every remaining act. Moved to the final victory,
   # unchanged.
   - condition:
@@ -22,7 +22,7 @@ entries:
       requires: [npc_elder_reward_given]
       excludes: []
     lines:
-      - "The plains to the east have been unsettled lately."
+      - "The plains to the west have been unsettled lately."
       - "If you're continuing your journey, tread carefully beyond the forest."
 
   # Reward gate — boss defeated, reward not yet given
@@ -31,7 +31,12 @@ entries:
       excludes: [npc_elder_reward_given]
     lines:
       - "The forest breathes easier now. That creature had plagued us for years."
-      - "You have our gratitude, {protagonist}. Take this — you've earned it."
+      - "You came back to me, so I will keep my word. Sit down, {protagonist}."
+      - "The smith was your father in every way that counts. But you were not born to him."
+      - "Fourteen years ago the shrine burned in a single night. In the morning there was a child in the ash, six years old, without a mark on him."
+      - "You remembered nothing. He carried you home, and we agreed to tell you when you were grown. Then his forge burned too, and I lost my nerve."
+      - "Joss can show you where you were found. After that, go north to Millhaven. They know more of that flame than they admit."
+      - "You have our gratitude, {protagonist}, and my apology. Take this — you've earned it."
     on_complete:
       set_flag:
         - npc_elder_reward_given
@@ -42,11 +47,32 @@ entries:
         - id: tent
           qty: 1
 
-  # Default — quest started, nothing done yet
+  # Elise is with Aric — send them on
   - condition:
-      requires: [story_quest_started]
-      excludes: []
+      requires: [npc_elise_joined]
     lines:
-      - "Welcome to Ardel, traveler. These are quiet lands — mostly."
-      - "The forest to the north has not always been so dark."
-      - "If you seek purpose, that darkness may be a good place to start."
+      - "Rowan and Brenna have the south exit. Tell them you go with my blessing."
+      - "Look after each other out there. You are both all this old house has left."
+
+  # Leave given — Elise is upstairs
+  - condition:
+      requires: [sq_escort_approved]
+    lines:
+      - "Elise is upstairs. Take the steps in the far room."
+
+  # Joss sent Aric — Elspeth lets him go, on one condition
+  - condition:
+      requires: [sq_escort_started]
+    lines:
+      - "Joss sent you. The ash moved, then. I hoped it never would."
+      - "There are things I should tell you, {protagonist}, and I will. But not before I am sure of them."
+      - "The forest is where the rust begins. Go and see what woke in it, and then come back to me."
+      - "You will not go alone. Take my granddaughter. Elise is a better healer than I ever was, and she has been packed since dawn."
+      - "She is upstairs. Take the steps in the far room."
+    on_complete:
+      set_flag: sq_escort_approved
+
+  # Default — an ordinary morning
+  - lines:
+      - "Good morning, {protagonist}. You look as if you hardly slept."
+      - "Have you been by the shrine today? Joss was asking after you."

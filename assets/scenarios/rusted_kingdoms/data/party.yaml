@@ -26,8 +26,8 @@ party:
     portrait: media/images/aric_profile.png
     join:
       condition: story_quest_started
-      map: town_01_ardel
-      position: [12, 8]
+      map: town_01_ardel_shop_01
+      position: [11, 4]
 
     row: front
     age: 20
@@ -55,8 +55,8 @@ party:
     portrait: media/images/elise_profile.png
     join:
       condition: story_quest_started
-      map: town_01_ardel
-      position: [10, 6]
+      map: town_01_ardel_house_02
+      position: [6, 4]
     recruit:
       npc: elise
       dialogue: elise_join

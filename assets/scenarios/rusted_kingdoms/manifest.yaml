@@ -62,8 +62,8 @@ protagonist:
       sprite: media/sprites/party/01_aric_traveler_walk.tsx
 
 start:
-  map: town_01_ardel
-  position: [14, 5]
+  map: town_01_ardel_shop_01
+  position: [11, 4]
   intro_dialogue: data/dialogue/intro_cutscene.yaml
 
 bootstrap_flags:

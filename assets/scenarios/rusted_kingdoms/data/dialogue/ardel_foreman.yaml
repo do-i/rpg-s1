@@ -1,0 +1,25 @@
+# data/dialogue/ardel_foreman.yaml
+#
+# Oswin, the road-crew foreman, found in the inn. Finishes the cart gate: the flag is set here,
+# so the cart has already moved when Aric steps back outside.
+id: ardel_foreman
+type: npc
+
+entries:
+  - condition:
+      requires: [sq_cart_done]
+    lines:
+      - "Cart's moved? Good. Then I can finish my breakfast."
+
+  - condition:
+      requires: [sq_cart_started]
+    lines:
+      - "Wat's cart? You're late with that news, {protagonist}. I sent some men to move it just a moment ago."
+      - "It'll be out of the gap by the time you're through that door."
+      - "Your father would've had a new rim on that wheel by noon. We still miss him around here."
+    on_complete:
+      set_flag: sq_cart_done
+
+  - lines:
+      - "Morning, {protagonist}. If something needs lifting, my crew's the one to ask."
+      - "After breakfast, mind."

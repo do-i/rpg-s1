@@ -342,6 +342,9 @@ feet. Its 20×18 collision box starts 22 pixels right and 41 pixels down from th
 anchor, so its center occupies tile `[x + 1, y + 1]`. To place an NPC on floor tile
 `[x, y]`, author `[x - 1, y - 1]` and check all four box corners against the map. The
 box spans two tile columns, so checking only its center can miss furniture.
+For an NPC that stands still, optional `pixel_offset: [right, down]` shifts it in pixels.
+`[16, 0]` centers the box on one tile column; without it, two NPCs cannot seal a two-tile
+opening. See the guards in `town_01_ardel.yaml`.
 
 **Appearance.** Every NPC needs a visible face, so no full-face helmets. Prefer a
 sprite no other NPC on the map uses.

@@ -150,7 +150,8 @@ def leak_check_workload(name: str, crossings: int) -> dict:
         "about": f"{crossings} portal crossings through {maps}; entity count, loaded assets per "
         "type and current RSS are recorded after each settled arrival (report.snapshots.csv); a "
         "debug session, so no autosave",
-        "args": ["--start-map", start, "--start-position", position],
+        # The flag moves the guards out of Ardel's south exit, which they block in a new game.
+        "args": ["--start-map", start, "--start-position", position, "--set-flag", "sq_escort_done"],
         "script": leak_check_script(start, legs, crossings),
         "expect_autosave": None,
         "expect_snapshots": crossings + 1,
@@ -194,6 +195,14 @@ def big_inventory_save(count: int = 80) -> str:
         for item in item_ids()[:count]
     )
     return text[:start] + "    items:\n" + rows + text[end:]
+
+
+def open_exit_save() -> str:
+    """The fixture save with Ardel's south exit already open, so a loop can walk back out."""
+    text = SAVE_FIXTURE.read_text(encoding="utf-8")
+    flag = "  - story_quest_started\n"
+    assert text.count(flag) == 1
+    return text.replace(flag, "  - sq_escort_done\n" + flag)
 
 
 def snapshot_loop_workload(about: str, args: list, script: str, **extra) -> dict:
@@ -241,13 +250,13 @@ def menu_list_script(open_steps: list[str], page_text: str | None) -> str:
 
 
 def flag_change_script() -> str:
-    """Walk up to Elise in Ardel and finish her recruitment talk; completion sets
-    `npc_elise_joined`, which changes the active flag set and so respawns every Ardel NPC."""
+    """Talk to Wat the carter in Ardel; completion sets `sq_cart_started`, which changes the
+    active flag set and so respawns every Ardel NPC."""
     lines = ["wait_state World", "wait_map town_01_ardel", "wait 60", "measure 200000", "wait 60",
-             "dump_text", "hold 3 move_up", "wait 10", "press confirm", "wait 20"]
-    # Each line needs one Confirm to finish its typewriter and one to advance; five lines, then
-    # the completion actions (flag, join_party) run on the closing Confirm.
-    for _ in range(13):
+             "dump_text", "hold 2 move_down", "wait 10", "press confirm", "wait 20"]
+    # Each line needs one Confirm to finish its typewriter and one to advance; three lines, and
+    # the completion flag is set on the closing Confirm.
+    for _ in range(6):
         lines += ["press confirm", "wait 15"]
     lines += ["dump_text", "wait 240", "snapshot end"]
     return "\n".join(lines) + "\n"
@@ -426,13 +435,14 @@ WORKLOADS["autosave-loop"] = snapshot_loop_workload(
     "slot 0); the window spans the whole loop",
     [],
     autosave_loop_script(24, 90),
-    save_fixture=True,
+    save_text=open_exit_save(),
     expect_autosave="zone_01_starting_forest",
 )
 WORKLOADS["autosave-loop"]["expect_snapshots"] = 2
 WORKLOADS["autosave-control"] = snapshot_loop_workload(
     "the same 24 crossings as autosave-loop from a debug start, which never autosaves",
-    ["--start-map", "zone_01_starting_forest", "--start-position", "28,1"],
+    ["--start-map", "zone_01_starting_forest", "--start-position", "28,1",
+     "--set-flag", "sq_escort_done"],
     leak_check_script(
         "zone_01_starting_forest", LEAK_CHECK_LOOPS["leak-check"][2], 24, 90
     ),
@@ -456,9 +466,9 @@ WORKLOADS["menu-quests"] = snapshot_loop_workload(
     x_keys=[(7.0, "q")],
 )
 WORKLOADS["flag-change"] = snapshot_loop_workload(
-    "Ardel (6 NPCs): talk to Elise until her dialogue completes and sets npc_elise_joined, which "
+    "Ardel: talk to Wat the carter until his dialogue completes and sets sq_cart_started, which "
     "changes the flag set and respawns every NPC on the map; debug session",
-    ["--start-map", "town_01_ardel", "--start-position", "12,8", "--set-flag", "story_quest_started"],
+    ["--start-map", "town_01_ardel", "--start-position", "26,12", "--set-flag", "story_quest_started"],
     flag_change_script(),
     expect_autosave=None,
 )

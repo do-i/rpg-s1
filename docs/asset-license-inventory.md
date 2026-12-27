@@ -498,6 +498,31 @@ effects are home-grown too.
 | Related port task/wave | M5.08-M5.20 |
 | Notes/blocker | Approved by the repository owner on 2026-10-29 for the recorded destination hash; see the owner approval below. Prior audit finding retained for provenance: **Release blocker.** Establish exact creator/rightsholder identity, provenance, license, attribution, and redistribution permission for this hash before public release; otherwise replace it. |
 
+### Asset entry: `ALI-2326` — `elder_elspeth.png`
+
+| Field | Value |
+| --- | --- |
+| Stable entry ID | `ALI-2326` |
+| Source path | Recoloured from `assets/scenarios/rusted_kingdoms/media/sprites/party/02_elise_walk.png` (`ALI-0051`) |
+| Destination path | `assets/scenarios/rusted_kingdoms/media/sprites/npc/elder_elspeth.png` |
+| Source SHA-256 | `d54dab0913dd5a31714aa0ffea31dd95c19cf65124f4be5263d69a3cacefef9c` |
+| Destination SHA-256 | `ce0456142f8c67ea852b82d8e21f8439e2b8457216b8515d53acc57ddd51aedd` |
+| Asset kind | image |
+| Title/name | `elder_elspeth.png` |
+| Creator/rightsholder | unknown; source commit authorship does not establish complete ownership or a redistribution grant. |
+| Source/evidence | Made 2026-12-27 from `ALI-0051`; see that entry for the inspection of the original. |
+| License identifier/name | unknown |
+| License text/notice location | unknown |
+| Required attribution | unknown |
+| Modification status/details | Derivative: hair and trim recoloured silver, robe and veil plum. Pose and frames unchanged. |
+| Redistribution permission | unknown |
+| Commercial-use permission | unknown |
+| Derivative-work permission | unknown |
+| Review status | `needs-review` |
+| Reviewer/date | Not yet reviewed by the repository owner |
+| Related port task/wave | Ardel opening, 2026-12-27 |
+| Notes/blocker | Carries every open rights question of `ALI-0051`, whose 2026-10-29 approval covers only its own hash. Needs owner approval. |
+
 ## Third-party: LPC character sprites
 
 Shared fields for every row:
@@ -562,7 +587,6 @@ Shared fields for every row:
 | ALI-0827 | rusted_kingdoms/assets/sprites/npc/wizard_blue_robed_mage.png | `assets/scenarios/rusted_kingdoms/media/sprites/npc/wizard_blue_robed_mage.png` | `fdc4586438a8b1d83140f56fd6a82c57be30d848c062689b1eb7938fa6cc1f41` | image / wizard_blue_robed_mage.png |
 | ALI-0829 | rusted_kingdoms/assets/sprites/npc/wizard_wand_caster.png | `assets/scenarios/rusted_kingdoms/media/sprites/npc/wizard_wand_caster.png` | `1e6468307c01bccb5e672c1ab661468d08e191b0d5e0ed4b6f297afdfcc037db` | image / wizard_wand_caster.png |
 | ALI-0831 | rusted_kingdoms/assets/sprites/party/03_reiya_walk.png | `assets/scenarios/rusted_kingdoms/media/sprites/party/03_reiya_walk.png` | `c97c531443f6c3ca93574a1ae9e8f70c090cbbfda21a1715030d0eb78b11ea40` | image / 03_reiya_walk.png |
-| ALI-0833 | rusted_kingdoms/assets/sprites/party/04_jep_walk.png | `assets/scenarios/rusted_kingdoms/media/sprites/party/04_jep_walk.png` | `3ebaeb33124208a537fb19518243e68c2b2d49edd3b215baabc9ade462836da9` | image / 04_jep_walk.png |
 | ALI-0835 | rusted_kingdoms/assets/sprites/party/05_kael_walk.png | `assets/scenarios/rusted_kingdoms/media/sprites/party/05_kael_walk.png` | `45f8eea41154f1c4d0ccd99279f1339591e55bf88685e9557d40071cb8ce5f06` | image / 05_kael_walk.png |
 
 ## Third-party: SIL OFL font notices
@@ -688,8 +712,12 @@ Everything not listed above. Shared fields for every row:
 | ALI-0937 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_epilogue_kael.yaml` | `3ffeef5852619787f270ebd65bf81e85871de03610bd20ca1e7e84704e0014b5` | scenario YAML / ardel_epilogue_kael.yaml |
 | ALI-0938 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_epilogue_reiya.yaml` | `0875eb5519d8ebb6db505652fa06793cd2d9cfd0ed1f77917eccc072207fd61c` | scenario YAML / ardel_epilogue_reiya.yaml |
 | ALI-0072 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_fisherman.yaml` | `6b2318a67c5d0e52c5d8c6567289b2dcee8d082a781b939ab29073f9a23fdd0a` | scenario YAML / ardel_fisherman.yaml |
-| ALI-0872 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_shrine_keeper.yaml` | `82d5fabaa84b60442ebd40271c6b3997992f8d8da816f153d779f30bd70138d3` | scenario YAML / ardel_shrine_keeper.yaml |
+| ALI-0872 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_shrine_keeper.yaml` | `5cf35f6ca992bea4236dcb173c936bc1eadaee3c85bf02162a1e0e8c137ad0c1` | scenario YAML / ardel_shrine_keeper.yaml |
 | ALI-0073 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_smith.yaml` | `de600ee9a884189d65b24ac0791f5777db8070855e3ed64edcf327cd2532e389` | scenario YAML / ardel_smith.yaml |
+| ALI-2321 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_guard.yaml` | `ccb6d71f4fa15a8d4749c502cd2f05f7dda8fbd6a440e9c7d4650037ff98fdc8` | scenario YAML / ardel_guard.yaml |
+| ALI-2320 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_foreman.yaml` | `1b31df06039211f6c4853db06f3879164379f37b237889483e4882d1198f21d1` | scenario YAML / ardel_foreman.yaml |
+| ALI-2319 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_carter.yaml` | `04e5f882dbd5f59500d896153f76f79a461608bfbfc7205c31710fedc31b14d4` | scenario YAML / ardel_carter.yaml |
+| ALI-2318 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_cart.yaml` | `cc4fddd5db2c4949c91b0a85079401aef89f79a4e3ce1fe93687da692d0c608e` | scenario YAML / ardel_cart.yaml |
 | ALI-0131 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/armor_shop_ardel.yaml` | `3fa99c6742ce65edbd20c83d64999b141795cb2a90facabcd6a09fd6a4ada163` | scenario YAML / armor_shop_ardel.yaml |
 | ALI-0132 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/armor_shop_ashenveil.yaml` | `920aa2eba7e928093c09380638046e84e8cf8a964f96ef127c37bc5e2e545688` | scenario YAML / armor_shop_ashenveil.yaml |
 | ALI-0133 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/armor_shop_frostholm.yaml` | `1613013aea192ec9a08e2f4946509ba341d3bc59e17d208cd5149bddccbdd077` | scenario YAML / armor_shop_frostholm.yaml |
@@ -709,8 +737,8 @@ Everything not listed above. Shared fields for every row:
 | ALI-0942 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/cinder_marshal_grave.yaml` | `cbb2582d5f63b4658c7ae6a507b3743c10d36116f40da770a5ef9cbb3d501fcf` | scenario YAML / cinder_marshal_grave.yaml |
 | ALI-0943 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/corrupted_forest_warden.yaml` | `7d12873e0015c016ad999d0c2c72a9e9954da332b618c6b2dfa00a7863dae3c3` | scenario YAML / corrupted_forest_warden.yaml |
 | ALI-0944 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/corrupted_herbalist.yaml` | `1b10eb98b5949d05acb78c3fc1b46206bd6b5b50813258c3241eb7f7ee5ebf62` | scenario YAML / corrupted_herbalist.yaml |
-| ALI-0075 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/elder_intro.yaml` | `2ded827b1a12cf88d019c83e6c47374b09aef36189bc2e693e77900549468895` | scenario YAML / elder_intro.yaml |
-| ALI-0076 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/elise_join.yaml` | `6b4f9851b0b4043e0b78cab75611d6dfcbc6c9ecc1e7787cb518b920721245a4` | scenario YAML / elise_join.yaml |
+| ALI-0075 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/elder_intro.yaml` | `9e86df0c91452d2771bb20be6dd0bcca503b0ccf4ad0910a20d326e8fa4089c2` | scenario YAML / elder_intro.yaml |
+| ALI-0076 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/elise_join.yaml` | `55d481bd28ce89391c5e4d58faa6a13ceb0e539660ab94e1daa14def1bdad240` | scenario YAML / elise_join.yaml |
 | ALI-0945 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/foothills_trailhand.yaml` | `160d3f3e1b834d325877b46cbdcc98ef6502de807f60679b717e485ecd348448` | scenario YAML / foothills_trailhand.yaml |
 | ALI-0946 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/forest_ranger.yaml` | `171a9f2c0a1b43513bc09058047e2b2264a45aa6f8e0a30659e89cd2188a1702` | scenario YAML / forest_ranger.yaml |
 | ALI-0142 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/frostholm_beggar.yaml` | `b2394be62bee64b4cdb5ad439da68278a9b7097f14e4e76134fb820a7aaa012e` | scenario YAML / frostholm_beggar.yaml |
@@ -720,7 +748,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-0145 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/frostholm_quartermaster.yaml` | `958e9d0ca9a00829f54fb9a232f52a146b2f514c13850da20a148b487b71d7c8` | scenario YAML / frostholm_quartermaster.yaml |
 | ALI-0146 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/frostholm_sentry.yaml` | `7337ea4af375a582136ce407e9db7fce073166687580d79478679afc9ac2c267` | scenario YAML / frostholm_sentry.yaml |
 | ALI-0875 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/frostholm_vault_warden.yaml` | `04cfd0faf8db9f04aafcf65ac57ef600f5a298dc05f8c0a88e1d84efa9dc705b` | scenario YAML / frostholm_vault_warden.yaml |
-| ALI-0077 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/guide_ardel.yaml` | `1930ab11d1c83f48e44ec8957ad2facdc0f8ac6501280c0c88c6782bd0b15362` | scenario YAML / guide_ardel.yaml |
+| ALI-0077 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/guide_ardel.yaml` | `1a38000975e64d5e0d37489eafb95c28b2a3b79b75ee518c6ed6848ab1e3e9c2` | scenario YAML / guide_ardel.yaml |
 | ALI-0078 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/guide_excuses.yaml` | `d7193882dc326cf0a88f28e3db3580b3db4ca3ce08cd24d199fc8ed59affa2b6` | scenario YAML / guide_excuses.yaml |
 | ALI-0147 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/harborgate_clerk.yaml` | `ea03491c8922be7ae78d9779bf7a3169e2e561c661e929c51914a13d7fb5f4d2` | scenario YAML / harborgate_clerk.yaml |
 | ALI-0148 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/harborgate_dockhand.yaml` | `7067dbe651452f4c6b5fc24ff871726c2896c5461aa139b9b88e553231081307` | scenario YAML / harborgate_dockhand.yaml |
@@ -743,7 +771,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-0157 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/inn_harborgate.yaml` | `0c30aae0a428fdb2b1ba569125165ef113a728749c05240dade5253778b9e724` | scenario YAML / inn_harborgate.yaml |
 | ALI-0158 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/inn_millhaven.yaml` | `ec32c8d155dba203f71db4b8c92a7e2836daed17879f04b91322ee234db7e192` | scenario YAML / inn_millhaven.yaml |
 | ALI-0159 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/inn_ruinwatch.yaml` | `33e2f1ba133a198ef91dc29d7258247e103c10bd317b5c2cffd9dcc1b5a9d302` | scenario YAML / inn_ruinwatch.yaml |
-| ALI-0022 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/intro_cutscene.yaml` | `f0ceb9f3b1d9cd13673dacd63f021b69686c2adfe9b85792f8fb23609b6e6d3a` | scenario dialogue YAML / Rusted Kingdoms opening narration |
+| ALI-0022 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/intro_cutscene.yaml` | `9508608a9cb8b930a47a9b88948814f091894fafc16724cf9cf0f05de501b8fa` | scenario dialogue YAML / Rusted Kingdoms opening narration |
 | ALI-0160 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/item_shop_ardel.yaml` | `16e357263d597f255ea578e39031a730c0ad6221e0134cd321cc9223beb26db7` | scenario YAML / item_shop_ardel.yaml |
 | ALI-0161 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/item_shop_ashenveil.yaml` | `dd0c287180aa8c40f50f7e7adc3fa4c8360500c932d3e755455ab54536ad8f7f` | scenario YAML / item_shop_ashenveil.yaml |
 | ALI-0162 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/item_shop_frostholm.yaml` | `9276f457896b4a27a6b11e0bdfa62d4940b710f5c28ecd4adec35f8505b5456a` | scenario YAML / item_shop_frostholm.yaml |
@@ -774,14 +802,14 @@ Everything not listed above. Shared fields for every row:
 | ALI-0178 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ruinwatch_pilgrim.yaml` | `08de9bc08c38bec6bdd803a2645593eda38ea3a7801ffd855ef2ec7e886f50fc` | scenario YAML / ruinwatch_pilgrim.yaml |
 | ALI-0179 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ruinwatch_scholar_hint.yaml` | `9c94aba79150cd534aebbba03a8b41b339fe2d382b22c56a04f96ebf4668487d` | scenario YAML / ruinwatch_scholar_hint.yaml |
 | ALI-0079 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_town_01_ardel.yaml` | `1eb180ad4b07a8583db57ef6973f8d4b5179dca48f2367c795c028097283e233` | scenario YAML / sign_town_01_ardel.yaml |
-| ALI-0180 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_town_02_millhaven.yaml` | `dee2ce5637e699b29d5a8597f19579eb1ac98e2975ad129dbd5c5725e30b4219` | scenario YAML / sign_town_02_millhaven.yaml |
+| ALI-0180 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_town_02_millhaven.yaml` | `eb454eb97556e3bc708e4c3a8b0d303b7ac884f824fd4f69ca876e8143912d14` | scenario YAML / sign_town_02_millhaven.yaml |
 | ALI-0962 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_town_03_harborgate.yaml` | `24bbbad86dc0f7a2434510ecb64dd0222e2779cb1b83f5887f1540228795647b` | scenario YAML / sign_town_03_harborgate.yaml |
 | ALI-0181 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_town_03_ruinwatch.yaml` | `7de8ec4a2bc06d5f26037afc4981a192fdde5988d6b414453aa73ddbae1cefda` | scenario YAML / sign_town_03_ruinwatch.yaml |
 | ALI-0182 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_town_04_frostholm.yaml` | `1986fdcdeeec177e2895b2bb055c0a54505f2e89711d980cd4e36e5ef0468d1e` | scenario YAML / sign_town_04_frostholm.yaml |
 | ALI-0183 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_town_05_ashenveil.yaml` | `e5c2576f49ffc2a2eef8c8aba4a41eba8939a1ebbacb9b3ba57fb3002ee9527c` | scenario YAML / sign_town_05_ashenveil.yaml |
 | ALI-0080 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_zone_01_starting_forest.yaml` | `832def224f929b6eebfb4e5880437ee5bd8c49e27f5721496d396249a1e8a5c0` | scenario YAML / sign_zone_01_starting_forest.yaml |
-| ALI-1046 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_house_kitchen.yaml` | `f448b9a5ff49764a54c5675a9cfefcc31feca8a48657465f8b5bb70e14398a99` | scenario YAML / young couple household dialogue |
-| ALI-1047 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_house_dining.yaml` | `f4da0f9ffbdfade153ce468fe3ac3d355aeb75e4180a4a22205fdb80063e2c61` | scenario YAML / young couple household dialogue |
+| ALI-1046 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_house_kitchen.yaml` | `9501859cc45fc9eab4507a532cedd62133590e5919118ef72f8db7437782475b` | scenario YAML / young couple household dialogue |
+| ALI-1047 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/ardel_house_dining.yaml` | `ad607a456fcf8ff8abe1b079030a453b13a9e97d367aab3202f0e6fd64cd9ead` | scenario YAML / young couple household dialogue |
 | ALI-0184 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_zone_02_open_plains.yaml` | `76d6a910f4516ff246bde90dd24ea8f30d32f555c3b0d978fedf81092ad31139` | scenario YAML / sign_zone_02_open_plains.yaml |
 | ALI-0963 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_zone_03_marshland.yaml` | `c273e296a04ad2fa60ac2b619952f86a89a8e885e52b785caa95972f68778b72` | scenario YAML / sign_zone_03_marshland.yaml |
 | ALI-0964 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/dialogue/sign_zone_05_mountain_foothills_01.yaml` | `cb59c9302dc2086645c5ca84479933a92920fa2b4ba9f2a3a1ac23a781d4622d` | scenario YAML / sign_zone_05_mountain_foothills_01.yaml |
@@ -867,15 +895,16 @@ Everything not listed above. Shared fields for every row:
 | ALI-0977 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/items/migration_zone1_drops.yaml` | `c239b2db128f9a14068e456267343dc0809159b43c578b337d08702109160c01` | scenario YAML / migration_zone1_drops.yaml |
 | ALI-0100 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/items/shields.yaml` | `0ae30828d00e4023d98433818edc660e207a188304937eb7a4f84627c691abec` | scenario YAML / shields.yaml |
 | ALI-0101 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/items/weapons.yaml` | `6ae3d45c6aa11d1ba60579ca7afcc1e81c842f636a3cd94e76332f03900dcae3` | scenario YAML / weapons.yaml |
-| ALI-0025 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel.yaml` | `cfab7e92199ae1be40ffebf52d1ed102cca9a30ece93384fc7d5701921dd0f20` | scenario map YAML / Ardel Village metadata |
+| ALI-0025 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel.yaml` | `d1ea366f895355088115252b6c7ccc20626b5999dae34c1ec305381c2d9e5b07` | scenario map YAML / Ardel Village metadata |
 | ALI-0978 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_epilogue.yaml` | `19e7facf298f94ec264b45bf429e7efd51b7ddf2604868b765bcfdf432faad01` | scenario YAML / town_01_ardel_epilogue.yaml |
-| ALI-0082 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_house_01.yaml` | `e32977e1a03ea2229f510c43b1995ab5c2854613ce770a24b14d45058bd09579` | scenario YAML / town_01_ardel_house_01.yaml |
-| ALI-0879 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_inn_01.yaml` | `d77249db1172bf71e72a5f0e151d7bb0dd4723fecacd33723e5e8e3b088fa476` | scenario YAML / town_01_ardel_inn_01.yaml |
-| ALI-0880 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_shop_01.yaml` | `f8d8d6d5a33fb4df8405bb03d98a4c5901ce17aceba0ad404c7e4a170fa6b305` | Ardel town house metadata / young couple wandering near kitchen and dining table |
+| ALI-0082 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_house_01.yaml` | `c290cb1ea731e7a488e6b4710b2524eedfff608d8f470cea8f5b07d54107090e` | scenario YAML / town_01_ardel_house_01.yaml |
+| ALI-0879 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_inn_01.yaml` | `08660599a4a31c7593dcad33c40a16eb63fde532fa820799c5a819ed222dfe7e` | scenario YAML / town_01_ardel_inn_01.yaml |
+| ALI-0880 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_shop_01.yaml` | `ffd6304a265aeac32e39ca05bb30642b2e24f3f14a4786b145a0a0a22457dd8a` | Ardel town house metadata / young couple wandering near kitchen and dining table |
 | ALI-1038 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_shop_weapon.yaml` | `ba05c7358c1920a0c3326007aaa46c744ba25d3e691e9fe949cb4ed29052e42b` | scenario YAML / Ardel weapon shop; Dagan and existing Ardel weapon inventory |
 | ALI-1044 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_shop_mc.yaml` | `5f5cdb4516ab5c5cacfdf8973ccb8a6b51fc794304688d5981a60df8c1a2d20d` | scenario YAML / Ardel Magic Core Shop; vendor and shop service |
 | ALI-1042 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_shop_item.yaml` | `baa184804ab1d93486c5c91274ac49d2b53948f7b6d8f8c84678fb9702b13e13` | scenario YAML / Ardel Item Shop; vendor and shop service |
 | ALI-1040 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_shop_armor.yaml` | `204d782e4d652d043d7907914a64abec657177296e93233be4d14210854a6396` | scenario YAML / Ardel Armor Shop; vendor and shop service |
+| ALI-2322 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_house_02.yaml` | `8429b72e3fa04df6e8e81576faa35e42a21b7a729e988330124c0f50bcbfef1a` | scenario YAML / Elder's House, Upstairs; Elise |
 | ALI-0881 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_01_ardel_shrine.yaml` | `23ab57a8861663849b5ca0c05a51934283120c7867a3d7784deb50b35ae7c571` | scenario YAML / town_01_ardel_shrine.yaml |
 | ALI-0882 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_02_millhaven.yaml` | `9264b3db0bc828cdd01a0796cdaececea672a42a53437d549dbd73cb4a44116d` | scenario YAML / town_02_millhaven.yaml |
 | ALI-0883 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/town_02_millhaven_inn.yaml` | `a6ee1a56b9254c92fcc3283bf02473e88470233b0b4b8b8edd23d508b23418e2` | scenario YAML / town_02_millhaven_inn.yaml |
@@ -926,12 +955,12 @@ Everything not listed above. Shared fields for every row:
 | ALI-0990 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/zone_10_hearth_descent_04.yaml` | `7095ed6c9aa7906d0c463ad084bafe8808a284ca32b433f732e8c92a09bf0af5` | scenario YAML / zone_10_hearth_descent_04.yaml |
 | ALI-0991 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/zone_10_hearth_descent_05.yaml` | `a0abc1f5935199147b4287d62ab26f645139707c21a636b08e67b40500720e9c` | scenario YAML / zone_10_hearth_descent_05.yaml |
 | ALI-0992 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/maps/zone_10_hearth_descent_06.yaml` | `65135bc0f4f0822721ec2c015010cc5c8ad25d87d9d792e3381fe0b139b38a56` | scenario YAML / zone_10_hearth_descent_06.yaml |
-| ALI-0020 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/party.yaml` | `f9108f98cf781ef6a44942e85c335adea72a10e016d6fdb45dbaf6f3550073fc` | scenario YAML / Rusted Kingdoms party catalog |
-| ALI-0909 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/quests.yaml` | `362529821df7c8d3b0c94693a92b2ff2b21d1dee7a66bd48a0820fedde4df29e` | scenario YAML / quests.yaml |
+| ALI-0020 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/party.yaml` | `8ceb8cf6b5725eae5ba1204735002162a952c2bc2cf214d568631149b4195a5c` | scenario YAML / Rusted Kingdoms party catalog |
+| ALI-0909 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/quests.yaml` | `0d0ce321151313fc12fc13c5901bff4bd451e082a4ea7cc13ad1a8d69ee5a499` | scenario YAML / quests.yaml |
 | ALI-2307 | author / Codex | `assets/scenarios/rusted_kingdoms/data/dialogue/stronghold_portcullis.yaml` | `cf70879d5606020369f63f31ce9b35f1fbe0a8fc6227689111ebb2f74266f161` | Stronghold gate interaction |
 | ALI-0910 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/recipe/all_recipe.yaml` | `25cfaece8ed87b2c88d9cae5e236358a5cf5e80c2490abd9a15faebb579abe80` | scenario YAML / all_recipe.yaml |
-| ALI-0993 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/transport.yaml` | `b4c10a131b1ab592fcdcd3fada722270bace47f2455343b60303654b61597653` | scenario YAML / transport.yaml |
-| ALI-0019 | author / AI agents | `assets/scenarios/rusted_kingdoms/manifest.yaml` | `f51b4da74187938bc0a3b70674c7a3504d141c4961eb4e93bb97d9d4ae7e7360` | scenario YAML / Rusted Kingdoms scenario manifest |
+| ALI-0993 | author / AI agents | `assets/scenarios/rusted_kingdoms/data/transport.yaml` | `4100f488e31d81649d8cff41898f84cdb738a94847a20b4f4f77c27068fad117` | scenario YAML / transport.yaml |
+| ALI-0019 | author / AI agents | `assets/scenarios/rusted_kingdoms/manifest.yaml` | `210ce55f6b8a9eda38aad3d22fcab3c70b8b3b6226bad99384636b18f234efb8` | scenario YAML / Rusted Kingdoms scenario manifest |
 | ALI-0028 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/audio/README-audio.md` | `08b78cd9d69de3437a15477142aabe708c209ec34d27e7e553d0b45b619c201d` | provenance record / Rusted Kingdoms BGM prompt and source notes |
 | ALI-2012 | author / Codex; Codex Sol for field loop editions | `assets/scenarios/rusted_kingdoms/media/audio/bgm/CREDIT` | `ca16e8ce38cd50e9904956b9cbbf55640e2b95055d33eba0d4ffc08b0ac53b52` | text / synthesized BGM and Codex Sol field loop edition credits and provenance |
 | ALI-2004 | in-house procedural music synthesis by Codex, author-directed | `assets/scenarios/rusted_kingdoms/media/audio/bgm/Harborgate_The_Quarantined_Tide.mp3` | `2ff75402d0fcf9adb55a6611d8130dd30425d69af739a8d1c76daa4391a04c8a` | audio / town.harborgate v06; warmer D-mixolydian arrangement; 36 s, 80 BPM; no lute/piano or brushed shaker, soft low wooden taps and six bell accents; owner-approved 2026-11-29 for in-game review; 48 kHz stereo, 320 kbps MP3; MIT; see asset-license-reviews.md |
@@ -1057,15 +1086,16 @@ Everything not listed above. Shared fields for every row:
 | ALI-0129 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/images/ui/ember_atlas.png` | `fedc104155fd24406064ef471417fbaf828070c968f8d6d83fa6d481a54aa659` | image / Ember Atlas parchment base map |
 | ALI-1033 | AI-generated, author-directed | `assets/scenarios/rusted_kingdoms/media/images/ui/menu_icons.png` | `dff42183adf7aab93a38b669e0e0fac6c68623741cbdc95bc61a2cfd7b8be644` | image / menu_icons.png |
 | ALI-0318 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/rusted_kingdoms.tiled-project` | `7ff120b8a32974ec9a29c77a2972e85e5a6e8e9bd624b55287e634c8831d219f` | tiled project / rusted_kingdoms.tiled-project |
-| ALI-0008 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel.tmx` | `a8257f584608d3d6b637f0dbefbc33bcccb1303b770c399ebc1529f787ca02c5` | TMX / Ardel town map (`town_01_ardel`) |
+| ALI-0008 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel.tmx` | `baf74eed71cc172032c506b429eadab0f8e1597605b32562a4e711fe8c65eca0` | TMX / Ardel town map (`town_01_ardel`) |
 | ALI-0994 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_epilogue.tmx` | `21aebd303959a86c2d2c605701d430811abf4bf06ae52154c7d735cb2889c900` | map XML / town_01_ardel_epilogue.tmx |
-| ALI-0035 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_house_01.tmx` | `221ae594383d18a98046f232d9d422e36760cff594c3599684f7edfab5695500` | Tiled map / town_01_ardel_house_01.tmx |
+| ALI-0035 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_house_01.tmx` | `9e12bf8fe32044244f5363ec9849a1a70a6afe18cbcc1bbccff28861e956bae5` | Tiled map / town_01_ardel_house_01.tmx |
 | ALI-0319 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_inn_01.tmx` | `ea9a77d8fdb3fc2a9742a5692fa14ae3ac0f6c2766e39df7c4bf0290a18aa908` | map XML / town_01_ardel_inn_01.tmx |
 | ALI-0320 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_shop_01.tmx` | `4ae026a668d2224c955a62a2595b26a5ce1237e8d69bef836e3d06932da5a715` | TMX / converted Ardel town house |
 | ALI-1039 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_shop_weapon.tmx` | `dafcf6fd93d209daf18ce2b964bfd72b68bfe3cce97f2f41a17d9488a57de13a` | map XML / Ardel weapon shop |
 | ALI-1045 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_shop_mc.tmx` | `44f8d762b8b4753ccfdfd58b0eff4af502bee56c6dd0f57cd8c027a8101c8013` | map XML / Ardel Magic Core Shop |
 | ALI-1043 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_shop_item.tmx` | `552ecc3cc6dd27936a1a839d7205c6ee8e5519a55b019feb24814403c80a209b` | map XML / Ardel Item Shop |
 | ALI-1041 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_shop_armor.tmx` | `aa4cce40ade8a125be6e3f2767f7c08bdc9f13d15fd4b9aa38f132e9bc6e285c` | map XML / Ardel Armor Shop |
+| ALI-2323 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_house_02.tmx` | `9ea09239de4c50f316de3d0bdcf4875d8eb2eee7dc6005d1a2500cdf6749eb3b` | map XML / Elder's House, Upstairs; built from the shared interior tiles |
 | ALI-0321 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_01/town_01_ardel_shrine.tmx` | `e36831eccfec1bf8aa9a49c52972f85f8ccb9f1313c7ae7ede5d80902fa12624` | map XML / town_01_ardel_shrine.tmx |
 | ALI-0322 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_02/town_02_millhaven.tmx` | `637330c6a4aca7be36a710d2b48e90e0b5d5e5d4066f14225d2d31a3332fffef` | map XML / town_02_millhaven.tmx |
 | ALI-0323 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/town_02/town_02_millhaven_inn.tmx` | `8aa08c4f9ea4f6d6a8922f514969b7b4d9f85dacd55230e15e67092491ab8665` | map XML / town_02_millhaven_inn.tmx |
@@ -1107,7 +1137,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-0340 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_08/zone_08_corrupted_forest.tmx` | `bdfd057f1412d34eabcae206280fea17f5f21d41d46f02f367737b93bb3d4b77` | map XML / zone_08_corrupted_forest.tmx; owner-approved 80x80 Corrupted Forest redesign, 2026-11-29; existing terrain-v7 and licensed object sheets; walkable dry grass, poisoned fen, canopy-hidden ruin entrance, preserved boss/chest identities |
 | ALI-1000 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_09/zone_09_marshal_camp.tmx` | `3505dd73f5fa72fc6e999ad0755ecd0d706a95e79dd93b918492c0dfb324f7cd` | map XML / zone_09_marshal_camp.tmx |
 | ALI-0926 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_09/zone_09_volcanic_region.tmx` | `9b5838f014f5f768b874e6f2833b38f38db37f701f490b20f96d03ae45978c48` | map XML / zone_09_volcanic_region.tmx; owner-approved 80x80 red-magma battlefield redesign, 2026-11-30; latest owner-staged POC with collision overlay hidden; basalt spires and concealed cache; preserved boss and chest identities |
-| ALI-0927 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10/zone_10_final_stronghold.tmx` | `8265c2faaaa530ef4c1c05c6743406ffb70cc63355be27982287f7fc9018a8ff` | map XML / owner-approved 88x77 Final Stronghold. Generated Gothic gatehouse and props, 2026-12-01 |
+| ALI-0927 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10/zone_10_final_stronghold.tmx` | `fc1f919fb87611c6147509823a499219c7aac6685b0308c19e68cfeab6f45bc6` | map XML / owner-approved 88x77 Final Stronghold. Generated Gothic gatehouse and props, 2026-12-01 |
 | ALI-1001 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10/zone_10_hearth_core.tmx` | `3b07a5a0fa8a0f8f7bcca8789803a43c601b0cf0cee12e702d5124f7f58beff8` | map XML / zone_10_hearth_core.tmx |
 | ALI-1002 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/maps/zone_10/zone_10_hearth_descent_01.tmx` | `f80f3f3eb96a5a5a6de49bb4a94277329d7ec59e05c46fe646dc3ba3d68869b3` | map XML / zone_10_hearth_descent_01.tmx |
 | ALI-1003 | author / Codex | `assets/scenarios/rusted_kingdoms/media/maps/zone_10/zone_10_hearth_descent_02.tmx` | `bade008bb7e014f036592fbb71c11e1a687de6b23f23340e562b04e25d6e0053` | map XML / Crown of Embers layout for Hearth Descent floor 2 |
@@ -1156,6 +1186,9 @@ Everything not listed above. Shared fields for every row:
 | ALI-2315 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/npc/memory_kael.tsx` | `58b4f80a39a3ceddb067cba9cdfda78e1427522329fe8bd348501f46591148f7` | Tiled TSX metadata / memory_kael.tsx |
 | ALI-2316 | AI-generated (Grok), author-directed | `assets/scenarios/rusted_kingdoms/media/sprites/npc/memory_ash_boy.png` | `56e2c43e32adbcc9bad3e7cdf7915d3d45d5f3b2a4dc8c8a74ab20a590691de5` | Hearth Descent memory standee / Aric at 6, made of ash; one still figure repeated in the 9x4 NPC layout |
 | ALI-2317 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/npc/memory_ash_boy.tsx` | `dfab78e9923a8cec06e124929328751251a3ce467f47534b3ae9d5e5bdfce0ff` | Tiled TSX metadata / memory_ash_boy.tsx |
+| ALI-2327 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/npc/elder_elspeth.tsx` | `b098fd21811c7e9f8d4f9aef84178acc914d8fddd877fe4da3b4310aa36b69de` | Tiled TSX metadata / elder_elspeth.tsx |
+| ALI-2325 | AI-generated (Grok), author-directed | `assets/scenarios/rusted_kingdoms/media/sprites/objects/broken_cart.png` | `c5fbef024d47248f1649d44ef88084c2f34e3956e89953ae1b1fb909e0a938b3` | Ardel broken cart; one still image repeated in the 9x4 NPC layout |
+| ALI-2324 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/objects/broken_cart.tsx` | `928f405205cf5de3db932005b89078c1bd488da1eb7bdebf1dd255b8f1022247` | Tiled TSX metadata / broken_cart.tsx |
 | ALI-0800 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/sprites/npc/village_female_person_apron_keeper.tsx` | `48b4a0e6b10e785e16f7a92e52e43146aca4c6c2dc64c4aac32de1a68ca7f2de` | tileset XML / village_female_person_apron_keeper.tsx |
 | ALI-0802 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/sprites/npc/village_female_person_base.tsx` | `b98b8141ae8f2402a7ddcebbcc95d712f84c7020b707ebf1ece341c2bb2d9b5d` | tileset XML / village_female_person_base.tsx |
 | ALI-0048 | author (Tiled) | `assets/scenarios/rusted_kingdoms/media/sprites/npc/village_female_person_basket_carrier.tsx` | `2718f2e22fbc223cd9de7a22ddf0672c31acf320fbabe80811a6aef978f4d3a3` | Tiled TSX metadata / village_female_person_basket_carrier.tsx |
@@ -2197,6 +2230,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-2293 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/rampart_arbalist-status.tsx` | `0d0811346d9442c16bd1f8751c1ce8e24d70b1b0069dc093d64319bea578689a` | Tiled tileset / rampart_arbalist v2 status sheet |
 | ALI-2294 | AI-generated (Grok), author-directed | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/rampart_arbalist-attack.png` | `5c05d110eecad7e2d44a737af902d9f066c14e700c5bc4ef0817f4fac33237d6` | enemy battler sheet / rampart_arbalist v2 attack poses; 512x256 transparent PNG, 2 attack tiles of 256px |
 | ALI-2295 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/rampart_arbalist-attack.tsx` | `ff23bd3ecfee588462484ee96e864c026dbd775af4617c6ecef139af0df3d399` | Tiled tileset / rampart_arbalist v2 attack sheet |
+| ALI-0833 | AI-generated (Grok), author-directed | `assets/scenarios/rusted_kingdoms/media/sprites/party/04_jep_walk.png` | `23ba4e13c4ca6816d6eb02cf58777bc7862ed5a7439ad7d6231c30527d18b721` | party walk sheet / Jep; 576x256 transparent PNG, 9x4 of 64px tiles; column 0 standing, columns 1-8 walk; rows up, left, down, right; replaces the LPC walk, owner-approved 2026-12-27 |
 
 ## Third-party: LPC attribution records
 

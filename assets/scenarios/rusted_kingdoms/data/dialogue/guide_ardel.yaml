@@ -24,13 +24,13 @@ entries:
       excludes: [story_act2_started]
     lines:
       - "The forest is quiet again. Whatever you did in there — it worked."
-      - "Millhaven is the next town east. Bigger, louder, and full of people who know things."
+      - "Millhaven is the next town, north past the open plains. Bigger, louder, and full of people who know things."
 
   # Default — quest started, nothing done yet
   - condition:
       requires: [story_quest_started]
       excludes: [boss_zone01_defeated]
     lines:
-      - "New to Ardel? The forest to the north is where most trouble starts."
-      - "If you're looking for purpose — that's probably where you'll find it."
+      - "Up early, {protagonist}? The forest south of here is where most trouble starts."
+      - "The guards won't let anyone down that road alone, and they're right not to."
       - "Don't stray too deep until you're ready."

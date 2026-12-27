@@ -1,0 +1,15 @@
+# data/dialogue/ardel_cart.yaml
+#
+# The broken cart itself, in the east gap and later beside it.
+id: ardel_cart
+type: npc
+
+entries:
+  - condition:
+      requires: [sq_cart_done]
+    lines:
+      - "The cart has been dragged clear of the gap. The wheel still needs mending."
+
+  - lines:
+      - "A loaded cart, down on one corner. It fills the whole gap in the fence."
+      - "It is far too heavy to move alone."
