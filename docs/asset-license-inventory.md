@@ -2230,7 +2230,7 @@ Everything not listed above. Shared fields for every row:
 | ALI-2293 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/rampart_arbalist-status.tsx` | `0d0811346d9442c16bd1f8751c1ce8e24d70b1b0069dc093d64319bea578689a` | Tiled tileset / rampart_arbalist v2 status sheet |
 | ALI-2294 | AI-generated (Grok), author-directed | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/rampart_arbalist-attack.png` | `5c05d110eecad7e2d44a737af902d9f066c14e700c5bc4ef0817f4fac33237d6` | enemy battler sheet / rampart_arbalist v2 attack poses; 512x256 transparent PNG, 2 attack tiles of 256px |
 | ALI-2295 | author / AI agents | `assets/scenarios/rusted_kingdoms/media/sprites/enemies/v2/rampart_arbalist-attack.tsx` | `ff23bd3ecfee588462484ee96e864c026dbd775af4617c6ecef139af0df3d399` | Tiled tileset / rampart_arbalist v2 attack sheet |
-| ALI-0833 | AI-generated (Grok), author-directed | `assets/scenarios/rusted_kingdoms/media/sprites/party/04_jep_walk.png` | `58cfbadd85a89a6d66c612610fa7c62eedf239564d378f2c3f9127a22d0c0eec` | party walk sheet / Jep; 576x256 transparent PNG, 9x4 of 64px tiles; column 0 standing, columns 1-8 walk; rows up, left, down, right; replaces the LPC walk, owner-approved 2026-12-27 |
+| ALI-0833 | AI-generated (Grok), author-directed | `assets/scenarios/rusted_kingdoms/media/sprites/party/04_jep_walk.png` | `8c4cc64feac1adfd0da489bdf2c6b129354a8e31b952ee3c845dfee18559260f` | party walk sheet / Jep; 576x256 transparent PNG, 9x4 of 64px tiles; column 0 standing, columns 1-8 walk; rows up, left, down, right; replaces the LPC walk, owner-approved 2026-12-27 |
 
 ## Third-party: LPC attribution records
 
