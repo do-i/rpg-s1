@@ -6,7 +6,7 @@ npcs:
   - id: ashenveil_oracle
     name: "Ashenveil Oracle"
     dialogue: ashenveil_oracle_hint
-    position: [8, 4]
+    position: [9, 5]
     sprite: media/sprites/npc/village_female_person_elder_matron.tsx
     default_facing: down
     interaction_range: 2.5

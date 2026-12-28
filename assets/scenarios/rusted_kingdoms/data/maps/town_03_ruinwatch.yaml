@@ -34,14 +34,14 @@ npcs:
   - id: ruinwatch_scholar
     name: "Emeth"
     dialogue: ruinwatch_scholar_hint
-    position: [18, 27]
+    position: [19, 28]
     sprite: media/sprites/npc/wizard_blue_robed_mage.tsx
     default_facing: down
 
   - id: ruinwatch_archivist
     name: "Archivist Hesta"
     dialogue: ruinwatch_archivist
-    position: [12, 7]
+    position: [13, 8]
     sprite: media/sprites/npc/village_female_person_elder_matron.tsx
     default_facing: down
     animation:
@@ -51,7 +51,7 @@ npcs:
   - id: ruinwatch_mason
     name: "Mason Grote"
     dialogue: ruinwatch_mason
-    position: [26, 7]
+    position: [27, 8]
     sprite: media/sprites/npc/village_male_person_older_villager.tsx
     default_facing: left
     animation:
@@ -61,7 +61,7 @@ npcs:
   - id: ruinwatch_pilgrim
     name: "Sela"
     dialogue: ruinwatch_pilgrim
-    position: [33, 15]
+    position: [34, 16]
     sprite: media/sprites/npc/village_female_person_long_hair_green_skirt.tsx
     default_facing: down
     animation:
@@ -72,7 +72,7 @@ npcs:
   - id: ruinwatch_digger
     name: "Ferd"
     dialogue: ruinwatch_digger
-    position: [3, 23]
+    position: [4, 24]
     sprite: media/sprites/npc/rogue_hooded_rogue.tsx
     default_facing: right
     animation:

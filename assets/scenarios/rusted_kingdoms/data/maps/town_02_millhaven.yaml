@@ -28,7 +28,7 @@ npcs:
   - id: millhaven_elder
     name: "Elder Corwin"
     dialogue: millhaven_elder_hint
-    position: [8, 19]
+    position: [9, 20]
     sprite: media/sprites/npc/village_male_person_older_villager.tsx
     default_facing: down
     animation:
@@ -38,7 +38,7 @@ npcs:
   - id: reiya
     name: "Reiya"
     dialogue: reiya_join
-    position: [14, 22]
+    position: [15, 23]
     sprite: media/sprites/party/03_reiya_walk.tsx
     default_facing: left
     present:
@@ -51,7 +51,7 @@ npcs:
   - id: millhaven_baker
     name: "Senna"
     dialogue: millhaven_baker
-    position: [25, 19]
+    position: [26, 20]
     sprite: media/sprites/npc/village_female_person_apron_keeper.tsx
     default_facing: down
     animation:
@@ -62,7 +62,7 @@ npcs:
   - id: millhaven_granary
     name: "Weck"
     dialogue: millhaven_granary
-    position: [31, 24]
+    position: [31, 25]
     sprite: media/sprites/npc/village_male_person_field_hand.tsx
     default_facing: left
     animation:
@@ -73,7 +73,7 @@ npcs:
   - id: millhaven_carter
     name: "Hobb"
     dialogue: millhaven_carter
-    position: [20, 25]
+    position: [21, 26]
     sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
     default_facing: down
     animation:
@@ -84,7 +84,7 @@ npcs:
   - id: millhaven_gossip
     name: "Prue"
     dialogue: millhaven_gossip
-    position: [7, 25]
+    position: [8, 26]
     sprite: media/sprites/npc/village_female_person_headscarf_neighbor.tsx
     default_facing: right
     animation:

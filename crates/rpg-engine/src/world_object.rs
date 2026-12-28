@@ -751,7 +751,7 @@ mod tests {
             sign_tiles(&map, &manifest.signs),
             [
                 Position::new(16, 4),
-                Position::new(19, 16),
+                Position::new(22, 15),
                 Position::new(27, 11)
             ]
         );

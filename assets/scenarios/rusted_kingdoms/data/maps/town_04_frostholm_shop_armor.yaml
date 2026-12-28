@@ -5,7 +5,7 @@ npcs:
   - id: armor_shop_keeper
     name: Ylva
     dialogue: armor_shop_frostholm
-    position: [1, 4]
+    position: [2, 5]
     sprite: media/sprites/npc/farmer_male_base.tsx
     default_facing: right
     interaction_range: 3.5

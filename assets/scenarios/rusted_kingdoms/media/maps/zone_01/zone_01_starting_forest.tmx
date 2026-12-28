@@ -60,7 +60,7 @@
      <properties>
       <property name="target_map" value="town_01_ardel"/>
       <property name="target_position_x" type="int" value="20"/>
-      <property name="target_position_y" type="int" value="17"/>
+      <property name="target_position_y" type="int" value="15"/>
      </properties>
     </object>
    </objectgroup>

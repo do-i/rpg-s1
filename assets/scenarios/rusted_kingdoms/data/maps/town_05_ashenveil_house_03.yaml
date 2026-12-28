@@ -5,9 +5,7 @@ npcs:
 - id: ashenveil_house_03
   name: Elin
   dialogue: ashenveil_house_03
-  position:
-  - 8
-  - 5
+  position: [9, 6]
   sprite: media/sprites/npc/village_female_person_practical_pants.tsx
   default_facing: down
   animation:

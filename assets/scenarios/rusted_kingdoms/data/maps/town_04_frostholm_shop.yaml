@@ -39,7 +39,7 @@ npcs:
   - id: apothecary
     name: "Bryn"
     dialogue: apothecary_frostholm
-    position: [8, 3]
+    position: [9, 4]
     sprite: media/sprites/npc/female_wiz_01.tsx
     default_facing: down
     interaction_range: 2.5
@@ -49,7 +49,7 @@ npcs:
   - id: item_shop_keeper
     name: "Ingrid"
     dialogue: item_shop_frostholm
-    position: [6, 3]
+    position: [7, 4]
     sprite: media/sprites/npc/merchant_base.tsx
     default_facing: down
     interaction_range: 2.5

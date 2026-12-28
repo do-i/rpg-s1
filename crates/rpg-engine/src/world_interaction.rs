@@ -1844,7 +1844,7 @@ mod tests {
         for (map_id, position, expected_line) in [
             (
                 "town_01_ardel",
-                Position::new(19, 16),
+                Position::new(22, 15),
                 "Notice Board — Ardel Village",
             ),
             (

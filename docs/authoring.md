@@ -337,14 +337,13 @@ Restart after adding files so the scenario inventory discovers them.
 
 ## NPCs
 
-**Position.** `position` in map YAML anchors the top-left of a 64×64 sprite, not its
-feet. Its 20×18 collision box starts 22 pixels right and 41 pixels down from that
-anchor, so its center occupies tile `[x + 1, y + 1]`. To place an NPC on floor tile
-`[x, y]`, author `[x - 1, y - 1]` and check all four box corners against the map. The
-box spans two tile columns, so checking only its center can miss furniture.
-For an NPC that stands still, optional `pixel_offset: [right, down]` shifts it in pixels.
-`[16, 0]` centers the box on one tile column; without it, two NPCs cannot seal a two-tile
-opening. See the guards in `town_01_ardel.yaml`.
+**Position.** `position: [x, y]` in map YAML is the tile the NPC stands on, as shown in
+Tiled. Its 20×18 collision box is centered on that tile, and its 64×64 sprite rises above
+it, the same as the player. Choose a tile without collision, except for a keeper behind a
+counter. A wandering NPC starts there and stays within its `range`.
+
+Optional `pixel_offset: [right, down]` shifts an NPC in pixels. Use it only to center one
+on scenery two tiles wide, such as the paired torches in `zone_10_hearth_descent_01`.
 
 **Appearance.** Every NPC needs a visible face, so no full-face helmets. Prefer a
 sprite no other NPC on the map uses.

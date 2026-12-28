@@ -10,15 +10,11 @@ use crate::{
     scenario_spatial::{
         CardinalDirection, Position,
         collision_occupancy::CollisionOccupancy,
-        world_collision::{WorldCollision, character_collision_rect},
+        world_collision::{WorldCollision, character_collision_rect, character_top_left},
     },
     tile_coordinates::TILE_SIZE,
     tmx_ground_asset::world_entity_y_z,
-    world_player::{
-        CHARACTER_COLLISION_HEIGHT, CHARACTER_COLLISION_OFFSET_X, CHARACTER_COLLISION_OFFSET_Y,
-        CHARACTER_COLLISION_WIDTH, CHARACTER_SPRITE_SIZE, CharacterCollisionRect, WorldPlayer,
-        WorldPlayerMotion,
-    },
+    world_player::{CHARACTER_SPRITE_SIZE, CharacterCollisionRect, WorldPlayer, WorldPlayerMotion},
 };
 
 use super::{
@@ -290,12 +286,7 @@ pub(super) fn enemy_blocked(
 }
 
 pub(super) fn enemy_top_left(position: Position) -> Vec2 {
-    Vec2::new(
-        position.x as f32 * TILE_SIZE as f32 + TILE_SIZE as f32 / 2.0
-            - (CHARACTER_COLLISION_OFFSET_X + CHARACTER_COLLISION_WIDTH / 2.0),
-        position.y as f32 * TILE_SIZE as f32 + TILE_SIZE as f32 / 2.0
-            - (CHARACTER_COLLISION_OFFSET_Y + CHARACTER_COLLISION_HEIGHT / 2.0),
-    )
+    character_top_left(position)
 }
 
 pub(super) fn enemy_collision_rect(top_left: Vec2) -> CharacterCollisionRect {

@@ -5,9 +5,7 @@ npcs:
 - id: mc_shop_keeper
   name: Orrin
   dialogue: mc_shop_intro
-  position:
-  - 4
-  - 3
+  position: [5, 4]
   sprite: media/sprites/npc/merchant_wealthy_bowler.tsx
   default_facing: down
   interaction_range: 3.0

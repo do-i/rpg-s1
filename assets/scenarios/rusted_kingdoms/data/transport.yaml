@@ -139,7 +139,7 @@ regions:
       - { id: zone_10_hearth_core }
 
 fly_anchors:
-  - { id: ardel, name: Ardel, region: heartlands, map: town_01_ardel, position: [20, 17] }
+  - { id: ardel, name: Ardel, region: heartlands, map: town_01_ardel, position: [20, 15] }
   - { id: millhaven, name: Millhaven, region: plains, map: town_02_millhaven, position: [9, 25] }
   - { id: harborgate, name: Harborgate, region: harborgate, map: town_03_harborgate, position: [35, 26] }
   - { id: ruinwatch, name: Ruinwatch, region: ruinwatch, map: town_03_ruinwatch, position: [9, 25] }
@@ -150,7 +150,7 @@ fly_anchors:
   - { id: final_stronghold, name: Final Stronghold, region: stronghold, map: zone_10_final_stronghold, position: [2, 60] }
 
 sail_berths:
-  - { id: ardel_landing, name: Ardel Landing, region: heartlands, map: town_01_ardel, position: [20, 17] }
+  - { id: ardel_landing, name: Ardel Landing, region: heartlands, map: town_01_ardel, position: [20, 15] }
   - { id: millhaven_lock, name: Millhaven Lock, region: plains, map: town_02_millhaven, position: [9, 25] }
   - { id: harborgate, name: Harborgate, region: harborgate, map: town_03_harborgate, position: [35, 26] }
   - { id: ruinwatch_ferry, name: Ruinwatch Ferry, region: ruinwatch, map: town_03_ruinwatch, position: [9, 25] }

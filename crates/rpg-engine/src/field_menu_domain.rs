@@ -2241,7 +2241,7 @@ pub(crate) mod tests {
         );
 
         // Towns first (by warp_order), then world zones (by warp_order); landing tiles are the
-        // (20, 17) / (28, 1) / (2, 1) / (19, 39) incoming-portal positions authored elsewhere in
+        // (20, 15) / (28, 1) / (2, 1) / (19, 39) incoming-portal positions authored elsewhere in
         // the scenario, not each map's own spawn point.
         assert_eq!(
             destinations
@@ -2254,7 +2254,7 @@ pub(crate) mod tests {
                 ))
                 .collect::<Vec<_>>(),
             vec![
-                ("town_01_ardel", true, 10, Position::new(20, 17)),
+                ("town_01_ardel", true, 10, Position::new(20, 15)),
                 ("town_02_millhaven", true, 40, Position::new(19, 39)),
                 ("zone_01_starting_forest", false, 20, Position::new(28, 1)),
                 ("zone_02_open_plains", false, 30, Position::new(2, 1)),
@@ -2269,7 +2269,7 @@ pub(crate) mod tests {
                 .find(|destination| destination.map_id == "town_01_ardel")
                 .unwrap()
                 .position,
-            Position::new(20, 17)
+            Position::new(20, 15)
         );
     }
 

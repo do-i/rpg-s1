@@ -89,16 +89,8 @@ pub(crate) struct WorldPlayerMotion {
 
 impl WorldPlayerMotion {
     pub(crate) fn from_tile(tile: crate::scenario_spatial::Position) -> Self {
-        let collision_center = Vec2::new(
-            tile.x as f32 * MAP_TILE_WIDTH as f32 + MAP_TILE_WIDTH as f32 / 2.0,
-            tile.y as f32 * MAP_TILE_HEIGHT as f32 + MAP_TILE_HEIGHT as f32 / 2.0,
-        );
         Self {
-            top_left: collision_center
-                - Vec2::new(
-                    CHARACTER_COLLISION_OFFSET_X + CHARACTER_COLLISION_WIDTH / 2.0,
-                    CHARACTER_COLLISION_OFFSET_Y + CHARACTER_COLLISION_HEIGHT / 2.0,
-                ),
+            top_left: crate::scenario_spatial::world_collision::character_top_left(tile),
         }
     }
 

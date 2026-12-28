@@ -5,9 +5,7 @@ npcs:
 - id: ashenveil_house_02
   name: Tovin
   dialogue: ashenveil_house_02
-  position:
-  - 4
-  - 3
+  position: [5, 4]
   sprite: media/sprites/npc/village_male_person_plain_dark_hair.tsx
   default_facing: down
   animation:

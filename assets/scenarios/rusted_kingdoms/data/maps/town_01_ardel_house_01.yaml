@@ -6,7 +6,7 @@ npcs:
   - id: elder
     name: "Elder Elspeth"
     dialogue: elder_intro
-    position: [11, 4]
+    position: [11, 5]
     sprite: media/sprites/npc/elder_elspeth.tsx
     default_facing: up
     animation:

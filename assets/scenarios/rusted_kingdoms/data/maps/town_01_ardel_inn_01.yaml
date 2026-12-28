@@ -9,7 +9,7 @@ npcs:
   - id: inn_keeper
     name: "Berta"
     dialogue: inn_ardel
-    position: [5, 4]
+    position: [6, 5]
     sprite: media/sprites/npc/female_blue_01.tsx
     default_facing: down
     interaction_range: 2.5
@@ -20,7 +20,7 @@ npcs:
   - id: ardel_foreman
     name: "Oswin"
     dialogue: ardel_foreman
-    position: [8, 4]
+    position: [9, 5]
     sprite: media/sprites/npc/village_male_person_older_villager.tsx
     default_facing: down
 
@@ -28,13 +28,13 @@ npcs:
   - id: ardel_young_woman
     name: Young Woman
     dialogue: ardel_house_kitchen
-    position: [12, 4]
+    position: [12, 5]
     sprite: media/sprites/npc/village_female_person_apron_keeper.tsx
     default_facing: down
 
   - id: ardel_young_man
     name: Young Man
     dialogue: ardel_house_dining
-    position: [14, 5]
+    position: [15, 6]
     sprite: media/sprites/npc/village_male_person_plain_dark_hair.tsx
     default_facing: left

@@ -10,7 +10,7 @@ enemy_spawn:
 npcs:
   - id: foothills_trailhand
     name: "Trailhand Corin"
-    position: [19, 39]
+    position: [19, 40]
     dialogue: foothills_trailhand
     sprite: media/sprites/npc/male_sword_fighter_axe_fighter.tsx
     default_facing: down

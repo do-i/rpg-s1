@@ -10,7 +10,7 @@ enemy_spawn:
 npcs:
   - id: foothills_shelf_lookout
     name: "Lookout Mara"
-    position: [60, 14]
+    position: [61, 15]
     dialogue: foothills_shelf_lookout
     sprite: media/sprites/npc/archer_recurve_scout.tsx
     default_facing: down

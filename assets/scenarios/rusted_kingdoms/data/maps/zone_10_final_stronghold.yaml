@@ -15,14 +15,15 @@ npcs:
   - id: stronghold_portcullis
     name: Stronghold Portcullis
     type: gate
-    position: [44, 13]
+    position: [45, 14]
+    pixel_offset: [-16, 2]
     sprite: media/tilesets/final_stronghold/portcullis.tsx
     present:
       excludes: [boss_zone10_defeated]
 
   - id: stronghold_deserter
     name: "Deserter Roque"
-    position: [39, 19]
+    position: [40, 20]
     dialogue: stronghold_deserter
     sprite: media/sprites/npc/male_sword_fighter_axe_fighter.tsx
     default_facing: down

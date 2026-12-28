@@ -46,7 +46,7 @@ npcs:
     availability: 0.30
     dialogue: guide_ardel
     excuses: guide_excuses
-    position: [5, 6]
+    position: [5, 7]
     sprite: media/sprites/npc/teen_wiz_01.tsx
     default_facing: down
     animation:
@@ -57,7 +57,7 @@ npcs:
   - id: ardel_smith
     name: "Bram"
     dialogue: ardel_smith
-    position: [20, 6]
+    position: [21, 7]
     sprite: media/sprites/npc/male_sword_fighter_axe_fighter.tsx
     default_facing: down
     animation:
@@ -67,7 +67,7 @@ npcs:
   - id: ardel_apprentice
     name: "Tomas"
     dialogue: ardel_apprentice
-    position: [24, 10]
+    position: [24, 11]
     sprite: media/sprites/npc/teen_halfmessy_01.tsx
     default_facing: left
     animation:
@@ -78,14 +78,14 @@ npcs:
   - id: ardel_fisherman
     name: "Old Marn"
     dialogue: ardel_fisherman
-    position: [3, 8]
+    position: [4, 9]
     sprite: media/sprites/npc/male_old_02.tsx
     default_facing: right
 
   - id: ardel_child
     name: "Pip"
     dialogue: ardel_child
-    position: [15, 8]
+    position: [15, 9]
     sprite: media/sprites/npc/village_female_person_basket_carrier.tsx
     default_facing: down
     animation:
@@ -99,7 +99,7 @@ npcs:
     name: Broken Cart
     type: gate
     dialogue: ardel_cart
-    position: [28, 11]
+    position: [29, 12]
     sprite: media/sprites/objects/broken_cart.tsx
     present:
       excludes: [sq_cart_done, npc_elise_joined, boss_zone01_defeated]
@@ -108,7 +108,7 @@ npcs:
     name: Broken Cart
     type: gate
     dialogue: ardel_cart
-    position: [31, 14]
+    position: [32, 15]
     sprite: media/sprites/objects/broken_cart.tsx
     present:
       requires: [sq_cart_done]
@@ -116,7 +116,7 @@ npcs:
   - id: ardel_carter_waiting
     name: "Wat"
     dialogue: ardel_carter
-    position: [25, 12]
+    position: [26, 13]
     sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
     default_facing: up
     present:
@@ -125,20 +125,19 @@ npcs:
   - id: ardel_carter_aside
     name: "Wat"
     dialogue: ardel_carter
-    position: [33, 14]
+    position: [34, 15]
     sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
     default_facing: left
     present:
       requires: [sq_cart_done]
 
-  # Gate 2 (Side-Step): two guards look out over the south road. The offsets centre each one on a
-  # tile of the two-tile exit, which leaves no gap; afterwards they stand apart at the posts.
+  # Gate 2 (Side-Step): two guards look out over the south road. One per
+  # tile of the two-tile road leaves no gap; afterwards each steps one tile sideways.
   - id: ardel_guard_rowan_blocking
     name: "Guard Rowan"
     type: gate
     dialogue: ardel_guard
-    position: [19, 17]
-    pixel_offset: [16, 0]
+    position: [20, 16]
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
     default_facing: down
     present:
@@ -148,8 +147,7 @@ npcs:
     name: "Guard Brenna"
     type: gate
     dialogue: ardel_guard
-    position: [20, 17]
-    pixel_offset: [16, 0]
+    position: [21, 16]
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
     default_facing: down
     present:
@@ -159,8 +157,7 @@ npcs:
     name: "Guard Rowan"
     type: gate
     dialogue: ardel_guard
-    position: [19, 17]
-    pixel_offset: [-8, 0]
+    position: [19, 16]
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
     default_facing: down
     present:
@@ -170,8 +167,7 @@ npcs:
     name: "Guard Brenna"
     type: gate
     dialogue: ardel_guard
-    position: [21, 17]
-    pixel_offset: [8, 0]
+    position: [22, 16]
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
     default_facing: down
     present:

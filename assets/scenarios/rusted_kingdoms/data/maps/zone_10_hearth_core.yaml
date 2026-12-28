@@ -10,7 +10,7 @@ bgm: zone.hearth
 npcs:
   - id: hearth
     name: "The Hearth"
-    position: [31, 19]
+    position: [31, 20]
     dialogue: hearth_final_choice
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
     default_facing: down

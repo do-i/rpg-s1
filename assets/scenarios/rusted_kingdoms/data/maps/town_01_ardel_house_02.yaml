@@ -6,7 +6,7 @@ npcs:
   - id: elise
     name: "Elise"
     dialogue: elise_join
-    position: [6, 4]
+    position: [6, 5]
     sprite: media/sprites/party/02_elise_walk.tsx
     default_facing: down
     present:

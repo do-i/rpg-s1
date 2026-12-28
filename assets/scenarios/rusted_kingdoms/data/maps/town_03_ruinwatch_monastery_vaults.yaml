@@ -6,7 +6,7 @@ npcs:
   - id: jep
     name: "Jep"
     dialogue: jep_join
-    position: [19, 8]
+    position: [20, 9]
     sprite: media/sprites/party/04_jep_walk.tsx
     default_facing: right
     present:

@@ -14,7 +14,7 @@ use crate::{
     scenario_spatial::{
         CardinalDirection, Position,
         collision_occupancy::CollisionOccupancy,
-        world_collision::{WorldCollision, character_collision_rect},
+        world_collision::{WorldCollision, character_collision_rect, character_top_left},
     },
     tile_coordinates::TILE_SIZE,
     tmx_ground_asset::world_entity_y_z,
@@ -173,16 +173,11 @@ impl crate::world_publication::PublicationFixture for WorldActorState {
 
 /// One live, present NPC. Tile occupancy is authoritative for grid interaction and collision.
 ///
-/// NPC sprites sit on the authored tile corner (`top_left = tile * TILE_SIZE`, no collision
-/// centring). The player and enemies instead centre their collision box on the tile (see
-/// `character_top_left`), so an NPC's collision box (`top_left + (22, 41)`, 20x18) lands about
-/// one tile south-east of its authored tile.
-///
-/// - `origin` is the authored anchor tile (`npc.position` from the map YAML). It is fixed after
-///   spawn, and wander target selection re-centres on it (see `pick_wander_target`).
+/// - `origin` is the authored tile (`npc.position` from the map YAML), the tile the NPC stands
+///   on. It is fixed after spawn, and wander target selection re-centres on it (see
+///   `pick_wander_target`).
 /// - `position` is the tile the collision box occupies, `tile_from_top_left(top_left)`, recomputed
-///   at spawn and after every wander step so both call sites agree. For an unmoved NPC it is
-///   `origin + (1, 1)`, not the authored tile.
+///   at spawn and after every wander step.
 #[derive(Component, Debug)]
 pub(crate) struct WorldNpc {
     map_id: String,
@@ -220,9 +215,7 @@ impl WorldNpc {
         self.position
     }
 
-    /// The pixel position used for interaction facing/range checks. Since
-    /// `top_left` already stores that same uncentered origin (see the type doc), this is just
-    /// `top_left` — no compensating offset needed.
+    /// The pixel position used for interaction facing/range checks: the sprite's top-left.
     pub(crate) fn source_pixel_position(&self) -> Vec2 {
         self.top_left
     }
@@ -431,7 +424,7 @@ fn drive_world_actor_load(
     state.status = WorldActorStatus::Spawned;
 }
 
-/// Where an authored NPC's sprite starts: its tile corner plus its optional pixel offset.
+/// Where an authored NPC's sprite starts: standing on its tile, plus its optional pixel offset.
 fn npc_top_left(npc: &NpcMetadata) -> Vec2 {
     character_top_left(npc.position)
         + Vec2::new(npc.pixel_offset.x as f32, npc.pixel_offset.y as f32)
@@ -726,20 +719,6 @@ fn tile_from_top_left(top_left: Vec2) -> Position {
     )
 }
 
-/// An NPC's sprite top-left for an authored tile: the *plain* tile corner, `tile * TILE_SIZE`,
-/// with no collision centering. The sprite is blitted directly at that
-/// corner. This is deliberately *not* the player/enemy formula
-/// (`world_player::character_top_left`, `world_encounter::simulation::enemy_top_left`), which centers the
-/// collision box on the tile instead — players and NPCs use two different
-/// placement conventions, and applying the player's formula to NPCs would render them a tile
-/// too high/left.
-fn character_top_left(position: Position) -> Vec2 {
-    Vec2::new(
-        position.x as f32 * TILE_SIZE as f32,
-        position.y as f32 * TILE_SIZE as f32,
-    )
-}
-
 fn cleanup_world_actors(
     mut commands: Commands,
     actors: Query<Entity, With<WorldNpc>>,
@@ -819,8 +798,6 @@ mod tests {
             name: "Npc".into(),
             dialogue_id: "npc".into(),
             origin: Position::new(4, 4),
-            // Occupied tile, derived the same way spawn does — see the `WorldNpc` type doc. For
-            // an unmoved NPC this is `origin + (1, 1)`, not `origin` itself.
             position: tile_from_top_left(top_left),
             top_left,
             facing: CardinalDirection::Down,
@@ -836,8 +813,8 @@ mod tests {
         }
     }
 
-    /// A memory stands on the seam of two tiles, so open floor under it leaves room to
-    /// squeeze past. Its row and the tiles behind it must be solid, with open floor to the south.
+    /// Most memories stand on the seam between their tile and the one to its left
+    /// (`pixel_offset`), so open floor under one leaves room to squeeze past. Its row and the tiles behind it must be solid, with open floor to the south.
     #[test]
     fn hearth_memories_can_only_be_reached_from_the_south() {
         let package = crate::test_support::scenario_package_dir();
@@ -860,21 +837,21 @@ mod tests {
                 .find(|npc| npc.id.to_string().starts_with("memory_"))
                 .unwrap_or_else(|| panic!("{map} has no memory"));
             let Position { x, y } = memory.position;
-            for column in x - 1..=x + 2 {
+            for column in x - 2..=x + 1 {
                 assert_eq!(
-                    collision.is_blocked(column, y + 1),
+                    collision.is_blocked(column, y),
                     Some(true),
                     "{map}: open beside the memory at column {column}"
                 );
             }
-            for column in x..=x + 1 {
+            for column in x - 1..=x {
                 assert_eq!(
-                    collision.is_blocked(column, y),
+                    collision.is_blocked(column, y - 1),
                     Some(true),
                     "{map}: open behind the memory at column {column}"
                 );
                 assert_eq!(
-                    collision.is_blocked(column, y + 2),
+                    collision.is_blocked(column, y + 1),
                     Some(false),
                     "{map}: no floor south of the memory at column {column}"
                 );
@@ -1021,11 +998,12 @@ mod tests {
 
     #[test]
     fn two_guards_seal_the_south_exit_until_they_step_apart() {
-        // Any x on the guards' row that a player's 20px box fits through.
-        let row = 18 * TILE_SIZE + 9;
+        // Any x where a player's box fits while straddling the guards' row and the fence row
+        // below it. Everyone heading south passes this line.
+        let row = 17 * TILE_SIZE - 9;
         let gaps = |flags: &[&str]| {
             let clear = ardel_clearance(flags);
-            (18 * TILE_SIZE..23 * TILE_SIZE)
+            (18 * TILE_SIZE..24 * TILE_SIZE)
                 .filter(|x| clear(*x, row))
                 .collect::<Vec<_>>()
         };
@@ -1072,7 +1050,7 @@ mod tests {
             .iter()
             .find(|npc| npc.id == "reiya")
             .expect("reiya is present under fresh flags");
-        assert_eq!(reiya.position, Position::new(14, 22));
+        assert_eq!(reiya.position, Position::new(15, 23));
 
         // Starting Act II does not itself gate Reiya's presence; she stays until recruited.
         let act2 = RuntimeFlags::from_bootstrap(["story_act2_started"]);
@@ -1121,7 +1099,7 @@ mod tests {
                     npc.dialogue.as_deref().unwrap_or_default()
                 ))
                 .collect::<Vec<_>>(),
-            [("inn_keeper", Position::new(8, 4), "inn_millhaven")]
+            [("inn_keeper", Position::new(8, 5), "inn_millhaven")]
         );
         assert_eq!(
             present_npcs(&mill, &RuntimeFlags::default())
@@ -1132,7 +1110,7 @@ mod tests {
                     npc.dialogue.as_deref().unwrap_or_default()
                 ))
                 .collect::<Vec<_>>(),
-            [("millhaven_miller", Position::new(5, 5), "millhaven_miller")]
+            [("millhaven_miller", Position::new(6, 6), "millhaven_miller")]
         );
 
         let weapon = millhaven_interior_metadata("town_02_millhaven_shop_weapon");
@@ -1146,25 +1124,25 @@ mod tests {
             (
                 &shop,
                 "item_shop_keeper",
-                Position::new(9, 4),
+                Position::new(9, 5),
                 "item_shop_millhaven",
             ),
             (
                 &weapon,
                 "weapon_shop_keeper",
-                Position::new(6, 4),
+                Position::new(7, 5),
                 "weapon_shop_millhaven",
             ),
             (
                 &armor,
                 "armor_shop_keeper",
-                Position::new(1, 4),
+                Position::new(2, 5),
                 "armor_shop_millhaven",
             ),
             (
                 &magic,
                 "mc_shop_keeper",
-                Position::new(4, 3),
+                Position::new(5, 4),
                 "mc_shop_intro",
             ),
         ];
@@ -1228,24 +1206,24 @@ mod tests {
             ]),
         ] {
             let mut outside = vec![
-                ("harborgate_dockhand", 14, 11, "harborgate_dockhand"),
-                ("harborgate_clerk", 12, 7, "harborgate_clerk"),
-                ("harborgate_stevedore", 35, 41, "harborgate_stevedore"),
-                ("harborgate_sailor", 32, 44, "harborgate_sailor"),
-                ("harborgate_fishwife", 5, 16, "harborgate_fishwife"),
+                ("harborgate_dockhand", 15, 12, "harborgate_dockhand"),
+                ("harborgate_clerk", 13, 8, "harborgate_clerk"),
+                ("harborgate_stevedore", 35, 42, "harborgate_stevedore"),
+                ("harborgate_sailor", 33, 45, "harborgate_sailor"),
+                ("harborgate_fishwife", 6, 17, "harborgate_fishwife"),
             ];
             let mut inside = vec![
-                ("quarantine_priestess", 8, 4, "harborgate_priestess"),
-                ("quarantine_patient", 14, 5, "harborgate_patient"),
+                ("quarantine_priestess", 8, 5, "harborgate_priestess"),
+                ("quarantine_patient", 14, 6, "harborgate_patient"),
             ];
             if flags.is_set("story_act3_started") {
-                outside.push(("harborgate_lys", 27, 15, "harborgate_lys"));
+                outside.push(("harborgate_lys", 28, 16, "harborgate_lys"));
             } else {
-                outside.push(("harborgate_watch", 23, 13, "harborgate_watch"));
-                outside.push(("harborgate_seal", 23, 15, "harborgate_seal"));
-                inside.push(("harborgate_lys", 3, 5, "harborgate_lys"));
+                outside.push(("harborgate_watch", 24, 14, "harborgate_watch"));
+                outside.push(("harborgate_seal", 24, 16, "harborgate_seal"));
+                inside.push(("harborgate_lys", 3, 6, "harborgate_lys"));
             }
-            inside.push(("harborgate_orrin", 11, 4, "harborgate_orrin"));
+            inside.push(("harborgate_orrin", 12, 5, "harborgate_orrin"));
             for (metadata, expected) in [(&town, outside), (&ward, inside)] {
                 let observed = present_npcs(metadata, &flags)
                     .into_iter()
@@ -1272,25 +1250,25 @@ mod tests {
             (
                 "town_03_harborgate_shop_item",
                 "item_shop_keeper",
-                Position::new(9, 4),
+                Position::new(9, 5),
                 "item_shop_harborgate",
             ),
             (
                 "town_03_harborgate_shop_weapon",
                 "weapon_shop_keeper",
-                Position::new(6, 4),
+                Position::new(7, 5),
                 "weapon_shop_harborgate",
             ),
             (
                 "town_03_harborgate_shop_armor",
                 "armor_shop_keeper",
-                Position::new(1, 4),
+                Position::new(2, 5),
                 "armor_shop_harborgate",
             ),
             (
                 "town_03_harborgate_shop_mc",
                 "mc_shop_keeper",
-                Position::new(4, 3),
+                Position::new(5, 4),
                 "mc_shop_intro",
             ),
         ];
@@ -1367,21 +1345,21 @@ mod tests {
         let expected = [
             (
                 "ruinwatch_scholar",
-                Position::new(18, 27),
+                Position::new(19, 28),
                 "ruinwatch_scholar_hint",
             ),
             (
                 "ruinwatch_archivist",
-                Position::new(12, 7),
+                Position::new(13, 8),
                 "ruinwatch_archivist",
             ),
-            ("ruinwatch_mason", Position::new(26, 7), "ruinwatch_mason"),
+            ("ruinwatch_mason", Position::new(27, 8), "ruinwatch_mason"),
             (
                 "ruinwatch_pilgrim",
-                Position::new(33, 15),
+                Position::new(34, 16),
                 "ruinwatch_pilgrim",
             ),
-            ("ruinwatch_digger", Position::new(3, 23), "ruinwatch_digger"),
+            ("ruinwatch_digger", Position::new(4, 24), "ruinwatch_digger"),
         ];
 
         for flags in [
@@ -1403,10 +1381,10 @@ mod tests {
     fn presence_conditions_keep_ruinwatch_inn_and_shop_service_rosters_ungated() {
         let inn = ruinwatch_metadata("town_03_ruinwatch_inn");
         let shop = ruinwatch_metadata("town_03_ruinwatch_shop");
-        let expected_inn = [("inn_keeper", Position::new(8, 4), "inn_ruinwatch")];
+        let expected_inn = [("inn_keeper", Position::new(8, 5), "inn_ruinwatch")];
         let expected_shop = [(
             "item_shop_keeper",
-            Position::new(6, 4),
+            Position::new(7, 5),
             "item_shop_ruinwatch",
         )];
 
@@ -1425,25 +1403,25 @@ mod tests {
                 (
                     "town_03_ruinwatch_shop_weapon",
                     "weapon_shop_keeper",
-                    Position::new(6, 4),
+                    Position::new(7, 5),
                     "weapon_shop_ruinwatch",
                 ),
                 (
                     "town_03_ruinwatch_shop_armor",
                     "armor_shop_keeper",
-                    Position::new(1, 4),
+                    Position::new(2, 5),
                     "armor_shop_ruinwatch",
                 ),
                 (
                     "town_03_ruinwatch_shop_mc",
                     "mc_shop_keeper",
-                    Position::new(4, 3),
+                    Position::new(5, 4),
                     "mc_shop_intro",
                 ),
                 (
                     "town_03_ruinwatch_shop_apothecary",
                     "apothecary",
-                    Position::new(6, 4),
+                    Position::new(6, 5),
                     "apothecary_ruinwatch",
                 ),
             ] {
@@ -1451,7 +1429,7 @@ mod tests {
                 let mut expected = vec![(keeper, position, dialogue)];
                 if map == "town_03_ruinwatch_shop_weapon" {
                     // The forge's smith works the back of the weapon shop.
-                    expected.push(("smith", Position::new(11, 4), "forge_ruinwatch"));
+                    expected.push(("smith", Position::new(11, 5), "forge_ruinwatch"));
                 }
                 assert_eq!(observed_npcs(&metadata, &flags), expected);
             }
@@ -1461,7 +1439,7 @@ mod tests {
     #[test]
     fn presence_conditions_remove_jep_from_the_monastery_vaults_only_after_recruitment() {
         let metadata = ruinwatch_metadata("town_03_ruinwatch_monastery_vaults");
-        let expected = [("jep", Position::new(19, 8), "jep_join")];
+        let expected = [("jep", Position::new(20, 9), "jep_join")];
 
         assert_eq!(observed_npcs(&metadata, &RuntimeFlags::default()), expected);
         assert_eq!(
@@ -1540,9 +1518,8 @@ mod tests {
         assert!(actor.top_left.x > start.x);
         assert!(actor.top_left.x < start.x + TILE_SIZE as f32);
         assert_eq!(actor.top_left.y, start.y);
-        // Occupied tile is `origin + (1, 1)` under the NPC placement convention (see the
-        // `WorldNpc` type doc); the tiny sub-tile move here doesn't cross into a new one.
-        assert_eq!(actor.position, Position::new(5, 5));
+        // The tiny sub-tile move doesn't cross into a new tile.
+        assert_eq!(actor.position, Position::new(4, 4));
         assert_eq!(actor.facing, CardinalDirection::Right);
         assert!(actor.wander_target.is_some());
     }
@@ -1622,62 +1599,21 @@ mod tests {
         ));
     }
 
-    /// Pins the placement convention documented on `WorldNpc` against the exact pixel
-    /// values for an authored NPC tile, verifying render, collision,
-    /// and interaction geometry all agree. This is the regression test for the "NPCs render one
-    /// cell too high" bug: applying the player's collision-centered
-    /// formula to NPCs (`tile*32 - 16, tile*32 - 34`) shifts the drawn sprite up/left of
-    /// the authored tile.
+    /// An NPC stands on the tile its map file names, exactly where the player would.
     #[test]
-    fn npc_top_left_render_and_collision_match_source_pixel_values() {
-        let tile = Position::new(6, 9);
-        let top_left = character_top_left(tile);
-
-        // `Npc._origin_px = tile_x * tile_size; _origin_py = tile_y * tile_size` — the plain tile
-        // corner, no collision centering.
-        assert_eq!(top_left, Vec2::new(6.0 * 32.0, 9.0 * 32.0));
-
-        // `Npc.render` blits the scaled 64x64 sprite's top-left at `(_px, _py)`, so the sprite
-        // center — what the `Transform` uses — is the top-left plus half the sprite size.
-        let render_center = top_left + Vec2::splat(CHARACTER_SPRITE_SIZE / 2.0);
-        assert_eq!(render_center, top_left + Vec2::new(32.0, 32.0));
-
-        // `Npc.collision_rect = (_px + 22, _py + 41, 20, 18)`.
-        let collision_rect = character_collision_rect(top_left);
-        assert_eq!(collision_rect.x, top_left.x + 22.0);
-        assert_eq!(collision_rect.y, top_left.y + 41.0);
-        assert_eq!(collision_rect.width, 20.0);
-        assert_eq!(collision_rect.height, 18.0);
-
-        // `Npc.pixel_position` (used for interaction facing/range checks, e.g.
-        // `world_map_logic.try_interact`) is `(_px, _py)` — i.e. exactly `top_left`. This is also
-        // the value the *old*, buggy `character_top_left` produced after
-        // `source_pixel_position`'s now-deleted compensating offset (`+16, +34`) was added back
-        // on, so interaction selection is unchanged by this fix even though rendering moved.
-        let npc = WorldNpc {
-            map_id: "invented".into(),
-            name: "Npc".into(),
-            dialogue_id: "npc".into(),
-            origin: tile,
-            position: tile_from_top_left(top_left),
-            top_left,
-            facing: CardinalDirection::Down,
-            default_facing: CardinalDirection::Down,
-            mode: NpcAnimationMode::Still,
-            speed: 1.0,
-            range: 2,
-            interaction_range: 1.5,
-            frame: 0,
-            frame_elapsed: 0.0,
-            wander_pause: 0.0,
-            wander_target: None,
+    fn npc_stands_centred_on_its_authored_tile_like_the_player() {
+        let npc_at = |extra: &str| -> NpcMetadata {
+            scenario_yaml::from_str(&format!("id: a\nname: A\nposition: [24, 4]\n{extra}")).unwrap()
         };
-        assert_eq!(npc.source_pixel_position(), top_left);
-
-        // `tile_from_top_left` — the tile the collision box occupies — lands one tile southeast
-        // of the authored anchor for an unmoved NPC, as the collision geometry implies (the
-        // collision rect's center sits near `_px + 32, _py + 50`). `WorldNpc::position` is seeded
-        // with exactly this value at spawn, so it agrees with what wander recomputes later.
-        assert_eq!(npc.tile_position(), Position::new(tile.x + 1, tile.y + 1));
+        let tile = Position::new(24, 4);
+        let top_left = npc_top_left(&npc_at(""));
+        assert_eq!(top_left, WorldPlayerMotion::from_tile(tile).top_left());
+        assert_eq!(tile_from_top_left(top_left), tile);
+        let body = character_collision_rect(top_left);
+        assert_eq!((body.x, body.y), (24.0 * 32.0 + 6.0, 4.0 * 32.0 + 7.0));
+        assert_eq!(
+            npc_top_left(&npc_at("pixel_offset: [-16, 2]")),
+            top_left + Vec2::new(-16.0, 2.0)
+        );
     }
 }

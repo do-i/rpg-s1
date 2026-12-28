@@ -724,7 +724,7 @@ fn starting_forest_portals_cover_the_ardel_return_and_reversible_plains_boundary
         destinations,
         [
             ("zone_02_open_plains", Position::new(58, 6)),
-            ("town_01_ardel", Position::new(20, 17)),
+            ("town_01_ardel", Position::new(20, 15)),
         ]
     );
     assert_eq!(

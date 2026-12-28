@@ -22,7 +22,7 @@ npcs:
   - id: hearth_warden
     name: The Ashen Warden
     type: gate
-    position: [46, 57]
+    position: [46, 58]
     dialogue: hearth_warden
     sprite: media/sprites/npc/plate_knight_mace_knight.tsx
     default_facing: down
@@ -31,7 +31,8 @@ npcs:
 
   - id: memory_elise
     name: "Elise, as she was"
-    position: [44, 8]
+    position: [45, 9]
+    pixel_offset: [-16, 2]
     # A still figure: Collision covers its own two floor cells, both sides and the pillars
     # behind it, and the short range leaves only the south side to talk from.
     interaction_range: 0.9

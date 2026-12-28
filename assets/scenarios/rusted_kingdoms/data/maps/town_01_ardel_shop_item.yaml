@@ -6,7 +6,7 @@ npcs:
   - id: item_shop_keeper
     name: "Wilkin"
     dialogue: item_shop_ardel
-    position: [6, 4]
+    position: [7, 5]
     sprite: media/sprites/npc/merchant_base.tsx
     default_facing: down
     interaction_range: 2.5

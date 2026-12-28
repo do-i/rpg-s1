@@ -5,7 +5,7 @@ bgm: zone.ruins
 npcs:
   - id: ruins_sanctum_penitent
     name: "The Penitent"
-    position: [47, 18]
+    position: [48, 19]
     dialogue: ruins_sanctum_penitent
     sprite: media/sprites/npc/plate_knight_open_helmet.tsx
     default_facing: down

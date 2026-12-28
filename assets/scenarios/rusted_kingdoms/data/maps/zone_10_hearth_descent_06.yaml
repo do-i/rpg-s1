@@ -10,7 +10,7 @@ bgm: zone.hearth
 npcs:
   - id: threshold_warden
     name: "The Ashen Warden"
-    position: [53, 25]
+    position: [53, 26]
     dialogue: hearth_threshold
     sprite: media/sprites/npc/knight_01.tsx
     default_facing: down

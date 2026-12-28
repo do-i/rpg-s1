@@ -5,9 +5,7 @@ npcs:
 - id: ashenveil_house_01
   name: Mara
   dialogue: ashenveil_house_01
-  position:
-  - 8
-  - 5
+  position: [9, 6]
   sprite: media/sprites/npc/village_female_person_elder_matron.tsx
   default_facing: down
   animation:

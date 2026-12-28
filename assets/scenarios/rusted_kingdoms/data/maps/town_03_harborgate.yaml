@@ -32,7 +32,7 @@ npcs:
   - id: harborgate_dockhand
     name: "Cobb"
     dialogue: harborgate_dockhand
-    position: [14, 11]
+    position: [15, 12]
     sprite: media/sprites/npc/village_male_person_market_runner.tsx
     default_facing: down
     animation:
@@ -43,7 +43,7 @@ npcs:
   - id: harborgate_clerk
     name: "Clerk Isolde"
     dialogue: harborgate_clerk
-    position: [12, 7]
+    position: [13, 8]
     sprite: media/sprites/npc/village_female_person_practical_pants.tsx
     default_facing: down
     animation:
@@ -53,14 +53,14 @@ npcs:
   - id: harborgate_stevedore
     name: "Brant"
     dialogue: harborgate_stevedore
-    position: [35, 41]
+    position: [35, 42]
     sprite: media/sprites/npc/male_sword_fighter_base.tsx
     default_facing: left
 
   - id: harborgate_sailor
     name: "Tam"
     dialogue: harborgate_sailor
-    position: [32, 44]
+    position: [33, 45]
     sprite: media/sprites/npc/man_01.tsx
     default_facing: down
     animation:
@@ -71,7 +71,7 @@ npcs:
   - id: harborgate_fishwife
     name: "Marla"
     dialogue: harborgate_fishwife
-    position: [5, 16]
+    position: [6, 17]
     sprite: media/sprites/npc/village_female_person_basket_carrier.tsx
     default_facing: right
 
@@ -79,7 +79,7 @@ npcs:
   - id: harborgate_watch
     name: Guild Watchman
     type: gate
-    position: [23, 13]
+    position: [24, 14]
     sprite: media/sprites/npc/plate_knight_open_helmet.tsx
     default_facing: left
     present:
@@ -88,14 +88,14 @@ npcs:
   - id: harborgate_seal
     name: Guild Seal
     type: gate
-    position: [23, 15]
+    position: [24, 16]
     sprite: media/tilesets/harborgate/quarantine_barrier.tsx
     present:
       excludes: [story_act3_started]
 
   - id: harborgate_lys
     name: Lys
-    position: [27, 15]
+    position: [28, 16]
     sprite: media/sprites/npc/village_female_person_headscarf_neighbor.tsx
     default_facing: left
     present:

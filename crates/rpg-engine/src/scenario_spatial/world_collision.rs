@@ -7,7 +7,8 @@ use crate::{
     game_state::GameState,
     scenario_inventory::ScenarioInventory,
     scenario_root::ScenarioRoot,
-    scenario_spatial::collision_occupancy::CollisionOccupancy,
+    scenario_spatial::{Position, collision_occupancy::CollisionOccupancy},
+    tile_coordinates::TILE_SIZE,
     tmx_ground_asset::TmxGroundAsset,
     world_player::{
         CHARACTER_COLLISION_HEIGHT, CHARACTER_COLLISION_OFFSET_X, CHARACTER_COLLISION_OFFSET_Y,
@@ -32,9 +33,7 @@ impl Plugin for WorldCollisionPlugin {
 
 /// Collision box of a character whose sprite top-left is `top_left` in source pixels.
 ///
-/// Anchoring is the caller's business: players and enemies keep a collision-centred `top_left`,
-/// NPCs keep the tile-corner one; both are the same uncentered sprite origin, so one fixed
-/// 20x18 box at (22, 41) from it serves all of them.
+/// [`character_top_left`] gives the `top_left` that centres this box on a tile.
 pub(crate) fn character_collision_rect(top_left: Vec2) -> CharacterCollisionRect {
     CharacterCollisionRect {
         x: top_left.x + CHARACTER_COLLISION_OFFSET_X,
@@ -42,6 +41,18 @@ pub(crate) fn character_collision_rect(top_left: Vec2) -> CharacterCollisionRect
         width: CHARACTER_COLLISION_WIDTH,
         height: CHARACTER_COLLISION_HEIGHT,
     }
+}
+
+/// Sprite top-left that centres a character's collision box on `tile`.
+///
+/// The player, enemies and NPCs all stand on their authored tile through this one rule.
+pub(crate) fn character_top_left(tile: Position) -> Vec2 {
+    Vec2::new(
+        (tile.x as f32 + 0.5) * TILE_SIZE as f32
+            - (CHARACTER_COLLISION_OFFSET_X + CHARACTER_COLLISION_WIDTH / 2.0),
+        (tile.y as f32 + 0.5) * TILE_SIZE as f32
+            - (CHARACTER_COLLISION_OFFSET_Y + CHARACTER_COLLISION_HEIGHT / 2.0),
+    )
 }
 
 #[derive(Clone, Resource, Default)]
