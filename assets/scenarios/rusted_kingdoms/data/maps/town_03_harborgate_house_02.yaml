@@ -7,6 +7,7 @@ npcs:
     dialogue: harborgate_house_young_resident
     position: [5, 4]
     sprite: media/sprites/npc/village_male_person_market_runner.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_niko.webp
     default_facing: down
     interaction_range: 1.5
     animation:

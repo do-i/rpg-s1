@@ -7,7 +7,7 @@ fn view(focus: CoreFocus, review: bool, quantity: u32) -> App {
     let mut game = game([]);
     let _ = game.repository_mut().add_item("mc_s", 100).unwrap();
     let mut state = ServiceUiState::default();
-    state.open(ServiceRequest::Shop(DialogueShopKind::MagicCore), None);
+    state.open(ServiceRequest::Shop(DialogueShopKind::MagicCore));
     state.selected = 1;
     state.core_shop.mode = CoreMode::RankUp;
     state.core_shop.focus = focus;
@@ -158,7 +158,7 @@ fn dialog_buttons_follow_a_rebound_confirm() {
     let mut game = game([]);
     let _ = game.repository_mut().add_item("mc_s", 100).unwrap();
     let mut state = ServiceUiState::default();
-    state.open(ServiceRequest::Shop(DialogueShopKind::MagicCore), None);
+    state.open(ServiceRequest::Shop(DialogueShopKind::MagicCore));
     state.selected = 1;
     state.core_shop.mode = CoreMode::RankUp;
     state.core_shop.focus = CoreFocus::Quantity;

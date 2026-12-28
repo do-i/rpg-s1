@@ -11,7 +11,6 @@ use bevy::{
 use crate::{
     action_input::{ActionState, AppAction},
     app_state::AppState,
-    dialogue_portrait::{DialoguePortrait, dialogue_portrait_from_sprite},
     engine_settings::EngineSettings,
     field_menu::FieldMenuState,
     field_menu_domain::{FieldMenuCatalog, item_name},
@@ -44,9 +43,6 @@ use crate::{
     world_player::{WorldPlayer, WorldPlayerMotion},
     world_transition::WorldTransition,
 };
-
-#[cfg(test)]
-use crate::dialogue_portrait::dialogue_portrait_crop;
 
 mod view;
 use view::{
@@ -92,8 +88,8 @@ impl Plugin for WorldInteractionPlugin {
 pub(crate) struct WorldInteractionState {
     request: Option<DialogueRequest>,
     session: Option<DialogueSession>,
-    /// The open session's speaker portrait, if the speaker has a world sprite. Signs do not.
-    portrait: Option<DialoguePortrait>,
+    /// The open session's speaker portrait, if the speaker has one. Signs do not.
+    portrait: Option<Handle<Image>>,
     treasure: Option<TreasureReveal>,
     party: Option<Handle<PartyCatalog>>,
     balance: Option<Handle<BalanceData>>,
@@ -150,9 +146,8 @@ impl WorldInteractionState {
 struct DialogueRequest {
     id: String,
     speaker: Option<String>,
-    /// Resolved when the target is picked, because that is the only point the speaker's world
-    /// sprite is in hand; it moves onto the state once the session actually opens.
-    portrait: Option<DialoguePortrait>,
+    /// Taken from the NPC when it is picked; it moves onto the state once the session opens.
+    portrait: Option<Handle<Image>>,
     handle: Handle<DialogueDocument>,
 }
 
@@ -228,9 +223,8 @@ fn request_npc_dialogue(
     service: Res<ServiceUiState>,
     transport: Option<Res<TransportUiState>>,
     catalog: Res<FieldMenuCatalog>,
-    layouts: Res<Assets<TextureAtlasLayout>>,
     game: Option<ResMut<GameState>>,
-    npcs: Query<(&WorldNpc, &Sprite)>,
+    npcs: Query<&WorldNpc>,
     signs: Query<&WorldSign>,
     boxes: Query<&WorldItemBox>,
     players: Query<&WorldPlayerMotion, With<WorldPlayer>>,
@@ -263,14 +257,14 @@ fn request_npc_dialogue(
         .single()
         .map(|motion| motion.top_left())
         .unwrap_or_else(|_| WorldPlayerMotion::from_tile(player).top_left());
-    let npc = select_npc(player_pixels, facing, npcs.iter()).map(|(target, sprite)| {
+    let npc = select_npc(player_pixels, facing, npcs.iter()).map(|target| {
         (
             distance_squared(player, target.tile_position()),
             0_u8,
             InteractionTarget::Dialogue {
                 id: target.dialogue_id().to_owned(),
                 speaker: Some(target.name().to_owned()),
-                portrait: dialogue_portrait_from_sprite(sprite, &layouts),
+                portrait: target.portrait().cloned(),
             },
         )
     });
@@ -288,7 +282,7 @@ fn request_npc_dialogue(
                 InteractionTarget::Dialogue {
                     id: sign.dialogue_id().to_owned(),
                     speaker: None,
-                    // A sign has no sprite sheet, so no portrait is passed either.
+                    // A sign has no face.
                     portrait: None,
                 },
             )
@@ -378,7 +372,7 @@ enum InteractionTarget<'a> {
     Dialogue {
         id: String,
         speaker: Option<String>,
-        portrait: Option<DialoguePortrait>,
+        portrait: Option<Handle<Image>>,
     },
     Box(&'a WorldItemBox),
 }
@@ -386,15 +380,15 @@ enum InteractionTarget<'a> {
 fn select_npc<'a>(
     player_pixels: Vec2,
     facing: CardinalDirection,
-    npcs: impl Iterator<Item = (&'a WorldNpc, &'a Sprite)>,
-) -> Option<(&'a WorldNpc, &'a Sprite)> {
-    npcs.filter(|(npc, _)| {
+    npcs: impl Iterator<Item = &'a WorldNpc>,
+) -> Option<&'a WorldNpc> {
+    npcs.filter(|npc| {
         let target = npc.source_pixel_position();
         !npc.map_id().is_empty()
             && is_in_facing_direction_pixels(player_pixels, target, facing)
             && within_pixel_range(player_pixels, target, npc.interaction_range_pixels())
     })
-    .min_by(|(left, _), (right, _)| {
+    .min_by(|left, right| {
         player_pixels
             .distance_squared(left.source_pixel_position())
             .total_cmp(&player_pixels.distance_squared(right.source_pixel_position()))
@@ -751,7 +745,7 @@ pub(crate) fn drive_dialogue_session(
                 continue;
             }
             if let Some(request) = ServiceRequest::from_dialogue(&completion) {
-                service.open(request, state.portrait.clone());
+                service.open(request);
             }
             if let Some(battle) = completion.start_battle.as_ref() {
                 state.pending_battle = Some(ScriptedBattleRequest {
@@ -2235,48 +2229,6 @@ mod tests {
             trapped,
             vec![1, 1, 1, 1, 1],
             "each trapped zone authors exactly one rigged chest"
-        );
-    }
-
-    /// The source crops the head out of the walking sheet rather than loading a portrait asset,
-    /// so the numbers here are `get_portrait`'s, reproduced including its `int()` truncation.
-    #[test]
-    fn a_speaker_portrait_is_the_head_half_of_their_idle_frame() {
-        // A 64x64 frame at the third row of the sheet, which is the idle DOWN frame.
-        let frame = Rect::new(0.0, 128.0, 64.0, 192.0);
-
-        let head = dialogue_portrait_crop(frame);
-
-        assert_eq!(head.min, Vec2::new(16.0, 138.0), "x = w/4, y = h * 10/64");
-        assert_eq!(head.width(), 32.0);
-        assert_eq!(head.height(), 32.0);
-        assert!(
-            head.max.y <= frame.max.y && head.max.x <= frame.max.x,
-            "the crop must stay inside its own frame, never bleed into the next one"
-        );
-    }
-
-    #[test]
-    fn a_frame_whose_size_does_not_halve_evenly_truncates_like_the_source() {
-        // 33 px: `int(33 * 0.5)` is 16, and `33 // 4` is 8.
-        let head = dialogue_portrait_crop(Rect::new(0.0, 0.0, 33.0, 33.0));
-
-        assert_eq!(head.width(), 16.0);
-        assert_eq!(head.height(), 16.0);
-        assert_eq!(head.min, Vec2::new(8.0, 5.0));
-    }
-
-    #[test]
-    fn a_sprite_with_no_atlas_yields_no_portrait() {
-        let layouts = Assets::<TextureAtlasLayout>::default();
-
-        assert_eq!(
-            dialogue_portrait_from_sprite(
-                &Sprite::from_color(Color::WHITE, Vec2::splat(64.0)),
-                &layouts
-            ),
-            None,
-            "a speaker drawn as a flat placeholder has no head to crop"
         );
     }
 

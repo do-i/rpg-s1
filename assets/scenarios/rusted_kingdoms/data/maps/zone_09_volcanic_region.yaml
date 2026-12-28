@@ -13,6 +13,7 @@ npcs:
     dialogue: volcanic_refugee
     position: [13, 32]
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    portrait: media/images/npc_portraits/zone_09_hal.webp
     default_facing: down
 
   - id: stronghold_gate_guard
@@ -20,4 +21,5 @@ npcs:
     dialogue: stronghold_gate_guard
     position: [74, 41]
     sprite: media/sprites/npc/plate_knight_open_helmet.tsx
+    portrait: media/images/npc_portraits/zone_01_malc.webp
     default_facing: left

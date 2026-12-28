@@ -7,6 +7,7 @@ npcs:
     dialogue: item_shop_millhaven
     position: [9, 5]
     sprite: media/sprites/npc/merchant_base.tsx
+    portrait: media/images/npc_portraits/town_02_petra.webp
     default_facing: down
     interaction_range: 2.5
     animation:

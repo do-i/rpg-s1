@@ -13,6 +13,7 @@ npcs:
     position: [22, 63]
     dialogue: cave_delver
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    portrait: media/images/npc_portraits/zone_07_nox.webp
     default_facing: up
 
   - id: sunken_cave_lampkeeper
@@ -20,4 +21,5 @@ npcs:
     position: [45, 71]
     dialogue: sunken_cave_lampkeeper
     sprite: media/sprites/npc/plate_knight_mace_knight.tsx
+    portrait: media/images/npc_portraits/zone_07_ovid.webp
     default_facing: down

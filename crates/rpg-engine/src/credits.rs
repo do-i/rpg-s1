@@ -142,6 +142,9 @@ Caves and dungeons by schwarnhild
 Party portraits
 generated with OpenAI ChatGPT
 
+Villager and traveler portraits
+generated with Grok Imagine
+
 
 — Original Music —
 

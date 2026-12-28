@@ -13,4 +13,5 @@ npcs:
     position: [53, 26]
     dialogue: hearth_threshold
     sprite: media/sprites/npc/knight_01.tsx
+    portrait: media/images/npc_portraits/zone_10_ashen_warden.webp
     default_facing: down

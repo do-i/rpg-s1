@@ -7,6 +7,7 @@ npcs:
     dialogue: armor_shop_millhaven
     position: [2, 5]
     sprite: media/sprites/npc/farmer_male_base.tsx
+    portrait: media/images/npc_portraits/town_02_maud.webp
     default_facing: right
     interaction_range: 3.5
     animation:

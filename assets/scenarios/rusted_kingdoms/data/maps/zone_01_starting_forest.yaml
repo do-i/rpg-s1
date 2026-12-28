@@ -14,6 +14,7 @@ npcs:
     position: [9, 15]
     dialogue: forest_ranger
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    portrait: media/images/npc_portraits/zone_01_toma.webp
     default_facing: right
 
   - id: bridge_guard_zone5
@@ -22,6 +23,7 @@ npcs:
     position: [5, 9]
     dialogue: bridge_guard_zone5
     sprite: media/sprites/npc/knight_01.tsx
+    portrait: media/images/npc_portraits/zone_01_pike.webp
     present:
       excludes: [boss_zone04_defeated]
 
@@ -32,5 +34,6 @@ npcs:
     position: [29, 9]
     dialogue: stronghold_gate_guard
     sprite: media/sprites/npc/plate_knight_open_helmet.tsx
+    portrait: media/images/npc_portraits/zone_01_malc.webp
     present:
       excludes: [boss_zone09_defeated]

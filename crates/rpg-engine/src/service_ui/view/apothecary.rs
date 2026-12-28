@@ -18,12 +18,12 @@ pub(super) fn spawn_header(
     parent: &mut ChildSpawnerCommands<'_>,
     font: &Handle<Font>,
     game: &GameState,
-    face: Option<DialoguePortrait>,
+    glyph: &str,
 ) {
     spawn_workshop_header(
         parent,
         font,
-        face,
+        glyph,
         HeaderSpec {
             name: "Apothecary header",
             title: "APOTHECARY",

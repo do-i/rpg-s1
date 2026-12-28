@@ -13,4 +13,5 @@ npcs:
     position: [19, 40]
     dialogue: foothills_trailhand
     sprite: media/sprites/npc/male_sword_fighter_axe_fighter.tsx
+    portrait: media/images/npc_portraits/zone_05_corin.webp
     default_facing: down

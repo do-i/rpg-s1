@@ -18,6 +18,7 @@ npcs:
     position: [38, 11]
     dialogue: cinder_marshal_duel
     sprite: media/sprites/npc/knight_01.tsx
+    portrait: media/images/npc_portraits/zone_09_marshal.webp
     default_facing: down
     present:
       excludes: [marshal_stand_resolved]
@@ -29,6 +30,7 @@ npcs:
     position: [38, 4]
     dialogue: cinder_marshal_aftermath
     sprite: media/sprites/npc/knight_01.tsx
+    portrait: media/images/npc_portraits/zone_09_marshal.webp
     default_facing: down
     present:
       requires: [marshal_yielded]

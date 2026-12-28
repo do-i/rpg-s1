@@ -20,4 +20,5 @@ npcs:
     interaction_range: 0.9
     dialogue: hearth_memory_reiya
     sprite: media/sprites/npc/memory_reiya.tsx
+    portrait: media/images/npc_portraits/zone_10_memory_reiya.webp
     default_facing: down

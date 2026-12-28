@@ -8,6 +8,7 @@ npcs:
     dialogue: frostholm_vault_warden
     position: [8, 5]
     sprite: media/sprites/npc/plate_knight_open_helmet.tsx
+    portrait: media/images/npc_portraits/town_04_hild.webp
     default_facing: down
     animation:
       mode: step

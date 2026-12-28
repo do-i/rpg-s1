@@ -40,7 +40,7 @@ mod tests {
 
     fn app(game: GameState) -> App {
         let mut state = ServiceUiState::default();
-        state.open(ServiceRequest::Apothecary, None);
+        state.open(ServiceRequest::Apothecary);
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<ButtonInput<KeyCode>>()

@@ -8,6 +8,7 @@ npcs:
     dialogue: item_shop_ardel
     position: [7, 5]
     sprite: media/sprites/npc/merchant_base.tsx
+    portrait: media/images/npc_portraits/town_01_wilkin.webp
     default_facing: down
     interaction_range: 2.5
     animation:

@@ -14,7 +14,6 @@ mod blob_shadow;
 mod cli;
 mod credits;
 mod debug_launch;
-mod dialogue_portrait;
 mod dialogue_sweep;
 pub mod encounter;
 mod encounter_assets;

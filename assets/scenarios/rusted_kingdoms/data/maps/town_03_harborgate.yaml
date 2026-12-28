@@ -34,6 +34,7 @@ npcs:
     dialogue: harborgate_dockhand
     position: [15, 12]
     sprite: media/sprites/npc/village_male_person_market_runner.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_cobb.webp
     default_facing: down
     animation:
       mode: wander
@@ -45,6 +46,7 @@ npcs:
     dialogue: harborgate_clerk
     position: [13, 8]
     sprite: media/sprites/npc/village_female_person_practical_pants.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_isolde.webp
     default_facing: down
     animation:
       mode: step
@@ -55,6 +57,7 @@ npcs:
     dialogue: harborgate_stevedore
     position: [35, 42]
     sprite: media/sprites/npc/male_sword_fighter_base.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_brant.webp
     default_facing: left
 
   - id: harborgate_sailor
@@ -62,6 +65,7 @@ npcs:
     dialogue: harborgate_sailor
     position: [33, 45]
     sprite: media/sprites/npc/man_01.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_tam.webp
     default_facing: down
     animation:
       mode: wander
@@ -73,6 +77,7 @@ npcs:
     dialogue: harborgate_fishwife
     position: [6, 17]
     sprite: media/sprites/npc/village_female_person_basket_carrier.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_marla.webp
     default_facing: right
 
   # The middle lane at (23,15) always stays open to visitors.
@@ -81,6 +86,7 @@ npcs:
     type: gate
     position: [24, 14]
     sprite: media/sprites/npc/plate_knight_open_helmet.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_watchman.webp
     default_facing: left
     present:
       excludes: [story_act3_started]
@@ -97,6 +103,7 @@ npcs:
     name: Lys
     position: [28, 16]
     sprite: media/sprites/npc/village_female_person_headscarf_neighbor.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_lys.webp
     default_facing: left
     present:
       requires: [story_act3_started]

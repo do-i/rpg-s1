@@ -345,6 +345,13 @@ counter. A wandering NPC starts there and stays within its `range`.
 Optional `pixel_offset: [right, down]` shifts an NPC in pixels. Use it only to center one
 on scenery two tiles wide, such as the paired torches in `zone_10_hearth_descent_01`.
 
+**Portrait.** `portrait: media/images/npc_portraits/<area>_<name>.webp` is the painted face
+shown beside the NPC's dialogue: 256×256, head and shoulders, looking at the player. Every
+person needs one, and there is no fallback; a test fails without it. Give each person their
+own, designed from their job and lines rather than from the sprite, and reuse it wherever
+they appear. Objects that talk have none and show an empty frame. Shops and services show a
+placeholder letter instead of a face.
+
 **Appearance.** Every NPC needs a visible face, so no full-face helmets. Prefer a
 sprite no other NPC on the map uses.
 

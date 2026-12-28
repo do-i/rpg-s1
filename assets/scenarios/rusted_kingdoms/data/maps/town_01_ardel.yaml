@@ -48,6 +48,7 @@ npcs:
     excuses: guide_excuses
     position: [5, 7]
     sprite: media/sprites/npc/teen_wiz_01.tsx
+    portrait: media/images/npc_portraits/town_01_ellen.webp
     default_facing: down
     animation:
       mode: wander
@@ -59,6 +60,7 @@ npcs:
     dialogue: ardel_smith
     position: [21, 7]
     sprite: media/sprites/npc/male_sword_fighter_axe_fighter.tsx
+    portrait: media/images/npc_portraits/town_01_bram.webp
     default_facing: down
     animation:
       mode: step
@@ -69,6 +71,7 @@ npcs:
     dialogue: ardel_apprentice
     position: [24, 11]
     sprite: media/sprites/npc/teen_halfmessy_01.tsx
+    portrait: media/images/npc_portraits/town_01_tomas.webp
     default_facing: left
     animation:
       mode: wander
@@ -80,6 +83,7 @@ npcs:
     dialogue: ardel_fisherman
     position: [4, 9]
     sprite: media/sprites/npc/male_old_02.tsx
+    portrait: media/images/npc_portraits/town_01_marn.webp
     default_facing: right
 
   - id: ardel_child
@@ -87,6 +91,7 @@ npcs:
     dialogue: ardel_child
     position: [15, 9]
     sprite: media/sprites/npc/village_female_person_basket_carrier.tsx
+    portrait: media/images/npc_portraits/town_01_pip.webp
     default_facing: down
     animation:
       mode: wander
@@ -118,6 +123,7 @@ npcs:
     dialogue: ardel_carter
     position: [26, 13]
     sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
+    portrait: media/images/npc_portraits/town_01_wat.webp
     default_facing: up
     present:
       excludes: [sq_cart_done, npc_elise_joined, boss_zone01_defeated]
@@ -127,6 +133,7 @@ npcs:
     dialogue: ardel_carter
     position: [34, 15]
     sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
+    portrait: media/images/npc_portraits/town_01_wat.webp
     default_facing: left
     present:
       requires: [sq_cart_done]
@@ -139,6 +146,7 @@ npcs:
     dialogue: ardel_guard
     position: [20, 16]
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    portrait: media/images/npc_portraits/town_01_rowan.webp
     default_facing: down
     present:
       excludes: [sq_escort_done]
@@ -149,6 +157,7 @@ npcs:
     dialogue: ardel_guard
     position: [21, 16]
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    portrait: media/images/npc_portraits/town_01_brenna.webp
     default_facing: down
     present:
       excludes: [sq_escort_done]
@@ -159,6 +168,7 @@ npcs:
     dialogue: ardel_guard
     position: [19, 16]
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    portrait: media/images/npc_portraits/town_01_rowan.webp
     default_facing: down
     present:
       requires: [sq_escort_done]
@@ -169,6 +179,7 @@ npcs:
     dialogue: ardel_guard
     position: [22, 16]
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    portrait: media/images/npc_portraits/town_01_brenna.webp
     default_facing: down
     present:
       requires: [sq_escort_done]

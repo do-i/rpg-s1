@@ -13,6 +13,7 @@ npcs:
     position: [31, 20]
     dialogue: hearth_final_choice
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    portrait: media/images/npc_portraits/zone_10_hearth.webp
     default_facing: down
     present:
       requires: [boss_hearth_core_defeated]

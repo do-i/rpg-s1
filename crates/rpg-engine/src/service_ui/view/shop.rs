@@ -18,7 +18,7 @@ const STOCK_LIST_WIDTH: f32 = 348.0;
 /// Height of the stock and counter panels' title rows.
 const PANEL_HEADING_HEIGHT: f32 = 24.0;
 /// The keeper face (or its placeholder frame) at the left of the header.
-const HEADER_FACE_SIZE: f32 = 52.0;
+const HEADER_GLYPH_SIZE: f32 = 52.0;
 /// Height of the header content row: the ember accent bar and the centred mode pills share it.
 const HEADER_CONTENT_HEIGHT: f32 = 53.0;
 
@@ -56,7 +56,7 @@ pub(super) fn spawn_header(
     font: &Handle<Font>,
     state: &ServiceUiState,
     game: &GameState,
-    face: Option<DialoguePortrait>,
+    glyph: &str,
 ) {
     parent
         .spawn((
@@ -75,19 +75,7 @@ pub(super) fn spawn_header(
             Name::new("Item shop header"),
         ))
         .with_children(|header| {
-            if let Some(face) = face {
-                header.spawn((
-                    face.image_node(),
-                    Node {
-                        width: px(HEADER_FACE_SIZE),
-                        height: px(HEADER_FACE_SIZE),
-                        flex_shrink: 0.0,
-                        ..default()
-                    },
-                ));
-            } else {
-                spawn_keeper_frame(header, font, HEADER_FACE_SIZE, None);
-            }
+            spawn_glyph_frame(header, font, HEADER_GLYPH_SIZE, glyph);
             header.spawn((
                 Node {
                     width: px(4),
@@ -1097,7 +1085,7 @@ mod tests {
             let mut game = game([]);
             let _ = game.repository_mut().add_item(id, 1).unwrap();
             let mut state = ServiceUiState::default();
-            state.open(ServiceRequest::Shop(DialogueShopKind::Item), None);
+            state.open(ServiceRequest::Shop(DialogueShopKind::Item));
             state.page = Some(ServicePage::Sell);
             state.shop_focus = ShopFocus::Items;
             let mut app = App::new();

@@ -242,6 +242,9 @@ pub struct NpcMetadata {
     pub pixel_offset: Position,
     #[serde(default, deserialize_with = "deserialize_present_option")]
     pub sprite: Option<ScenarioRelativePath>,
+    /// Square painted face shown beside this NPC's dialogue. Absent for talking objects.
+    #[serde(default, deserialize_with = "deserialize_present_option")]
+    pub portrait: Option<ScenarioRelativePath>,
     #[serde(default = "default_facing")]
     pub default_facing: CardinalDirection,
     #[serde(default)]

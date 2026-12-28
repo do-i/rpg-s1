@@ -170,6 +170,13 @@ impl<'a> Validator<'a> {
                         sprite.as_str(),
                     );
                 }
+                if let Some(portrait) = &npc.portrait {
+                    self.checked_path(
+                        &file.path,
+                        format!("npcs[{npc_index}].portrait"),
+                        portrait.as_str(),
+                    );
+                }
             }
             for (box_index, item_box) in file.value.item_boxes.iter().enumerate() {
                 if item_box.loot.items.is_empty() && item_box.loot.magic_cores.is_empty() {

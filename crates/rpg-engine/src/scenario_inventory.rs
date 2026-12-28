@@ -42,8 +42,6 @@ pub(crate) struct ScenarioInventory {
     /// is drawn in the World only when its standee is listed; every other field enemy, and a boss
     /// without one, stays invisible. Listing keeps an absent file from ever being requested.
     pub(crate) enemy_standees: std::collections::BTreeSet<ScenarioRelativePath>,
-    /// Keeper faces and recipe-status icons the service overlays draw.
-    pub(crate) service_art: ServiceArt,
     pub(crate) map_directory: Option<ScenarioRelativePath>,
     pub(crate) encounter_directory: Option<ScenarioRelativePath>,
     /// Map ids that ship a `data/encount/<id>.yaml` zone. Towns, inns and some caves have none;
@@ -71,20 +69,6 @@ pub(crate) struct ScenarioInventory {
     pub(crate) boss_move_sets: Vec<(String, ScenarioRelativePath)>,
     pub(crate) quests: Option<ScenarioRelativePath>,
     pub(crate) failure: Option<String>,
-}
-
-/// The manifest-declared presentation assets belonging to the field services.
-///
-/// The manifest has always named these; nothing consumed them until the service overlays were
-/// rebuilt as drawn screens. Each is optional so a scenario package that omits a service still
-/// loads — the overlay falls back to its lettered placeholder frame.
-#[derive(Clone, Debug, Default)]
-pub(crate) struct ServiceArt {
-    pub(crate) apothecary_keeper: Option<ScenarioRelativePath>,
-    pub(crate) inn_keeper: Option<ScenarioRelativePath>,
-    pub(crate) item_shop_keeper: Option<ScenarioRelativePath>,
-    pub(crate) weapon_shop_keeper: Option<ScenarioRelativePath>,
-    pub(crate) armor_shop_keeper: Option<ScenarioRelativePath>,
 }
 
 /// Where the optional boss field standees live, relative to the scenario package.
@@ -205,13 +189,6 @@ fn discover(asset_base: &Path, root: &ScenarioRoot) -> Result<ScenarioInventory,
         font: Some(manifest.font.path.clone()),
         menu_backdrop: Some(manifest.ui.menu_backdrop.clone()),
         menu_icons: manifest.ui.menu_icons.clone(),
-        service_art: ServiceArt {
-            apothecary_keeper: Some(manifest.apothecary.sprite.clone()),
-            inn_keeper: Some(manifest.inn.sprite.clone()),
-            item_shop_keeper: Some(manifest.item_shop.sprite.clone()),
-            weapon_shop_keeper: Some(manifest.weapon_shop.sprite.clone()),
-            armor_shop_keeper: Some(manifest.armor_shop.sprite.clone()),
-        },
         map_directory: Some(manifest.refs.maps.as_relative_path().clone()),
         encounter_directory: Some(manifest.refs.encount.as_relative_path().clone()),
         tmx_directory: Some(manifest.refs.tmx.as_relative_path().clone()),

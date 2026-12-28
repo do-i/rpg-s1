@@ -8,6 +8,7 @@ npcs:
     dialogue: weapon_shop_ruinwatch
     position: [7, 5]
     sprite: media/sprites/npc/male_blond_01.tsx
+    portrait: media/images/npc_portraits/town_03_ruinwatch_garrick.webp
     default_facing: down
     interaction_range: 2.5
     animation:
@@ -19,6 +20,7 @@ npcs:
     dialogue: forge_ruinwatch
     position: [11, 5]
     sprite: media/sprites/npc/male_old_02.tsx
+    portrait: media/images/npc_portraits/town_03_ruinwatch_brannoch.webp
     default_facing: down
     interaction_range: 2.5
     animation:

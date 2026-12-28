@@ -13,4 +13,5 @@ npcs:
     position: [19, 38]
     dialogue: mountain_pilgrim
     sprite: media/sprites/npc/plate_knight_mace_knight.tsx
+    portrait: media/images/npc_portraits/zone_06_edras.webp
     default_facing: left

@@ -8,6 +8,7 @@ npcs:
     dialogue: weapon_shop_ardel
     position: [7, 5]
     sprite: media/sprites/npc/male_blond_01.tsx
+    portrait: media/images/npc_portraits/town_01_dagan.webp
     default_facing: down
     interaction_range: 2.5
     animation:

@@ -13,4 +13,5 @@ npcs:
     position: [51, 9]
     dialogue: plains_scout
     sprite: media/sprites/npc/female_sword_fighter_rapier_duelist.tsx
+    portrait: media/images/npc_portraits/zone_02_bren.webp
     default_facing: left

@@ -8,6 +8,7 @@ npcs:
     dialogue: ardel_shrine_keeper
     position: [7, 7]
     sprite: media/sprites/npc/village_female_person_elder_matron.tsx
+    portrait: media/images/npc_portraits/town_01_joss.webp
     default_facing: down
     animation:
       mode: step

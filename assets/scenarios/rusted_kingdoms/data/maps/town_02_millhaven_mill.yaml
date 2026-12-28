@@ -8,6 +8,7 @@ npcs:
     dialogue: millhaven_miller
     position: [6, 6]
     sprite: media/sprites/npc/farmer_male_older_farmer.tsx
+    portrait: media/images/npc_portraits/town_02_havel.webp
     default_facing: down
     animation:
       mode: step

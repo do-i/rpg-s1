@@ -13,6 +13,7 @@ npcs:
     position: [19, 45]
     dialogue: corrupted_herbalist
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    portrait: media/images/npc_portraits/zone_08_veya.webp
     default_facing: left
 
   - id: corrupted_forest_warden
@@ -20,4 +21,5 @@ npcs:
     position: [19, 66]
     dialogue: corrupted_forest_warden
     sprite: media/sprites/npc/female_sword_fighter_rapier_duelist.tsx
+    portrait: media/images/npc_portraits/zone_08_ilse.webp
     default_facing: down

@@ -8,6 +8,7 @@ npcs:
     dialogue: harborgate_priestess
     position: [8, 5]
     sprite: media/sprites/npc/village_female_person_apron_keeper.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_maren.webp
     default_facing: down
     interaction_range: 2.5
     animation:
@@ -18,6 +19,7 @@ npcs:
     dialogue: harborgate_patient
     position: [14, 6]
     sprite: media/sprites/npc/village_male_person_quiet_neighbor.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_edda.webp
     default_facing: left
     animation:
       mode: step
@@ -27,6 +29,7 @@ npcs:
     name: Lys
     position: [3, 6]
     sprite: media/sprites/npc/village_female_person_headscarf_neighbor.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_lys.webp
     present:
       excludes: [story_act3_started]
 
@@ -34,4 +37,5 @@ npcs:
     name: Orrin
     position: [12, 5]
     sprite: media/sprites/npc/village_male_person_older_villager.tsx
+    portrait: media/images/npc_portraits/town_03_harborgate_orrin.webp
     default_facing: left

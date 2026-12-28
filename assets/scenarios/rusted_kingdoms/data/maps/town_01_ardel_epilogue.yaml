@@ -17,6 +17,7 @@ npcs:
     dialogue: ardel_epilogue
     position: [13, 6]
     sprite: media/sprites/npc/village_female_person_elder_matron.tsx
+    portrait: media/images/npc_portraits/town_01_joss.webp
     default_facing: right
     animation:
       mode: step

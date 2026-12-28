@@ -7,6 +7,7 @@ npcs:
     dialogue: mc_shop_intro
     position: [5, 4]
     sprite: media/sprites/npc/merchant_wealthy_bowler.tsx
+    portrait: media/images/npc_portraits/town_04_halvar.webp
     default_facing: down
     interaction_range: 3.5
     animation:

@@ -8,6 +8,7 @@ npcs:
     dialogue: ashenveil_oracle_hint
     position: [9, 5]
     sprite: media/sprites/npc/village_female_person_elder_matron.tsx
+    portrait: media/images/npc_portraits/town_05_oracle.webp
     default_facing: down
     interaction_range: 2.5
     animation:

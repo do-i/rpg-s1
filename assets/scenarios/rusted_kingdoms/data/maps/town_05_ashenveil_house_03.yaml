@@ -7,6 +7,7 @@ npcs:
   dialogue: ashenveil_house_03
   position: [9, 6]
   sprite: media/sprites/npc/village_female_person_practical_pants.tsx
+  portrait: media/images/npc_portraits/town_05_elin.webp
   default_facing: down
   animation:
     mode: step

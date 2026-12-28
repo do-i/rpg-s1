@@ -8,6 +8,7 @@ npcs:
     dialogue: elder_intro
     position: [11, 5]
     sprite: media/sprites/npc/elder_elspeth.tsx
+    portrait: media/images/npc_portraits/town_01_elspeth.webp
     default_facing: up
     animation:
       mode: wander

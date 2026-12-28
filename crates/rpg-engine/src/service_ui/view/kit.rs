@@ -21,7 +21,7 @@ pub(super) struct HeaderSpec<'a> {
 pub(super) fn spawn_workshop_header(
     parent: &mut ChildSpawnerCommands<'_>,
     font: &Handle<Font>,
-    face: Option<DialoguePortrait>,
+    glyph: &str,
     spec: HeaderSpec<'_>,
 ) {
     parent
@@ -41,7 +41,7 @@ pub(super) fn spawn_workshop_header(
             Name::new(spec.name.to_owned()),
         ))
         .with_children(|header| {
-            spawn_keeper_frame(header, font, 60.0, face);
+            spawn_glyph_frame(header, font, 60.0, glyph);
             if spec.bars {
                 header
                     .spawn(Node {

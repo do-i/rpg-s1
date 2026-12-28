@@ -183,6 +183,8 @@ pub(crate) struct WorldNpc {
     map_id: String,
     name: String,
     dialogue_id: String,
+    /// Painted dialogue face, loaded with the map so it is ready when the player talks.
+    portrait: Option<Handle<Image>>,
     origin: Position,
     position: Position,
     top_left: Vec2,
@@ -209,6 +211,10 @@ impl WorldNpc {
 
     pub(crate) fn dialogue_id(&self) -> &str {
         &self.dialogue_id
+    }
+
+    pub(crate) fn portrait(&self) -> Option<&Handle<Image>> {
+        self.portrait.as_ref()
     }
 
     pub(crate) const fn tile_position(&self) -> Position {
@@ -390,6 +396,10 @@ fn drive_world_actor_load(
             map_id: map_id.to_owned(),
             name: npc.name.clone(),
             dialogue_id: npc.effective_dialogue_id().to_owned(),
+            portrait: npc
+                .portrait
+                .as_ref()
+                .map(|path| asset_server.load(scenario_root.resolve(path))),
             origin: npc.position,
             position: tile_from_top_left(top_left),
             top_left,
@@ -797,6 +807,7 @@ mod tests {
             map_id: "invented".into(),
             name: "Npc".into(),
             dialogue_id: "npc".into(),
+            portrait: None,
             origin: Position::new(4, 4),
             position: tile_from_top_left(top_left),
             top_left,
@@ -889,6 +900,35 @@ mod tests {
             blocked.is_empty(),
             "wandering NPCs that can never move: {blocked:?}"
         );
+    }
+
+    /// Dialogue has no fallback face, so a person added without a portrait would talk from an
+    /// empty frame. Objects that talk use sheets outside `sprites/npc/`; the Marshal's grave
+    /// is the one object that borrows a person's sheet.
+    #[test]
+    fn every_person_has_a_dialogue_portrait() {
+        let package = crate::test_support::scenario_package_dir();
+        let mut missing = Vec::new();
+        for entry in std::fs::read_dir(package.join("data/maps")).unwrap() {
+            let path = entry.unwrap().path();
+            let map = path.file_stem().unwrap().to_str().unwrap().to_owned();
+            let metadata: MapMetadata =
+                scenario_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            for npc in &metadata.npcs {
+                let person = npc
+                    .sprite
+                    .as_ref()
+                    .is_some_and(|sprite| sprite.as_str().starts_with("media/sprites/npc/"));
+                let drawn = npc
+                    .portrait
+                    .as_ref()
+                    .is_some_and(|portrait| package.join(portrait.as_str()).is_file());
+                if person && !drawn && npc.id != "cinder_marshal_grave" {
+                    missing.push(format!("{map}: {}", npc.id));
+                }
+            }
+        }
+        assert!(missing.is_empty(), "people without a portrait: {missing:?}");
     }
 
     #[test]

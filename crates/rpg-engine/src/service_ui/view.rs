@@ -14,10 +14,8 @@ use super::{
         ShopPanel, ShopPanelTag,
     },
     sell_rows, shop_categories,
-    sprites::{ServiceKeeper, ServiceSprites},
 };
 use crate::{
-    dialogue_portrait::DialoguePortrait,
     field_menu_domain::{
         FieldMenuCatalog, can_equip, derived_stats, item_description, item_name, preview_stats,
     },
@@ -38,7 +36,6 @@ use crate::{
     scenario_recipe::RecipeDefinition,
     scenario_root::ScenarioRoot,
     service_domain::sell_price,
-    tsx_atlas_asset::TsxAtlasAsset,
     ui_theme::UiTheme,
 };
 
@@ -75,9 +72,9 @@ const APOTHECARY_HEIGHT: f32 = 718.0;
 /// ceiling is exact here.
 const PANEL_MAX_HEIGHT: f32 = 700.0;
 
-/// Keeper face sizes: the inn draws a larger portrait than the counter services.
-const KEEPER_FACE: f32 = 64.0;
-const INN_KEEPER_FACE: f32 = 96.0;
+/// Header glyph frame sizes: the inn draws a larger frame than the counter services.
+const GLYPH_SIZE: f32 = 64.0;
+const INN_GLYPH_SIZE: f32 = 96.0;
 
 #[expect(
     clippy::too_many_arguments,
@@ -91,8 +88,6 @@ pub(super) fn sync_service_overlay(
     theme: Res<UiTheme>,
     state: Res<ServiceUiState>,
     catalog: Res<FieldMenuCatalog>,
-    sprites: Res<ServiceSprites>,
-    atlases: Res<Assets<TsxAtlasAsset>>,
     game: Option<Res<GameState>>,
     options: Option<Res<PlayerOptions>>,
     roots: Query<Entity, With<ServiceRoot>>,
@@ -108,7 +103,6 @@ pub(super) fn sync_service_overlay(
         || state.is_changed()
         || catalog.is_changed()
         || game.is_changed()
-        || atlases.is_changed()
         || options.as_ref().is_some_and(|options| options.is_changed());
     if !rebuild {
         return;
@@ -128,7 +122,7 @@ pub(super) fn sync_service_overlay(
         }
     };
     let font: Handle<Font> = asset_server.load(root.resolve(font_path));
-    let face = keeper_face(&state, &sprites, &atlases);
+    let glyph = service_glyph(state.request);
     let portraits = if is_item_shop(&state) {
         shop::Portraits::load(&asset_server, &root, &game)
     } else {
@@ -251,15 +245,15 @@ pub(super) fn sync_service_overlay(
                             );
                         }
                     } else if is_forge(&state) {
-                        forge::spawn_header(panel, &font, &game, face);
+                        forge::spawn_header(panel, &font, &game, glyph);
                         forge::spawn_page(panel, &font, &state, &catalog, &game, &slot_icons);
                         forge::spawn_footer(panel, &font, &state, bindings);
                     } else if is_apothecary(&state) {
-                        apothecary::spawn_header(panel, &font, &game, face);
+                        apothecary::spawn_header(panel, &font, &game, glyph);
                         apothecary::spawn_page(panel, &font, &state, &catalog, &game, bindings);
                         apothecary::spawn_footer(panel, &font, &state, bindings);
                     } else if is_item_shop(&state) {
-                        shop::spawn_header(panel, &font, &state, &game, face);
+                        shop::spawn_header(panel, &font, &state, &game, glyph);
                         spawn_service_body(
                             panel, &font, &state, &catalog, &game, &portraits, bindings,
                         );
@@ -268,7 +262,7 @@ pub(super) fn sync_service_overlay(
                             spawn_shop_error(panel, &font, error, bindings);
                         }
                     } else {
-                        spawn_service_header(panel, &font, &state, &game, face);
+                        spawn_service_header(panel, &font, &state, &game, glyph);
                         spawn_section_rule(panel);
                         spawn_service_body(
                             panel, &font, &state, &catalog, &game, &portraits, bindings,
@@ -354,25 +348,19 @@ fn is_item_shop(state: &ServiceUiState) -> bool {
     )
 }
 
-fn keeper_face(
-    state: &ServiceUiState,
-    sprites: &ServiceSprites,
-    atlases: &Assets<TsxAtlasAsset>,
-) -> Option<DialoguePortrait> {
-    if let Some(portrait) = state.keeper_portrait.as_ref() {
-        return Some(portrait.clone());
+/// Placeholder letter for the header until each service has its own icon. The UI font has no
+/// pictographs.
+fn service_glyph(request: Option<ServiceRequest>) -> &'static str {
+    match request {
+        Some(ServiceRequest::Shop(DialogueShopKind::Item)) => "I",
+        Some(ServiceRequest::Shop(DialogueShopKind::Weapon)) => "W",
+        Some(ServiceRequest::Shop(DialogueShopKind::Armor)) => "A",
+        Some(ServiceRequest::Shop(DialogueShopKind::MagicCore)) => "M",
+        Some(ServiceRequest::Inn) => "Z",
+        Some(ServiceRequest::Apothecary) => "R",
+        Some(ServiceRequest::Forge) => "F",
+        None => "",
     }
-    let keeper = match state.request? {
-        ServiceRequest::Shop(DialogueShopKind::Item | DialogueShopKind::MagicCore) => {
-            ServiceKeeper::ItemShop
-        }
-        ServiceRequest::Shop(DialogueShopKind::Weapon) => ServiceKeeper::WeaponShop,
-        ServiceRequest::Shop(DialogueShopKind::Armor) => ServiceKeeper::ArmorShop,
-        ServiceRequest::Inn => ServiceKeeper::Inn,
-        ServiceRequest::Apothecary => ServiceKeeper::Apothecary,
-        ServiceRequest::Forge => ServiceKeeper::WeaponShop,
-    };
-    sprites.keeper_face(keeper, atlases)
 }
 
 fn spawn_service_header(
@@ -380,10 +368,10 @@ fn spawn_service_header(
     font: &Handle<Font>,
     state: &ServiceUiState,
     game: &GameState,
-    face: Option<DialoguePortrait>,
+    glyph: &str,
 ) {
     let inn = state.request == Some(ServiceRequest::Inn);
-    let size = if inn { INN_KEEPER_FACE } else { KEEPER_FACE };
+    let size = if inn { INN_GLYPH_SIZE } else { GLYPH_SIZE };
     parent
         .spawn(Node {
             width: percent(100),
@@ -393,7 +381,7 @@ fn spawn_service_header(
             ..default()
         })
         .with_children(|header| {
-            spawn_keeper_frame(header, font, size, face);
+            spawn_glyph_frame(header, font, size, glyph);
             spawn_header_bars(header, size * 0.6, 12.0);
             header
                 .spawn(Node {
@@ -415,46 +403,31 @@ fn spawn_service_header(
         });
 }
 
-/// Draws the keeper portrait, or a lettered frame while the atlas is still loading.
-fn spawn_keeper_frame(
+/// Draws the framed placeholder letter at the head of a service.
+fn spawn_glyph_frame(
     parent: &mut ChildSpawnerCommands<'_>,
     font: &Handle<Font>,
     size: f32,
-    face: Option<DialoguePortrait>,
+    glyph: &str,
 ) {
-    let mut frame = parent.spawn((
-        Node {
-            width: px(size),
-            height: px(size),
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
-            border: UiRect::all(px(2)),
-            border_radius: BorderRadius::all(px(6)),
-            overflow: Overflow::clip(),
-            ..default()
-        },
-        BackgroundColor(Color::srgba_u8(10, 10, 14, 200)),
-        BorderColor::all(status_border()),
-    ));
-    match face {
-        Some(image) => {
-            frame.with_children(|slot| {
-                slot.spawn((
-                    image.image_node(),
-                    Node {
-                        width: percent(100),
-                        height: percent(100),
-                        ..default()
-                    },
-                ));
-            });
-        }
-        None => {
-            frame.with_children(|slot| {
-                spawn_status_text(slot, "?", font, size * 0.4, status_faint());
-            });
-        }
-    }
+    parent
+        .spawn((
+            Node {
+                width: px(size),
+                height: px(size),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                border: UiRect::all(px(2)),
+                border_radius: BorderRadius::all(px(6)),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            BackgroundColor(Color::srgba_u8(10, 10, 14, 200)),
+            BorderColor::all(status_border()),
+        ))
+        .with_children(|slot| {
+            spawn_status_text(slot, glyph, font, size * 0.55, status_gold());
+        });
 }
 
 fn spawn_service_body(
@@ -1079,7 +1052,7 @@ mod tests {
             CardinalDirection::Up,
         );
         let mut state = ServiceUiState::default();
-        state.open(ServiceRequest::Shop(DialogueShopKind::Item), None);
+        state.open(ServiceRequest::Shop(DialogueShopKind::Item));
         state.shop_focus = focus;
         state.selected = selected;
         if selling {
@@ -1091,7 +1064,7 @@ mod tests {
             .commands()
             .spawn(Node::default())
             .with_children(|root| {
-                shop::spawn_header(root, &Handle::default(), &state, &game, None);
+                shop::spawn_header(root, &Handle::default(), &state, &game, "I");
                 shop::spawn_page(
                     root,
                     &Handle::default(),
@@ -1460,25 +1433,6 @@ mod tests {
         assert!(text.contains(&"150 GP"));
         assert!(text.contains(&"Balance after: 1,150 GP"));
         assert!(text.contains(&"SELL  ·  ENTER"));
-    }
-
-    #[test]
-    fn the_header_shows_the_clerk_the_player_spoke_to() {
-        let clerk = DialoguePortrait {
-            image: Handle::default(),
-            rect: Rect::new(0.0, 10.0, 64.0, 42.0),
-        };
-        let mut state = ServiceUiState::default();
-        state.open(
-            ServiceRequest::Shop(DialogueShopKind::Weapon),
-            Some(clerk.clone()),
-        );
-        let face = keeper_face(
-            &state,
-            &ServiceSprites::default(),
-            &Assets::<TsxAtlasAsset>::default(),
-        );
-        assert_eq!(face, Some(clerk));
     }
 
     fn texts_of(app: &mut App) -> Vec<String> {

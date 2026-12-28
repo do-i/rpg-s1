@@ -8,7 +8,6 @@ use bevy::{ecs::schedule::ApplyDeferred, prelude::*, ui::UiGlobalTransform};
 use crate::{
     action_input::{ActionState, AppAction},
     app_state::AppState,
-    dialogue_portrait::DialoguePortrait,
     field_menu_domain::{
         FieldMenuCatalog, InventoryTab, can_equip, equip_item, item_matches_tab, item_name,
     },
@@ -33,12 +32,10 @@ mod forge;
 mod pulse;
 #[cfg(test)]
 mod shop_tests;
-mod sprites;
 mod view;
 
 use apothecary::{ApothecaryControl, ApothecaryInput, handle_apothecary_input};
 use core_shop::{CoreControl, CoreShopState};
-use sprites::{ServiceSprites, load_service_sprites};
 
 pub(crate) struct ServiceUiPlugin;
 
@@ -46,8 +43,6 @@ impl Plugin for ServiceUiPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<PlaySfx>()
             .init_resource::<ServiceUiState>()
-            .init_resource::<ServiceSprites>()
-            .add_systems(Startup, load_service_sprites)
             .add_systems(OnEnter(AppState::World), reset_service_ui)
             .add_systems(PreUpdate, reset_service_input_lock)
             .add_systems(
@@ -167,9 +162,6 @@ struct Toast {
 #[derive(Debug, Default, Resource)]
 pub(crate) struct ServiceUiState {
     request: Option<ServiceRequest>,
-    /// The face of the NPC whose dialogue opened this service, so the header shows the clerk
-    /// the player actually spoke to. `None` falls back to the manifest's per-service face.
-    keeper_portrait: Option<DialoguePortrait>,
     page: Option<ServicePage>,
     selected: usize,
     quantity: u32,
@@ -211,15 +203,9 @@ impl ServiceUiState {
         self.request.is_some()
     }
 
-    /// Opens the service, with the speaking NPC's face in the header when one is given.
-    pub(crate) fn open(
-        &mut self,
-        request: ServiceRequest,
-        keeper_portrait: Option<DialoguePortrait>,
-    ) {
+    pub(crate) fn open(&mut self, request: ServiceRequest) {
         *self = Self {
             request: Some(request),
-            keeper_portrait,
             page: Some(match request {
                 ServiceRequest::Shop(DialogueShopKind::MagicCore) => ServicePage::MagicCore,
                 ServiceRequest::Shop(_) => ServicePage::Buy,

@@ -14,7 +14,7 @@ entries:
   - condition:
       requires: [sq_stream_done]
     lines:
-      - "The keeper came down at dusk, just as he said. Spoke the words over the water."
+      - "The keeper came down at dusk, just as she said. Spoke the words over the water."
       - "Fish are still dying. But a man fishes better with his heart settled, and mine is."
 
   # Keeper agreed — reward
@@ -22,7 +22,7 @@ entries:
       requires: [sq_stream_relayed]
       excludes: [sq_stream_done]
     lines:
-      - "He'll come? Forty years of silence between us, and he'll come."
+      - "She'll come? Forty years of silence between us, and she'll come."
       - "Take these. Hand-tied lures — nothing in the water or out of it can resist them."
       - "Mind what they draw, though. A lure doesn't ask what's biting."
     on_complete:
@@ -36,7 +36,7 @@ entries:
       requires: [sq_stream_started]
       excludes: [sq_stream_relayed]
     lines:
-      - "The keeper's up at the burnt shrine. Ask him if the water-blessing still holds."
+      - "The keeper's up at the burnt shrine. Ask her if the water-blessing still holds."
 
   # First meeting — offer the errand
   - condition:
@@ -44,7 +44,7 @@ entries:
     lines:
       - "The fish swim belly-up some mornings now. The rot's in the water, not just the trees."
       - "There's an old blessing for the stream. The shrine keeper's the last who remembers the words."
-      - "I'd ask him myself, but him and me haven't spoken in forty years. Would you go?"
+      - "I'd ask her myself, but her and me haven't spoken in forty years. Would you go?"
     on_complete:
       set_flag: sq_stream_started
 

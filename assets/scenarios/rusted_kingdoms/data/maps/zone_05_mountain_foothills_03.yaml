@@ -13,4 +13,5 @@ npcs:
     position: [12, 19]
     dialogue: foothills_ascent_keeper
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    portrait: media/images/npc_portraits/zone_05_iven.webp
     default_facing: down

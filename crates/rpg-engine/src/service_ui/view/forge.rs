@@ -64,12 +64,12 @@ pub(super) fn spawn_header(
     parent: &mut ChildSpawnerCommands<'_>,
     font: &Handle<Font>,
     game: &GameState,
-    face: Option<DialoguePortrait>,
+    glyph: &str,
 ) {
     spawn_workshop_header(
         parent,
         font,
-        face,
+        glyph,
         HeaderSpec {
             name: "Forge header",
             title: "FORGE",
@@ -784,7 +784,7 @@ mod tests {
         let _ = repo.add_item("iron_sword", 1).unwrap();
         let _ = repo.add_item("iron_plate", 1).unwrap();
         let mut state = ServiceUiState::default();
-        state.open(ServiceRequest::Forge, None);
+        state.open(ServiceRequest::Forge);
         state.forge_in_list = in_list;
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);

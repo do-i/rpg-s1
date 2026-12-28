@@ -13,4 +13,5 @@ npcs:
     position: [61, 15]
     dialogue: foothills_shelf_lookout
     sprite: media/sprites/npc/archer_recurve_scout.tsx
+    portrait: media/images/npc_portraits/zone_05_mara.webp
     default_facing: down

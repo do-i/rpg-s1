@@ -7,6 +7,7 @@ npcs:
   dialogue: ashenveil_house_02
   position: [5, 4]
   sprite: media/sprites/npc/village_male_person_plain_dark_hair.tsx
+  portrait: media/images/npc_portraits/town_05_tovin.webp
   default_facing: down
   animation:
     mode: step

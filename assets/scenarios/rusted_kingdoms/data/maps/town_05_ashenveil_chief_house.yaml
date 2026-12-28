@@ -7,6 +7,7 @@ npcs:
   dialogue: ashenveil_chief_house
   position: [11, 5]
   sprite: media/sprites/npc/village_male_person_older_villager.tsx
+  portrait: media/images/npc_portraits/town_05_edric.webp
   default_facing: down
   animation:
     mode: step

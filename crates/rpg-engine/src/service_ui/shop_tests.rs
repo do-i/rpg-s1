@@ -18,7 +18,7 @@ fn app() -> App {
         CardinalDirection::Up,
     );
     let mut state = ServiceUiState::default();
-    state.open(ServiceRequest::Shop(DialogueShopKind::Item), None);
+    state.open(ServiceRequest::Shop(DialogueShopKind::Item));
     let mut app = App::new();
     app.add_plugins(MinimalPlugins)
         .init_resource::<ButtonInput<KeyCode>>()

@@ -184,7 +184,7 @@ pub(super) fn sync_dialogue_overlay(
     if let Ok((mut portrait, mut visibility)) = portraits.single_mut() {
         match state.portrait.as_ref() {
             Some(source) => {
-                *portrait = source.image_node();
+                portrait.image = source.clone();
                 *visibility = Visibility::Inherited;
             }
             None => *visibility = Visibility::Hidden,
@@ -309,7 +309,7 @@ fn set_text_if_changed(text: &mut Mut<Text>, value: &str) {
 const DIALOGUE_BOX_MARGIN: f32 = 20.0;
 const DIALOGUE_BOX_HEIGHT: f32 = 180.0;
 const DIALOGUE_BOX_PADDING: f32 = 16.0;
-const DIALOGUE_PORTRAIT_SIZE: f32 = 96.0;
+const DIALOGUE_PORTRAIT_SIZE: f32 = 140.0;
 /// The speaker plate straddles the box's top border rather than sitting inside it.
 const DIALOGUE_PLATE_HEIGHT: f32 = 30.0;
 /// Width of the choice-list marker column, wide enough for `>` plus the gap that separates it from the label.
@@ -374,7 +374,7 @@ pub(super) fn spawn_dialogue_overlay(commands: &mut Commands, theme: &UiTheme, f
                     TextColor(Color::srgb_u8(235, 210, 140)),
                     WorldDialogueSpeaker,
                 ));
-            // The portrait's frame is drawn whether or not a speaker has a sprite, so a
+            // The portrait's frame is drawn whether or not a speaker has a face, so a
             // sign's dialogue keeps the same text column as an NPC's.
             panel
                 .spawn((

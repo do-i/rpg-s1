@@ -378,7 +378,7 @@ fn ardel_fisherman_traverses_quest_terminals_and_accounts_for_dead_source_entrie
     )));
     let cases = [
         (vec!["sq_stream_done"], "The keeper came down"),
-        (vec!["sq_stream_relayed"], "He'll come?"),
+        (vec!["sq_stream_relayed"], "She'll come?"),
         (vec!["sq_stream_started"], "The keeper's up"),
         (vec![], "The fish swim belly-up some mornings now"),
     ];

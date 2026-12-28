@@ -7,6 +7,7 @@ npcs:
     dialogue: millhaven_house_old_woman
     position: [2, 4]
     sprite: media/sprites/npc/village_female_person_elder_matron.tsx
+    portrait: media/images/npc_portraits/town_02_old_woman.webp
     default_facing: down
     interaction_range: 1.5
     animation:
@@ -18,6 +19,7 @@ npcs:
     dialogue: millhaven_house_old_man
     position: [9, 6]
     sprite: media/sprites/npc/village_male_person_older_villager.tsx
+    portrait: media/images/npc_portraits/town_02_old_man.webp
     default_facing: left
     interaction_range: 1.5
     animation:

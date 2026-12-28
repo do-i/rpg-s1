@@ -20,4 +20,5 @@ npcs:
     interaction_range: 0.9
     dialogue: hearth_memory_jep
     sprite: media/sprites/npc/memory_jep.tsx
+    portrait: media/images/npc_portraits/zone_10_memory_jep.webp
     default_facing: down

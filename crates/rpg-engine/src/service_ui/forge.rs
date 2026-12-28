@@ -147,7 +147,7 @@ mod tests {
             let _ = repo.add_item(id, qty).unwrap();
         }
         let mut state = ServiceUiState::default();
-        state.open(ServiceRequest::Forge, None);
+        state.open(ServiceRequest::Forge);
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<ButtonInput<KeyCode>>()

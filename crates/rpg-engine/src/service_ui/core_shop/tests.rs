@@ -17,7 +17,7 @@ fn app() -> App {
         let _ = game.repository_mut().add_item(id, count).unwrap();
     }
     let mut state = ServiceUiState::default();
-    state.open(ServiceRequest::Shop(DialogueShopKind::MagicCore), None);
+    state.open(ServiceRequest::Shop(DialogueShopKind::MagicCore));
     let mut app = App::new();
     app.add_plugins(MinimalPlugins)
         .init_resource::<ButtonInput<KeyCode>>()

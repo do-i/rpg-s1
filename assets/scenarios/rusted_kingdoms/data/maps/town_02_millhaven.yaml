@@ -30,6 +30,7 @@ npcs:
     dialogue: millhaven_elder_hint
     position: [9, 20]
     sprite: media/sprites/npc/village_male_person_older_villager.tsx
+    portrait: media/images/npc_portraits/town_02_corwin.webp
     default_facing: down
     animation:
       mode: wander
@@ -53,6 +54,7 @@ npcs:
     dialogue: millhaven_baker
     position: [26, 20]
     sprite: media/sprites/npc/village_female_person_apron_keeper.tsx
+    portrait: media/images/npc_portraits/town_02_senna.webp
     default_facing: down
     animation:
       mode: wander
@@ -64,6 +66,7 @@ npcs:
     dialogue: millhaven_granary
     position: [31, 25]
     sprite: media/sprites/npc/village_male_person_field_hand.tsx
+    portrait: media/images/npc_portraits/town_02_weck.webp
     default_facing: left
     animation:
       mode: wander
@@ -75,6 +78,7 @@ npcs:
     dialogue: millhaven_carter
     position: [21, 26]
     sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
+    portrait: media/images/npc_portraits/town_02_hobb.webp
     default_facing: down
     animation:
       mode: wander
@@ -86,6 +90,7 @@ npcs:
     dialogue: millhaven_gossip
     position: [8, 26]
     sprite: media/sprites/npc/village_female_person_headscarf_neighbor.tsx
+    portrait: media/images/npc_portraits/town_02_prue.webp
     default_facing: right
     animation:
       mode: wander

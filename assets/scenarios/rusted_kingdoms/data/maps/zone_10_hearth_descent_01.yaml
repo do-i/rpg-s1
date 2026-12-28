@@ -25,6 +25,7 @@ npcs:
     position: [46, 58]
     dialogue: hearth_warden
     sprite: media/sprites/npc/plate_knight_mace_knight.tsx
+    portrait: media/images/npc_portraits/zone_10_ashen_warden.webp
     default_facing: down
     present:
       excludes: [boss_zone10_defeated]
@@ -38,4 +39,5 @@ npcs:
     interaction_range: 0.9
     dialogue: hearth_memory_elise
     sprite: media/sprites/npc/memory_elise.tsx
+    portrait: media/images/npc_portraits/zone_10_memory_elise.webp
     default_facing: down

@@ -5,7 +5,7 @@ use std::{error::Error, fmt, path::PathBuf, str};
 use bevy::{
     asset::{Asset, AssetApp, AssetLoader, AssetPath, Handle, LoadContext, io::Reader},
     image::{Image, ImageLoaderSettings, ImageSampler, TextureAtlas, TextureAtlasLayout},
-    math::{Rect, URect, UVec2},
+    math::{URect, UVec2},
     prelude::{App, FromWorld, Plugin, Sprite, World},
     reflect::TypePath,
 };
@@ -53,10 +53,8 @@ impl TsxAtlasAsset {
     }
 
     /// Returns the absolute image rectangle for one tileset-local tile.
-    ///
-    /// UI portraits use this instead of a `TextureAtlas` because they need to crop *inside* the
-    /// selected frame rather than render the complete atlas cell.
-    pub(crate) fn frame_rect(&self, tile_id: u32) -> Option<Rect> {
+    #[cfg(test)]
+    pub(crate) fn frame_rect(&self, tile_id: u32) -> Option<bevy::math::Rect> {
         if tile_id >= self.metadata.tile_count() {
             return None;
         }
@@ -68,7 +66,7 @@ impl TsxAtlasAsset {
             (cell * UVec2::new(self.metadata.tile_width(), self.metadata.tile_height())).as_vec2();
         let max =
             min + UVec2::new(self.metadata.tile_width(), self.metadata.tile_height()).as_vec2();
-        Some(Rect::from_corners(min, max))
+        Some(bevy::math::Rect::from_corners(min, max))
     }
 
     /// Creates the exact Bevy sprite representation for one tileset-local tile.
@@ -245,6 +243,8 @@ mod tests {
         image::{CompressedImageFormats, ImageLoader, ImagePlugin, TextureAtlasLayout},
         prelude::{App, Image, MinimalPlugins, Sprite},
     };
+
+    use bevy::math::Rect;
 
     use super::*;
 

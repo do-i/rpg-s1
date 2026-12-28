@@ -8,6 +8,7 @@ npcs:
     position: [57, 48]
     dialogue: marsh_farmer
     sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    portrait: media/images/npc_portraits/zone_03_olan.webp
     default_facing: left
 
   - id: marshland_reedcutter
@@ -15,4 +16,5 @@ npcs:
     position: [58, 33]
     dialogue: marshland_reedcutter
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    portrait: media/images/npc_portraits/zone_03_sela.webp
     default_facing: down

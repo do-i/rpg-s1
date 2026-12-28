@@ -2677,7 +2677,7 @@ fn a_back_press_that_closes_dialogue_or_a_service_never_reaches_the_field_menu()
             if let Some(request) = request {
                 app.world_mut()
                     .resource_mut::<ServiceUiState>()
-                    .open(request, None);
+                    .open(request);
             }
             app.update();
             let map = app.world().resource::<GameState>().map().clone();

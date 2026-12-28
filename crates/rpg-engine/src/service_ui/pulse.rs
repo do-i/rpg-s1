@@ -211,7 +211,7 @@ mod tests {
     fn shop_panel_follows_focus_and_confirm() {
         let mut state = ServiceUiState::default();
         assert_eq!(shop_panel_focused(&state), None, "closed");
-        state.open(ServiceRequest::Shop(DialogueShopKind::Item), None);
+        state.open(ServiceRequest::Shop(DialogueShopKind::Item));
         for (focus, want) in [
             (ShopFocus::Mode, ShopPanel::Mode),
             (ShopFocus::Category, ShopPanel::Category),
@@ -231,7 +231,7 @@ mod tests {
     fn core_panel_follows_focus_and_review() {
         let mut state = ServiceUiState::default();
         assert_eq!(core_panel_focused(&state), None, "closed");
-        state.open(ServiceRequest::Shop(DialogueShopKind::MagicCore), None);
+        state.open(ServiceRequest::Shop(DialogueShopKind::MagicCore));
         for (focus, want) in [
             (CoreFocus::Items, CorePanel::List),
             (CoreFocus::Exchange, CorePanel::Exchange),

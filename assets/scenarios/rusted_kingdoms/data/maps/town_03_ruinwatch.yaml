@@ -36,6 +36,7 @@ npcs:
     dialogue: ruinwatch_scholar_hint
     position: [19, 28]
     sprite: media/sprites/npc/wizard_blue_robed_mage.tsx
+    portrait: media/images/npc_portraits/town_03_ruinwatch_emeth.webp
     default_facing: down
 
   - id: ruinwatch_archivist
@@ -43,6 +44,7 @@ npcs:
     dialogue: ruinwatch_archivist
     position: [13, 8]
     sprite: media/sprites/npc/village_female_person_elder_matron.tsx
+    portrait: media/images/npc_portraits/town_03_ruinwatch_hesta.webp
     default_facing: down
     animation:
       mode: step
@@ -53,6 +55,7 @@ npcs:
     dialogue: ruinwatch_mason
     position: [27, 8]
     sprite: media/sprites/npc/village_male_person_older_villager.tsx
+    portrait: media/images/npc_portraits/town_03_ruinwatch_grote.webp
     default_facing: left
     animation:
       mode: step
@@ -63,6 +66,7 @@ npcs:
     dialogue: ruinwatch_pilgrim
     position: [34, 16]
     sprite: media/sprites/npc/village_female_person_long_hair_green_skirt.tsx
+    portrait: media/images/npc_portraits/town_03_ruinwatch_sela.webp
     default_facing: down
     animation:
       mode: wander
@@ -74,6 +78,7 @@ npcs:
     dialogue: ruinwatch_digger
     position: [4, 24]
     sprite: media/sprites/npc/rogue_hooded_rogue.tsx
+    portrait: media/images/npc_portraits/town_03_ruinwatch_ferd.webp
     default_facing: right
     animation:
       mode: wander

@@ -20,4 +20,5 @@ npcs:
     interaction_range: 0.9
     dialogue: hearth_memory_kael
     sprite: media/sprites/npc/memory_kael.tsx
+    portrait: media/images/npc_portraits/zone_10_memory_kael.webp
     default_facing: down

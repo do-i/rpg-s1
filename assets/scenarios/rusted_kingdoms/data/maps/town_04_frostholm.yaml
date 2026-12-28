@@ -45,6 +45,7 @@ npcs:
     dialogue: frostholm_captain_hint
     position: [19, 45]
     sprite: media/sprites/npc/plate_knight_open_helmet.tsx
+    portrait: media/images/npc_portraits/town_04_roark.webp
     default_facing: down
   - id: kael
     name: "Kael"
@@ -62,6 +63,7 @@ npcs:
     dialogue: frostholm_quartermaster
     position: [13, 25]
     sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    portrait: media/images/npc_portraits/town_04_brida.webp
     default_facing: down
     animation:
       mode: step
@@ -72,6 +74,7 @@ npcs:
     dialogue: frostholm_sentry
     position: [32, 16]
     sprite: media/sprites/npc/plate_knight_mace_knight.tsx
+    portrait: media/images/npc_portraits/town_04_ulf.webp
     default_facing: left
 
   - id: frostholm_courtier
@@ -79,6 +82,7 @@ npcs:
     dialogue: frostholm_courtier
     position: [33, 33]
     sprite: media/sprites/npc/village_female_person_long_hair_green_skirt.tsx
+    portrait: media/images/npc_portraits/town_04_ashwyn.webp
     default_facing: down
     animation:
       mode: wander
@@ -90,4 +94,5 @@ npcs:
     dialogue: frostholm_beggar
     position: [5, 34]
     sprite: media/sprites/npc/village_male_person_quiet_neighbor.tsx
+    portrait: media/images/npc_portraits/town_04_skerry.webp
     default_facing: right

@@ -26,6 +26,7 @@ npcs:
     position: [40, 20]
     dialogue: stronghold_deserter
     sprite: media/sprites/npc/male_sword_fighter_axe_fighter.tsx
+    portrait: media/images/npc_portraits/zone_10_roque.webp
     default_facing: down
     present:
       excludes: [boss_zone10_defeated]

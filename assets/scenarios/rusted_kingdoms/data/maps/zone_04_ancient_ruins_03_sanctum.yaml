@@ -8,4 +8,5 @@ npcs:
     position: [48, 19]
     dialogue: ruins_sanctum_penitent
     sprite: media/sprites/npc/plate_knight_open_helmet.tsx
+    portrait: media/images/npc_portraits/zone_04_penitent.webp
     default_facing: down
