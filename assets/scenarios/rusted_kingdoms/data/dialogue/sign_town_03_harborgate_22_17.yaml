@@ -3,9 +3,9 @@ type: board
 entries:
   - condition:
       requires: [story_act3_started]
+    title: "QUARANTINE LIFTED"
     lines:
-      - "QUARANTINE LIFTED"
       - "The infirmary remains open. Please leave clean linen with Lys."
-  - lines:
-      - "QUARANTINE QUARTER"
+  - title: "QUARANTINE QUARTER"
+    lines:
       - "Visitors to the infirmary may pass through the middle lane. All cargo must bear the guild seal."

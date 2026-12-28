@@ -14,9 +14,6 @@ pub(super) struct TreasureOverlayRoot;
 pub(super) struct WorldDialogueSpeaker;
 
 #[derive(Component)]
-pub(super) struct WorldDialogueSpeakerPlate;
-
-#[derive(Component)]
 pub(super) struct WorldDialoguePortrait;
 
 #[derive(Component)]
@@ -146,7 +143,6 @@ pub(super) fn sync_dialogue_overlay(
             Without<WorldDialogueHint>,
         ),
     >,
-    mut plates: Query<&mut Node, With<WorldDialogueSpeakerPlate>>,
     mut portraits: Query<(&mut ImageNode, &mut Visibility), With<WorldDialoguePortrait>>,
     options: Option<Res<PlayerOptions>>,
 ) {
@@ -172,14 +168,6 @@ pub(super) fn sync_dialogue_overlay(
     }
     if let Ok(mut speaker) = speakers.single_mut() {
         set_text_if_changed(&mut speaker, session.speaker().unwrap_or_default());
-    }
-    if let Ok(mut plate) = plates.single_mut() {
-        // The source only draws the plate for a named speaker; a sign's box has no name on it.
-        plate.display = if session.speaker().is_some_and(|name| !name.is_empty()) {
-            Display::Flex
-        } else {
-            Display::None
-        };
     }
     if let Ok((mut portrait, mut visibility)) = portraits.single_mut() {
         match state.portrait.as_ref() {
@@ -309,9 +297,10 @@ fn set_text_if_changed(text: &mut Mut<Text>, value: &str) {
 const DIALOGUE_BOX_MARGIN: f32 = 20.0;
 const DIALOGUE_BOX_HEIGHT: f32 = 180.0;
 const DIALOGUE_BOX_PADDING: f32 = 16.0;
-const DIALOGUE_PORTRAIT_SIZE: f32 = 140.0;
-/// The speaker plate straddles the box's top border rather than sitting inside it.
-const DIALOGUE_PLATE_HEIGHT: f32 = 30.0;
+/// Gap between the portrait and the box edge, tighter than the text's padding so the face can
+/// fill the box's height.
+const DIALOGUE_PORTRAIT_MARGIN: f32 = 6.0;
+const DIALOGUE_PORTRAIT_SIZE: f32 = DIALOGUE_BOX_HEIGHT - DIALOGUE_PORTRAIT_MARGIN * 2.0;
 /// Width of the choice-list marker column, wide enough for `>` plus the gap that separates it from the label.
 const DIALOGUE_CHOICE_CURSOR_WIDTH: f32 = 18.0;
 
@@ -326,10 +315,9 @@ pub(super) fn spawn_dialogue_overlay(commands: &mut Commands, theme: &UiTheme, f
                 right: px(DIALOGUE_BOX_MARGIN),
                 bottom: px(DIALOGUE_BOX_MARGIN),
                 height: px(DIALOGUE_BOX_HEIGHT),
-                // The box's 2 px border sits *inside* the rect, so the contents
-                // start `BOX_PAD` from the box edge. Bevy lays padding out inside the border, so
-                // the border's width comes out of the padding to land on the same pixels.
-                padding: UiRect::all(px(DIALOGUE_BOX_PADDING - 2.0)),
+                // The box's 2 px border sits *inside* the rect and Bevy lays padding out inside the
+                // border, so the border's width comes out of the padding.
+                padding: UiRect::all(px(DIALOGUE_PORTRAIT_MARGIN - 2.0)),
                 border: UiRect::all(px(2)),
                 flex_direction: FlexDirection::Row,
                 column_gap: px(DIALOGUE_BOX_PADDING),
@@ -343,37 +331,6 @@ pub(super) fn spawn_dialogue_overlay(commands: &mut Commands, theme: &UiTheme, f
             WorldDialogueRoot,
         ))
         .with_children(|panel| {
-            // Name plate: absolutely placed so it can hang over the box's own top border, which
-            // is where it belongs.
-            panel
-                .spawn((
-                    Node {
-                        position_type: PositionType::Absolute,
-                        // Absolute children sit inside the parent's border, so these insets are
-                        // measured from there: 14 px in and half a plate up puts the plate on the
-                        // box's top border exactly.
-                        left: px(14.0 - 2.0),
-                        top: px(-(DIALOGUE_PLATE_HEIGHT / 2.0 + 2.0)),
-                        height: px(DIALOGUE_PLATE_HEIGHT),
-                        padding: UiRect::axes(px(10), px(4)),
-                        border: UiRect::all(px(1)),
-                        align_items: AlignItems::Center,
-                        ..default()
-                    },
-                    BackgroundColor(Color::srgb_u8(24, 22, 40)),
-                    BorderColor::all(Color::srgb_u8(160, 160, 100)),
-                    WorldDialogueSpeakerPlate,
-                ))
-                .with_child((
-                    Text::new(""),
-                    TextFont {
-                        font: font.clone().into(),
-                        font_size: FontSize::Px(theme.scaled(18.0)),
-                        ..default()
-                    },
-                    TextColor(Color::srgb_u8(235, 210, 140)),
-                    WorldDialogueSpeaker,
-                ));
             // The portrait's frame is drawn whether or not a speaker has a face, so a
             // sign's dialogue keeps the same text column as an NPC's.
             panel
@@ -403,11 +360,67 @@ pub(super) fn spawn_dialogue_overlay(commands: &mut Commands, theme: &UiTheme, f
                     flex_grow: 1.0,
                     // Without this a long line widens the row instead of wrapping inside it.
                     min_width: px(0),
+                    // Makes up the difference between the portrait's margin and the text's.
+                    padding: UiRect {
+                        left: px(0),
+                        ..UiRect::all(px(DIALOGUE_BOX_PADDING - DIALOGUE_PORTRAIT_MARGIN))
+                    },
                     flex_direction: FlexDirection::Column,
                     row_gap: px(6),
                     ..default()
                 })
                 .with_children(|column| {
+                    // The first line is reserved for who is speaking, the page count and the
+                    // controls, so the message and choices always start on the second.
+                    column
+                        .spawn(Node {
+                            width: percent(100),
+                            flex_shrink: 0.0,
+                            flex_direction: FlexDirection::Row,
+                            justify_content: JustifyContent::SpaceBetween,
+                            align_items: AlignItems::Center,
+                            ..default()
+                        })
+                        .with_children(|header| {
+                            header.spawn((
+                                Text::new(""),
+                                TextFont {
+                                    font: font.clone().into(),
+                                    font_size: FontSize::Px(theme.scaled(18.0)),
+                                    ..default()
+                                },
+                                TextColor(Color::srgb_u8(235, 210, 140)),
+                                WorldDialogueSpeaker,
+                            ));
+                            header
+                                .spawn(Node {
+                                    align_items: AlignItems::Center,
+                                    column_gap: px(24),
+                                    ..default()
+                                })
+                                .with_children(|right| {
+                                    right.spawn((
+                                        Text::new(""),
+                                        TextFont {
+                                            font: font.clone().into(),
+                                            font_size: FontSize::Px(theme.scaled(15.0)),
+                                            ..default()
+                                        },
+                                        TextColor(theme.name_entry_hint_color),
+                                        WorldDialoguePageCount,
+                                    ));
+                                    right.spawn((
+                                        Text::new(""),
+                                        TextFont {
+                                            font: font.clone().into(),
+                                            font_size: FontSize::Px(theme.scaled(15.0)),
+                                            ..default()
+                                        },
+                                        TextColor(theme.name_entry_hint_color),
+                                        WorldDialogueHint,
+                                    ));
+                                });
+                        });
                     column.spawn((
                         Text::new(""),
                         TextFont {
@@ -463,39 +476,6 @@ pub(super) fn spawn_dialogue_overlay(commands: &mut Commands, theme: &UiTheme, f
                                     ..default()
                                 },
                                 WorldDialogueChoices,
-                            ));
-                        });
-                    // Counter and hint share one line: the box has a fixed height, so giving the
-                    // page count a row of its own would come out of the body text.
-                    column
-                        .spawn(Node {
-                            width: percent(100),
-                            flex_direction: FlexDirection::Row,
-                            justify_content: JustifyContent::SpaceBetween,
-                            align_items: AlignItems::Center,
-                            column_gap: px(12),
-                            ..default()
-                        })
-                        .with_children(|footer| {
-                            footer.spawn((
-                                Text::new(""),
-                                TextFont {
-                                    font: font.clone().into(),
-                                    font_size: FontSize::Px(theme.scaled(15.0)),
-                                    ..default()
-                                },
-                                TextColor(theme.name_entry_hint_color),
-                                WorldDialoguePageCount,
-                            ));
-                            footer.spawn((
-                                Text::new(""),
-                                TextFont {
-                                    font: font.into(),
-                                    font_size: FontSize::Px(theme.scaled(15.0)),
-                                    ..default()
-                                },
-                                TextColor(theme.name_entry_hint_color),
-                                WorldDialogueHint,
                             ));
                         });
                 });

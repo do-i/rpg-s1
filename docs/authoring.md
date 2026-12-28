@@ -335,6 +335,10 @@ coordinates and the dialogue ID matches the filename. Boards without that file u
 `sign_<map_id>.yaml`. Moving a board also means moving or rewriting its dialogue file.
 Restart after adding files so the scenario inventory discovers them.
 
+Give every entry a `title:`; it appears on the name line, above `lines:`. The painting
+beside the text is the map's `sign_portrait: media/images/sign_portraits/<area>.webp`,
+256×256 and shared by every sign in that town or zone. A test fails without either.
+
 ## NPCs
 
 **Position.** `position: [x, y]` in map YAML is the tile the NPC stands on, as shown in
@@ -349,7 +353,7 @@ on scenery two tiles wide, such as the paired torches in `zone_10_hearth_descent
 shown beside the NPC's dialogue: 256×256, head and shoulders, looking at the player. Every
 person needs one, and there is no fallback; a test fails without it. Give each person their
 own, designed from their job and lines rather than from the sprite, and reuse it wherever
-they appear. Objects that talk have none and show an empty frame. Shops and services show a
+they appear. Objects that talk use `media/images/sign_portraits/object_<name>.webp`. Shops and services show a
 placeholder letter instead of a face.
 
 **Appearance.** Every NPC needs a visible face, so no full-face helmets. Prefer a

@@ -765,7 +765,7 @@ fn ardel_notice_board_traverses_its_authored_terminal() {
     let mut session = DialogueSession::resolve("sign_town_01_ardel", None, dialogue, &flags)
         .unwrap()
         .unwrap();
-    assert_eq!(session.current_line(), "Notice Board — Ardel Village");
+    assert_eq!(session.speaker(), Some("Notice Board — Ardel Village"));
     assert_eq!(
         complete_linear(&mut session, &flags),
         [DialogueActions::default()]
@@ -782,7 +782,7 @@ fn starting_forest_trail_marker_traverses_its_authored_terminal() {
         DialogueSession::resolve("sign_zone_01_starting_forest", None, dialogue, &flags)
             .unwrap()
             .unwrap();
-    assert_eq!(session.current_line(), "TRAIL MARKER - STARTING FOREST");
+    assert_eq!(session.speaker(), Some("TRAIL MARKER - STARTING FOREST"));
     assert_eq!(
         complete_linear(&mut session, &flags),
         [DialogueActions::default()]
@@ -1211,7 +1211,7 @@ fn millhaven_notice_board_traverses_its_authored_terminal() {
     let mut session = DialogueSession::resolve("sign_town_02_millhaven", None, dialogue, &flags)
         .unwrap()
         .unwrap();
-    assert_eq!(session.current_line(), "Notice Board — Millhaven");
+    assert_eq!(session.speaker(), Some("Notice Board — Millhaven"));
     assert_eq!(
         complete_linear(&mut session, &flags),
         [DialogueActions::default()]
@@ -1227,7 +1227,7 @@ fn open_plains_trail_marker_traverses_its_authored_terminal() {
     let mut session = DialogueSession::resolve("sign_zone_02_open_plains", None, dialogue, &flags)
         .unwrap()
         .unwrap();
-    assert_eq!(session.current_line(), "TRAIL MARKER - OPEN PLAINS");
+    assert_eq!(session.speaker(), Some("TRAIL MARKER - OPEN PLAINS"));
     assert_eq!(
         complete_linear(&mut session, &flags),
         [DialogueActions::default()]
@@ -1328,7 +1328,7 @@ fn harborgate_notice_board_traverses_its_authored_terminal() {
     let mut session = DialogueSession::resolve("sign_town_03_harborgate", None, dialogue, &flags)
         .unwrap()
         .unwrap();
-    assert_eq!(session.current_line(), "Notice Board — Harborgate");
+    assert_eq!(session.speaker(), Some("Notice Board — Harborgate"));
     assert_eq!(
         complete_linear(&mut session, &flags),
         [DialogueActions::default()]
@@ -1940,7 +1940,7 @@ fn ruinwatch_notice_board_traverses_its_authored_terminal() {
     let mut session = DialogueSession::resolve("sign_town_03_ruinwatch", None, dialogue, &flags)
         .unwrap()
         .unwrap();
-    assert_eq!(session.current_line(), "Notice Board — Ruinwatch");
+    assert_eq!(session.speaker(), Some("Notice Board — Ruinwatch"));
     assert_eq!(
         complete_linear(&mut session, &flags),
         [DialogueActions::default()]

@@ -2,6 +2,7 @@ id: town_05_ashenveil
 name: Ashenveil
 warp_order: 140
 bgm: town.ashenveil
+sign_portrait: media/images/sign_portraits/town_05_ashenveil.webp
 inn:
   cost: 800
   position: [8, 5]

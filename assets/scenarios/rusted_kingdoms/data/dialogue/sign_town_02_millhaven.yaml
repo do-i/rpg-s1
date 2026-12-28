@@ -2,7 +2,7 @@
 id: sign_town_02_millhaven
 type: board
 entries:
-  - lines:
-      - "Notice Board — Millhaven"
+  - title: "Notice Board — Millhaven"
+    lines:
       - "A mill-and-market town, proud of its grain. They say the great wheels never stop turning — ask why, and folk go quiet."
       - "A scholar named Reiya has been asking the same questions. The road west runs down to the coast."

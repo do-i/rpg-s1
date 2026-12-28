@@ -2,6 +2,7 @@
 name: Starting Forest
 warp_order: 20
 bgm: zone.starting_forest
+sign_portrait: media/images/sign_portraits/zone_01_starting_forest.webp
 
 enemy_spawn:
   init: 3

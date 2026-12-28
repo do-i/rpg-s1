@@ -2,6 +2,7 @@ id: town_01_ardel
 name: Ardel Village
 warp_order: 10
 bgm: town.default
+sign_portrait: media/images/sign_portraits/town_01_ardel.webp
 inn:
   cost: 50
   position: [8, 5]
@@ -106,6 +107,7 @@ npcs:
     dialogue: ardel_cart
     position: [29, 12]
     sprite: media/sprites/objects/broken_cart.tsx
+    portrait: media/images/sign_portraits/object_broken_cart.webp
     present:
       excludes: [sq_cart_done, npc_elise_joined, boss_zone01_defeated]
 
@@ -115,6 +117,7 @@ npcs:
     dialogue: ardel_cart
     position: [32, 15]
     sprite: media/sprites/objects/broken_cart.tsx
+    portrait: media/images/sign_portraits/object_broken_cart.webp
     present:
       requires: [sq_cart_done]
 

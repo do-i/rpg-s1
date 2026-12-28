@@ -1,6 +1,7 @@
 name: Mountain Pass
 warp_order: 130
 bgm: zone.alpine
+sign_portrait: media/images/sign_portraits/zone_06_mountain_pass.webp
 
 enemy_spawn:
   init: 4

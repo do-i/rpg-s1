@@ -142,7 +142,7 @@ Caves and dungeons by schwarnhild
 Party portraits
 generated with OpenAI ChatGPT
 
-Villager and traveler portraits
+Villager, traveler and signpost portraits
 generated with Grok Imagine
 
 

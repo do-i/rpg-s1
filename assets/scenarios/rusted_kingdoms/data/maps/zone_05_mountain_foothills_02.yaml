@@ -1,6 +1,7 @@
 name: Windcut Shelf
 warp_order: 120
 bgm: zone.alpine
+sign_portrait: media/images/sign_portraits/zone_05_mountain_foothills.webp
 
 enemy_spawn:
   init: 6

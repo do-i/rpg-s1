@@ -39,6 +39,9 @@ pub struct MapMetadata {
     /// Audio-index key, not a path.
     #[serde(default, deserialize_with = "deserialize_optional_string")]
     pub bgm: Option<String>,
+    /// Square painting shown beside the dialogue of every sign on this map.
+    #[serde(default, deserialize_with = "deserialize_present_option")]
+    pub sign_portrait: Option<ScenarioRelativePath>,
     #[serde(default, deserialize_with = "deserialize_present_option")]
     pub inn: Option<InnMetadata>,
     #[serde(default, deserialize_with = "deserialize_present_option")]
@@ -100,6 +103,7 @@ impl MapMetadata {
             name: String::new(),
             warp_order: None,
             bgm: None,
+            sign_portrait: None,
             inn: None,
             shop: None,
             weapon_shop: None,
@@ -242,7 +246,7 @@ pub struct NpcMetadata {
     pub pixel_offset: Position,
     #[serde(default, deserialize_with = "deserialize_present_option")]
     pub sprite: Option<ScenarioRelativePath>,
-    /// Square painted face shown beside this NPC's dialogue. Absent for talking objects.
+    /// Square painting shown beside this NPC's dialogue.
     #[serde(default, deserialize_with = "deserialize_present_option")]
     pub portrait: Option<ScenarioRelativePath>,
     #[serde(default = "default_facing")]

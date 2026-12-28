@@ -2,6 +2,7 @@ id: town_03_ruinwatch
 name: Ruinwatch
 warp_order: 100
 bgm: town.ruinwatch
+sign_portrait: media/images/sign_portraits/town_03_ruinwatch.webp
 inn:
   cost: 250
   position: [8, 5]

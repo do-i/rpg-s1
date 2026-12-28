@@ -123,6 +123,9 @@ impl<'a> Validator<'a> {
                     }
                 }
             }
+            if let Some(portrait) = &file.value.sign_portrait {
+                self.checked_path(&file.path, "sign_portrait", portrait.as_str());
+            }
             for (section, shop) in [
                 ("shop", file.value.shop.as_ref()),
                 ("weapon_shop", file.value.weapon_shop.as_ref()),

@@ -1,7 +1,7 @@
 id: sign_zone_02_open_plains
 type: board
 entries:
-  - lines:
-      - "TRAIL MARKER - OPEN PLAINS"
+  - title: "TRAIL MARKER - OPEN PLAINS"
+    lines:
       - "North: Millhaven. East: Starting Forest and the road to Ardel. South: Marshland."
       - "The cave entrance is in the northeast. Replenish your supplies before leaving the open road."

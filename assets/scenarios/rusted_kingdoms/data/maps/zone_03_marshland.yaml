@@ -1,6 +1,7 @@
 name: Marshland
 warp_order: 50
 bgm: zone.marsh
+sign_portrait: media/images/sign_portraits/zone_03_marshland.webp
 
 npcs:
   - id: marsh_farmer

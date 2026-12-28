@@ -1,6 +1,7 @@
 name: Open Plains
 warp_order: 30
 bgm: zone.open_plains
+sign_portrait: media/images/sign_portraits/zone_02_open_plains.webp
 
 enemy_spawn:
   init: 4

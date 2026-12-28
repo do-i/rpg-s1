@@ -1,6 +1,7 @@
 name: Final Stronghold
 warp_order: 180
 bgm: zone.dark
+sign_portrait: media/images/sign_portraits/zone_10_hearth.webp
 
 enemy_spawn:
   init: 5
@@ -18,6 +19,7 @@ npcs:
     position: [45, 14]
     pixel_offset: [-16, 2]
     sprite: media/tilesets/final_stronghold/portcullis.tsx
+    portrait: media/images/sign_portraits/object_portcullis.webp
     present:
       excludes: [boss_zone10_defeated]
 

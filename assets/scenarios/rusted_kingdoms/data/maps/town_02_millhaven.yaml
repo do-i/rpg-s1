@@ -2,6 +2,7 @@ id: town_02_millhaven
 name: Millhaven
 warp_order: 40
 bgm: town.millhaven
+sign_portrait: media/images/sign_portraits/town_02_millhaven.webp
 inn:
   cost: 120
   position: [8, 5]

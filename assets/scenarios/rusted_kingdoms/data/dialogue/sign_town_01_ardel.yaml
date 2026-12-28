@@ -4,7 +4,7 @@
 id: sign_town_01_ardel
 type: board
 entries:
-  - lines:
-      - "Notice Board — Ardel Village"
+  - title: "Notice Board — Ardel Village"
+    lines:
       - "A quiet farming town at the forest's edge. Mind the old well to the north — past it, the grass turns grey."
       - "The shrine still smells of ash. Bram the smith always has work for steady hands."

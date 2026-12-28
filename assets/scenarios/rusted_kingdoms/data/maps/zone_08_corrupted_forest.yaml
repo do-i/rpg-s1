@@ -1,6 +1,7 @@
 name: Corrupted Forest
 warp_order: 160
 bgm: zone.dark
+sign_portrait: media/images/sign_portraits/zone_08_corrupted_forest.webp
 
 enemy_spawn:
   init: 4

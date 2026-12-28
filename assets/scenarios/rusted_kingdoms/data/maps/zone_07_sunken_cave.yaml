@@ -1,6 +1,7 @@
 name: Sunken Cave
 warp_order: 150
 bgm: zone.sunken_cave
+sign_portrait: media/images/sign_portraits/zone_07_sunken_cave.webp
 
 enemy_spawn:
   init: 4

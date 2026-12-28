@@ -2,6 +2,7 @@ id: town_03_harborgate
 name: Harborgate
 warp_order: 60
 bgm: town.harborgate
+sign_portrait: media/images/sign_portraits/town_03_harborgate.webp
 
 inn:
   cost: 180
@@ -96,6 +97,7 @@ npcs:
     type: gate
     position: [24, 16]
     sprite: media/tilesets/harborgate/quarantine_barrier.tsx
+    portrait: media/images/sign_portraits/object_guild_seal.webp
     present:
       excludes: [story_act3_started]
 

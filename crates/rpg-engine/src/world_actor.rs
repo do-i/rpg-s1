@@ -902,11 +902,10 @@ mod tests {
         );
     }
 
-    /// Dialogue has no fallback face, so a person added without a portrait would talk from an
-    /// empty frame. Objects that talk use sheets outside `sprites/npc/`; the Marshal's grave
-    /// is the one object that borrows a person's sheet.
+    /// Dialogue has no fallback picture, so an NPC or talking object added without a portrait
+    /// would talk from an empty frame. Party members are not NPC portraits and are exempt.
     #[test]
-    fn every_person_has_a_dialogue_portrait() {
+    fn every_npc_and_object_has_a_dialogue_portrait() {
         let package = crate::test_support::scenario_package_dir();
         let mut missing = Vec::new();
         for entry in std::fs::read_dir(package.join("data/maps")).unwrap() {
@@ -915,20 +914,20 @@ mod tests {
             let metadata: MapMetadata =
                 scenario_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
             for npc in &metadata.npcs {
-                let person = npc
+                let party = npc
                     .sprite
                     .as_ref()
-                    .is_some_and(|sprite| sprite.as_str().starts_with("media/sprites/npc/"));
+                    .is_some_and(|sprite| sprite.as_str().starts_with("media/sprites/party/"));
                 let drawn = npc
                     .portrait
                     .as_ref()
                     .is_some_and(|portrait| package.join(portrait.as_str()).is_file());
-                if person && !drawn && npc.id != "cinder_marshal_grave" {
+                if !party && !drawn {
                     missing.push(format!("{map}: {}", npc.id));
                 }
             }
         }
-        assert!(missing.is_empty(), "people without a portrait: {missing:?}");
+        assert!(missing.is_empty(), "NPCs without a portrait: {missing:?}");
     }
 
     #[test]

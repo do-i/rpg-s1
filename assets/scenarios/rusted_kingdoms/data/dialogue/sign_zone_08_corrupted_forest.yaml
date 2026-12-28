@@ -2,7 +2,7 @@
 id: sign_zone_08_corrupted_forest
 type: board
 entries:
-  - lines:
-      - "Trail Marker — Corrupted Forest"
+  - title: "Trail Marker — Corrupted Forest"
+    lines:
       - "The rust runs thickest here, where even the wind tastes of iron. The trees remember being green and resent it."
       - "Press through. Whatever waits at the heart has been waiting a long time."

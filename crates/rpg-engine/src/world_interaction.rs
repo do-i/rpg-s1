@@ -88,7 +88,7 @@ impl Plugin for WorldInteractionPlugin {
 pub(crate) struct WorldInteractionState {
     request: Option<DialogueRequest>,
     session: Option<DialogueSession>,
-    /// The open session's speaker portrait, if the speaker has one. Signs do not.
+    /// The painting beside the open session: an NPC's face, or a sign or object.
     portrait: Option<Handle<Image>>,
     treasure: Option<TreasureReveal>,
     party: Option<Handle<PartyCatalog>>,
@@ -282,8 +282,7 @@ fn request_npc_dialogue(
                 InteractionTarget::Dialogue {
                     id: sign.dialogue_id().to_owned(),
                     speaker: None,
-                    // A sign has no face.
-                    portrait: None,
+                    portrait: sign.portrait().cloned(),
                 },
             )
         });
@@ -1835,7 +1834,7 @@ mod tests {
         let package = crate::test_support::scenario_package_dir();
         let manifest: Manifest =
             scenario_yaml::from_str(include_str!(scenario_file!("manifest.yaml"))).unwrap();
-        for (map_id, position, expected_line) in [
+        for (map_id, position, expected_title) in [
             (
                 "town_01_ardel",
                 Position::new(22, 15),
@@ -1888,8 +1887,7 @@ mod tests {
             let state = app.world().resource::<WorldInteractionState>();
             assert!(state.failure.is_none(), "{map_id}: {:?}", state.failure);
             let session = state.session.as_ref().expect("discovered sign must speak");
-            assert_eq!(session.current_line(), expected_line);
-            assert!(state.portrait.is_none());
+            assert_eq!(session.speaker(), Some(expected_title));
         }
     }
 
@@ -1907,7 +1905,7 @@ mod tests {
         let state = app.world().resource::<WorldInteractionState>();
         assert!(state.failure.is_none(), "{:?}", state.failure);
         let session = state.session.as_ref().expect("Ruinwatch sign must speak");
-        assert_eq!(session.current_line(), "Notice Board — Ruinwatch");
+        assert_eq!(session.speaker(), Some("Notice Board — Ruinwatch"));
         let mut sfx = app.world_mut().query::<&WorldInteractionSfx>();
         let sounds = sfx.iter(app.world()).collect::<Vec<_>>();
         assert_eq!(sounds.len(), 1);

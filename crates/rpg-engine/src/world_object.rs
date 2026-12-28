@@ -151,6 +151,7 @@ pub(crate) struct WorldSign {
     id: String,
     dialogue_id: String,
     position: Position,
+    portrait: Option<Handle<Image>>,
 }
 
 impl WorldSign {
@@ -164,6 +165,7 @@ impl WorldSign {
             id: id.into(),
             dialogue_id: dialogue_id.into(),
             position,
+            portrait: None,
         }
     }
 
@@ -173,6 +175,10 @@ impl WorldSign {
 
     pub(crate) fn dialogue_id(&self) -> &str {
         &self.dialogue_id
+    }
+
+    pub(crate) fn portrait(&self) -> Option<&Handle<Image>> {
+        self.portrait.as_ref()
     }
 
     pub(crate) const fn tile_position(&self) -> Position {
@@ -405,6 +411,10 @@ fn drive_world_object_load(
         Vec::new()
     };
 
+    let sign_portrait = metadata
+        .sign_portrait
+        .as_ref()
+        .map(|path| asset_server.load(scenario_root.resolve(path)));
     for (index, position) in sign_tiles(map.document(), &manifest.signs)
         .into_iter()
         .enumerate()
@@ -415,6 +425,7 @@ fn drive_world_object_load(
                 id: format!("sign_{map_id}_{index}"),
                 dialogue_id: sign_dialogue_id(map_id, position, &inventory.dialogue_ids),
                 position,
+                portrait: sign_portrait.clone(),
             },
         ));
     }
@@ -834,5 +845,55 @@ mod tests {
         assert!(frames.contains(&("box_1".to_owned(), 5)), "{frames:?}");
         assert!(frames.contains(&("box_0".to_owned(), 4)), "{frames:?}");
         assert!(frames.contains(&("box_2".to_owned(), 4)), "{frames:?}");
+    }
+
+    /// Signs have no fallback picture or name, so a board needs its map's painting and a title.
+    #[test]
+    fn every_sign_has_a_painting_and_a_title() {
+        use crate::{scenario_dialogue::DialogueDocument, scenario_yaml};
+
+        let package = crate::test_support::scenario_package_dir();
+        let maps = std::fs::read_dir(package.join("data/maps"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .map(|path| {
+                let metadata: MapMetadata =
+                    scenario_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+                let stem = path.file_stem().unwrap().to_str().unwrap().to_owned();
+                (stem, metadata)
+            })
+            .collect::<Vec<_>>();
+        let mut boards = 0;
+        for entry in std::fs::read_dir(package.join("data/dialogue")).unwrap() {
+            let path = entry.unwrap().path();
+            let id = path.file_stem().unwrap().to_str().unwrap().to_owned();
+            let Some(place) = id.strip_prefix("sign_") else {
+                continue;
+            };
+            let document: DialogueDocument =
+                scenario_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            let DialogueDocument::Entries(dialogue) = document else {
+                panic!("{id} is not a board");
+            };
+            assert!(
+                dialogue.entries.iter().all(|entry| entry.title.is_some()),
+                "{id} has an entry without a title"
+            );
+            // The longest matching map id owns the board; no match means the map was retired.
+            let Some((map, metadata)) = maps
+                .iter()
+                .filter(|(map, _)| place.starts_with(map.as_str()))
+                .max_by_key(|(map, _)| map.len())
+            else {
+                continue;
+            };
+            let portrait = metadata.sign_portrait.as_ref();
+            assert!(
+                portrait.is_some_and(|path| package.join(path.as_str()).is_file()),
+                "{map} has signs but no sign_portrait"
+            );
+            boards += 1;
+        }
+        assert!(boards > 0);
     }
 }

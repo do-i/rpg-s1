@@ -1,6 +1,7 @@
 id: zone_02_open_plains_cave_02
 name: Open Plains Cave
 bgm: zone.dark
+sign_portrait: media/images/sign_portraits/zone_02_open_plains_cave.webp
 
 enemy_spawn:
   init: 3

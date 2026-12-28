@@ -1,7 +1,7 @@
 id: sign_zone_01_starting_forest
 type: board
 entries:
-  - lines:
-      - "TRAIL MARKER - STARTING FOREST"
+  - title: "TRAIL MARKER - STARTING FOREST"
+    lines:
       - "North: Ardel. West: Open Plains."
       - "Keep to the clear trails. Watch the brush where the light turns thin."

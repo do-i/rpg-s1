@@ -95,6 +95,9 @@ pub struct DialogueEntry {
     pub node: Option<String>,
     #[serde(default)]
     pub condition: FlagConditions,
+    /// A board's heading, shown on the name line in place of a speaker.
+    #[serde(default, deserialize_with = "deserialize_optional_string")]
+    pub title: Option<String>,
     #[serde(deserialize_with = "deserialize_strings")]
     pub lines: Vec<String>,
     #[serde(default)]

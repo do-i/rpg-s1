@@ -1,6 +1,7 @@
 name: Volcanic Region
 warp_order: 170
 bgm: zone.volcanic
+sign_portrait: media/images/sign_portraits/zone_09_volcanic_region.webp
 
 enemy_spawn:
   init: 5

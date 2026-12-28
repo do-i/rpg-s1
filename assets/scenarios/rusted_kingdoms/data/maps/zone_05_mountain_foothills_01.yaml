@@ -1,6 +1,7 @@
 name: Mountain Foothills
 warp_order: 110
 bgm: zone.alpine
+sign_portrait: media/images/sign_portraits/zone_05_mountain_foothills.webp
 
 enemy_spawn:
   init: 6

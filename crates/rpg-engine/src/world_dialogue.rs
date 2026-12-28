@@ -79,6 +79,7 @@ impl DialogueSession {
                 entries: vec![crate::scenario_dialogue::DialogueEntry {
                     node: None,
                     condition: Default::default(),
+                    title: None,
                     lines,
                     choices: Vec::new(),
                     next: None,
@@ -127,8 +128,12 @@ impl DialogueSession {
         &self.id
     }
 
+    /// Who or what is talking: the current entry's title for a board, else the NPC's name.
     pub(crate) fn speaker(&self) -> Option<&str> {
-        self.speaker.as_deref()
+        self.dialogue.entries[self.current]
+            .title
+            .as_deref()
+            .or(self.speaker.as_deref())
     }
 
     pub(crate) const fn phase(&self) -> DialoguePhase {
