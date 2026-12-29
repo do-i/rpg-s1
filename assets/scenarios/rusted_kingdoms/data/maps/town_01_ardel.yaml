@@ -48,7 +48,7 @@ npcs:
     dialogue: guide_ardel
     excuses: guide_excuses
     position: [5, 7]
-    sprite: media/sprites/npc/teen_wiz_01.tsx
+    sprite: media/sprites/npc/town_01_ellen.tsx
     portrait: media/images/npc_portraits/town_01_ellen.webp
     default_facing: down
     animation:
@@ -60,7 +60,7 @@ npcs:
     name: "Bram"
     dialogue: ardel_smith
     position: [21, 7]
-    sprite: media/sprites/npc/male_sword_fighter_axe_fighter.tsx
+    sprite: media/sprites/npc/town_01_bram.tsx
     portrait: media/images/npc_portraits/town_01_bram.webp
     default_facing: down
     animation:
@@ -71,7 +71,7 @@ npcs:
     name: "Tomas"
     dialogue: ardel_apprentice
     position: [24, 11]
-    sprite: media/sprites/npc/teen_halfmessy_01.tsx
+    sprite: media/sprites/npc/town_01_tomas.tsx
     portrait: media/images/npc_portraits/town_01_tomas.webp
     default_facing: left
     animation:
@@ -83,7 +83,7 @@ npcs:
     name: "Old Marn"
     dialogue: ardel_fisherman
     position: [4, 9]
-    sprite: media/sprites/npc/male_old_02.tsx
+    sprite: media/sprites/npc/town_01_marn.tsx
     portrait: media/images/npc_portraits/town_01_marn.webp
     default_facing: right
 
@@ -125,7 +125,7 @@ npcs:
     name: "Wat"
     dialogue: ardel_carter
     position: [26, 13]
-    sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
+    sprite: media/sprites/npc/town_01_wat.tsx
     portrait: media/images/npc_portraits/town_01_wat.webp
     default_facing: up
     present:
@@ -135,7 +135,7 @@ npcs:
     name: "Wat"
     dialogue: ardel_carter
     position: [34, 15]
-    sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
+    sprite: media/sprites/npc/town_01_wat.tsx
     portrait: media/images/npc_portraits/town_01_wat.webp
     default_facing: left
     present:
@@ -148,7 +148,7 @@ npcs:
     type: gate
     dialogue: ardel_guard
     position: [20, 16]
-    sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    sprite: media/sprites/npc/town_01_rowan.tsx
     portrait: media/images/npc_portraits/town_01_rowan.webp
     default_facing: down
     present:
@@ -159,7 +159,7 @@ npcs:
     type: gate
     dialogue: ardel_guard
     position: [21, 16]
-    sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    sprite: media/sprites/npc/town_01_brenna.tsx
     portrait: media/images/npc_portraits/town_01_brenna.webp
     default_facing: down
     present:
@@ -170,7 +170,7 @@ npcs:
     type: gate
     dialogue: ardel_guard
     position: [19, 16]
-    sprite: media/sprites/npc/male_sword_fighter_longsword_guard.tsx
+    sprite: media/sprites/npc/town_01_rowan.tsx
     portrait: media/images/npc_portraits/town_01_rowan.webp
     default_facing: down
     present:
@@ -181,7 +181,7 @@ npcs:
     type: gate
     dialogue: ardel_guard
     position: [22, 16]
-    sprite: media/sprites/npc/female_sword_fighter_base.tsx
+    sprite: media/sprites/npc/town_01_brenna.tsx
     portrait: media/images/npc_portraits/town_01_brenna.webp
     default_facing: down
     present:

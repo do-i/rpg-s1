@@ -22,7 +22,7 @@ npcs:
     name: "Oswin"
     dialogue: ardel_foreman
     position: [9, 5]
-    sprite: media/sprites/npc/village_male_person_older_villager.tsx
+    sprite: media/sprites/npc/town_01_oswin.tsx
     portrait: media/images/npc_portraits/town_01_oswin.webp
     default_facing: down
 

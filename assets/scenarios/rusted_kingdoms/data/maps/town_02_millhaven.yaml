@@ -55,7 +55,7 @@ npcs:
     name: "Senna"
     dialogue: millhaven_baker
     position: [26, 20]
-    sprite: media/sprites/npc/village_female_person_apron_keeper.tsx
+    sprite: media/sprites/npc/town_02_senna.tsx
     portrait: media/images/npc_portraits/town_02_senna.webp
     default_facing: down
     animation:
@@ -67,7 +67,7 @@ npcs:
     name: "Weck"
     dialogue: millhaven_granary
     position: [31, 25]
-    sprite: media/sprites/npc/village_male_person_field_hand.tsx
+    sprite: media/sprites/npc/town_02_weck.tsx
     portrait: media/images/npc_portraits/town_02_weck.webp
     default_facing: left
     animation:
