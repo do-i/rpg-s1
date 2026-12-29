@@ -320,6 +320,16 @@ fn status_visual_helpers_handle_empty_names_and_portrait_paths() {
         large_status_portrait_path("aric"),
         "media/images/party_portraits_large/aric_status_portrait.webp"
     );
+    let package = crate::test_support::scenario_package_dir();
+    for id in ["aric", "elise", "reiya", "jep", "kael"] {
+        for path in [
+            profile_portrait_path(id),
+            small_profile_portrait_path(id),
+            large_status_portrait_path(id),
+        ] {
+            assert!(package.join(&path).is_file(), "missing {path}");
+        }
+    }
 }
 
 #[test]

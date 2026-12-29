@@ -285,7 +285,7 @@ fn spawn_status_chooser(
                             card.insert(SelectedStatusMemberCard);
                         }
                         card.with_children(|card| {
-                            if let Some(portrait) = portraits.profile(member.id()) {
+                            if let Some(portrait) = portraits.small(member.id()) {
                                 card.spawn((
                                     ImageNode::new(portrait),
                                     Node {
@@ -560,6 +560,10 @@ pub(in crate::field_menu) fn load_status_image(
 
 pub(in crate::field_menu) fn profile_portrait_path(member_id: &str) -> String {
     format!("media/images/{member_id}_profile.png")
+}
+
+pub(in crate::field_menu) fn small_profile_portrait_path(member_id: &str) -> String {
+    format!("media/images/{member_id}_profile_small.png")
 }
 
 pub(in crate::field_menu) fn large_status_portrait_path(member_id: &str) -> String {

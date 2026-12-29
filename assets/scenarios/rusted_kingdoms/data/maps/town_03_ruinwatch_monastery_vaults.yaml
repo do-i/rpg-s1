@@ -8,6 +8,7 @@ npcs:
     dialogue: jep_join
     position: [20, 9]
     sprite: media/sprites/party/04_jep_walk.tsx
+    portrait: media/images/jep_profile.png
     default_facing: right
     present:
       excludes: [npc_jep_joined]

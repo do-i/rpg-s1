@@ -70,6 +70,7 @@ def references(root, assets):
     refs[root.parents[1] / "settings.yaml"].add("engine-config")
     for member in yaml.safe_load((root / "data/party.yaml").read_text())["party"]:
         refs[root / f"media/images/party_portraits_large/{member['id']}_status_portrait.webp"].add("party-id")
+        refs[root / f"media/images/{member['id']}_profile_small.png"].add("party-id")
     icons = root / "media/images/icons"
     for rank in ("bronze", "silver", "gold", "mastered"):
         refs[icons / f"ranks/{rank}.png"].add("rank-name")

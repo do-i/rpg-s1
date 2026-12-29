@@ -353,7 +353,9 @@ on scenery two tiles wide, such as the paired torches in `zone_10_hearth_descent
 shown beside the NPC's dialogue: 256×256, head and shoulders, looking at the player. Every
 person needs one, and there is no fallback; a test fails without it. Give each person their
 own, designed from their job and lines rather than from the sprite, and reuse it wherever
-they appear. Objects that talk use `media/images/sign_portraits/object_<name>.webp`. Shops and services show a
+they appear. Objects that talk use `media/images/sign_portraits/object_<name>.webp`. Party members
+use their own `media/images/<id>_profile.png` (256×256); `<id>_profile_small.png` (104×104) is
+the same picture for spots under about 100 px. Shops and services show a
 placeholder letter instead of a face.
 
 **Appearance.** Every NPC needs a visible face, so no full-face helmets. Prefer a

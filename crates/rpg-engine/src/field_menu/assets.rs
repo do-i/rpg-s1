@@ -2,7 +2,10 @@
 
 use bevy::prelude::*;
 
-use super::ui::{large_status_portrait_path, load_status_image, profile_portrait_path};
+use super::ui::{
+    large_status_portrait_path, load_status_image, profile_portrait_path,
+    small_profile_portrait_path,
+};
 use crate::{
     game_state::GameState, scenario_inventory::ScenarioInventory, scenario_root::ScenarioRoot,
     tsx_atlas_asset::TsxAtlasAsset,
@@ -22,6 +25,7 @@ pub(super) fn scenario_font(
 #[derive(Default)]
 pub(super) struct StatusPortraitAssets {
     profiles: std::collections::BTreeMap<String, Handle<Image>>,
+    small: std::collections::BTreeMap<String, Handle<Image>>,
     large: std::collections::BTreeMap<String, Handle<Image>>,
 }
 
@@ -34,6 +38,13 @@ impl StatusPortraitAssets {
             {
                 portraits.profiles.insert(member.id().to_owned(), handle);
             }
+            if let Some(handle) = load_status_image(
+                asset_server,
+                root,
+                &small_profile_portrait_path(member.id()),
+            ) {
+                portraits.small.insert(member.id().to_owned(), handle);
+            }
             if let Some(handle) =
                 load_status_image(asset_server, root, &large_status_portrait_path(member.id()))
             {
@@ -45,6 +56,11 @@ impl StatusPortraitAssets {
 
     pub(super) fn profile(&self, member_id: &str) -> Option<Handle<Image>> {
         self.profiles.get(member_id).cloned()
+    }
+
+    /// For spots under about 100 px, where shrinking the full profile looks grainy.
+    pub(super) fn small(&self, member_id: &str) -> Option<Handle<Image>> {
+        self.small.get(member_id).cloned()
     }
 
     pub(super) fn large(&self, member_id: &str) -> Option<Handle<Image>> {

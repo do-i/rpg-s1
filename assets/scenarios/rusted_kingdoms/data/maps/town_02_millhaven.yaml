@@ -42,6 +42,7 @@ npcs:
     dialogue: reiya_join
     position: [15, 23]
     sprite: media/sprites/party/03_reiya_walk.tsx
+    portrait: media/images/reiya_profile.png
     default_facing: left
     present:
       excludes: [npc_reiya_joined]

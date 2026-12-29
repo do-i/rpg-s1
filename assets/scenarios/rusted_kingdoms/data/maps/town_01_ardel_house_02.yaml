@@ -8,6 +8,7 @@ npcs:
     dialogue: elise_join
     position: [6, 5]
     sprite: media/sprites/party/02_elise_walk.tsx
+    portrait: media/images/elise_profile.png
     default_facing: down
     present:
       excludes: [npc_elise_joined]

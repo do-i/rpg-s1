@@ -32,7 +32,7 @@ impl Portraits {
                 .members()
                 .filter_map(|member| {
                     let path = ScenarioRelativePath::try_from(format!(
-                        "media/images/{}_profile.png",
+                        "media/images/{}_profile_small.png",
                         member.id()
                     ))
                     .ok()?;

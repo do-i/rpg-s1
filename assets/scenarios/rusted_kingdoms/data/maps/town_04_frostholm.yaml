@@ -53,6 +53,7 @@ npcs:
     dialogue: kael_join
     position: [22, 45]
     sprite: media/sprites/party/05_kael_walk.tsx
+    portrait: media/images/kael_profile.png
     default_facing: left
     present:
       excludes: [npc_kael_joined]
