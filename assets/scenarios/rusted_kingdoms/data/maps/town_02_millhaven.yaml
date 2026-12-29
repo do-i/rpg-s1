@@ -30,7 +30,7 @@ npcs:
     name: "Elder Corwin"
     dialogue: millhaven_elder_hint
     position: [9, 20]
-    sprite: media/sprites/npc/village_male_person_older_villager.tsx
+    sprite: media/sprites/npc/town_02_corwin.tsx
     portrait: media/images/npc_portraits/town_02_corwin.webp
     default_facing: down
     animation:
@@ -79,7 +79,7 @@ npcs:
     name: "Hobb"
     dialogue: millhaven_carter
     position: [21, 26]
-    sprite: media/sprites/npc/farmer_male_straw_hat_worker.tsx
+    sprite: media/sprites/npc/town_02_hobb.tsx
     portrait: media/images/npc_portraits/town_02_hobb.webp
     default_facing: down
     animation:

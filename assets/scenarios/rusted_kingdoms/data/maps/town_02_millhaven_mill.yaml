@@ -7,7 +7,7 @@ npcs:
     name: "Old Havel"
     dialogue: millhaven_miller
     position: [6, 6]
-    sprite: media/sprites/npc/farmer_male_older_farmer.tsx
+    sprite: media/sprites/npc/town_02_havel.tsx
     portrait: media/images/npc_portraits/town_02_havel.webp
     default_facing: down
     animation:
