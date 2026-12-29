@@ -15,8 +15,7 @@ enemy_spawn:
 npcs:
   - id: memory_kael
     name: "Kael, as he was"
-    position: [46, 70]
-    pixel_offset: [-16, 2]
+    position: [45, 70]
     interaction_range: 0.9
     dialogue: hearth_memory_kael
     sprite: media/sprites/npc/memory_kael.tsx

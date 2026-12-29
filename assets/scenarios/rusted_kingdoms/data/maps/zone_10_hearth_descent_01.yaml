@@ -33,8 +33,7 @@ npcs:
   - id: memory_elise
     name: "Elise, as she was"
     position: [45, 9]
-    pixel_offset: [-16, 2]
-    # A still figure: Collision covers its own two floor cells, both sides and the pillars
+    # A still figure: Collision covers its own tile, the candles on both sides and the pillar
     # behind it, and the short range leaves only the south side to talk from.
     interaction_range: 0.9
     dialogue: hearth_memory_elise

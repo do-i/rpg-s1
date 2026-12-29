@@ -2427,7 +2427,8 @@ mod tests {
         // 591 and 32 since 2026-12-07: six Hearth Descent maps use the shared stairs tileset.
         // 640 since 2026-12-12: 48 interior maps cast floor shadows from shadow.tsx.
         // The excavation and spiral previews are also present in the playable map directory.
-        assert_eq!(reference_count, 719);
+        // 722 since 2026-12-27: three Hearth Descent maps gained shrine_props for candles.
+        assert_eq!(reference_count, 722);
         assert_eq!(distinct_sources.len(), 61);
     }
 

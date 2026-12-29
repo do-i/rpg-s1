@@ -16,8 +16,7 @@ npcs:
   - id: stronghold_portcullis
     name: Stronghold Portcullis
     type: gate
-    position: [45, 14]
-    pixel_offset: [-16, 2]
+    position: [44, 14]
     sprite: media/tilesets/final_stronghold/portcullis.tsx
     portrait: media/images/sign_portraits/object_portcullis.webp
     present:

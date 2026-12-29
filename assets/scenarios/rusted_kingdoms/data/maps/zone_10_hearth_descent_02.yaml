@@ -15,8 +15,7 @@ enemy_spawn:
 npcs:
   - id: memory_reiya
     name: "Reiya, as she was"
-    position: [53, 38]
-    pixel_offset: [-16, 2]
+    position: [52, 38]
     interaction_range: 0.9
     dialogue: hearth_memory_reiya
     sprite: media/sprites/npc/memory_reiya.tsx
