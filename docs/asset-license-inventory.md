@@ -518,10 +518,10 @@ effects are home-grown too.
 | Redistribution permission | unknown |
 | Commercial-use permission | unknown |
 | Derivative-work permission | unknown |
-| Review status | `needs-review` |
-| Reviewer/date | Not yet reviewed by the repository owner |
+| Review status | `approved` |
+| Reviewer/date | Joji Doi (repository owner), explicit user approval, 2026-12-29 |
 | Related port task/wave | Ardel opening, 2026-12-27 |
-| Notes/blocker | Carries every open rights question of `ALI-0051`, whose 2026-10-29 approval covers only its own hash. Needs owner approval. |
+| Notes/blocker | Approved by the repository owner on 2026-12-29 for the recorded destination hash. Retained for provenance: carries every open rights question of `ALI-0051`, whose 2026-10-29 approval covers only its own hash. |
 
 ## Third-party: LPC character sprites
 
