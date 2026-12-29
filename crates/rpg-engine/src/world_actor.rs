@@ -434,10 +434,9 @@ fn drive_world_actor_load(
     state.status = WorldActorStatus::Spawned;
 }
 
-/// Where an authored NPC's sprite starts: standing on its tile, plus its optional pixel offset.
+/// Where an authored NPC's sprite starts: standing on its tile.
 fn npc_top_left(npc: &NpcMetadata) -> Vec2 {
     character_top_left(npc.position)
-        + Vec2::new(npc.pixel_offset.x as f32, npc.pixel_offset.y as f32)
 }
 
 /// Filters a map's authored NPCs to the ones the given flag state would spawn.
@@ -824,8 +823,7 @@ mod tests {
         }
     }
 
-    /// Most memories stand on the seam between their tile and the one to its left
-    /// (`pixel_offset`), so open floor under one leaves room to squeeze past. Its row and the tiles behind it must be solid, with open floor to the south.
+    /// A memory's own tile, both sides and the tile behind it are solid, with open floor to the south.
     #[test]
     fn hearth_memories_can_only_be_reached_from_the_south() {
         let package = crate::test_support::scenario_package_dir();
@@ -848,25 +846,23 @@ mod tests {
                 .find(|npc| npc.id.to_string().starts_with("memory_"))
                 .unwrap_or_else(|| panic!("{map} has no memory"));
             let Position { x, y } = memory.position;
-            for column in x - 2..=x + 1 {
+            for column in x - 1..=x + 1 {
                 assert_eq!(
                     collision.is_blocked(column, y),
                     Some(true),
                     "{map}: open beside the memory at column {column}"
                 );
             }
-            for column in x - 1..=x {
-                assert_eq!(
-                    collision.is_blocked(column, y - 1),
-                    Some(true),
-                    "{map}: open behind the memory at column {column}"
-                );
-                assert_eq!(
-                    collision.is_blocked(column, y + 1),
-                    Some(false),
-                    "{map}: no floor south of the memory at column {column}"
-                );
-            }
+            assert_eq!(
+                collision.is_blocked(x, y - 1),
+                Some(true),
+                "{map}: open behind the memory"
+            );
+            assert_eq!(
+                collision.is_blocked(x, y + 1),
+                Some(false),
+                "{map}: no floor south of the memory"
+            );
         }
     }
 
@@ -1637,18 +1633,13 @@ mod tests {
     /// An NPC stands on the tile its map file names, exactly where the player would.
     #[test]
     fn npc_stands_centred_on_its_authored_tile_like_the_player() {
-        let npc_at = |extra: &str| -> NpcMetadata {
-            scenario_yaml::from_str(&format!("id: a\nname: A\nposition: [24, 4]\n{extra}")).unwrap()
-        };
+        let npc: NpcMetadata =
+            scenario_yaml::from_str("id: a\nname: A\nposition: [24, 4]").unwrap();
         let tile = Position::new(24, 4);
-        let top_left = npc_top_left(&npc_at(""));
+        let top_left = npc_top_left(&npc);
         assert_eq!(top_left, WorldPlayerMotion::from_tile(tile).top_left());
         assert_eq!(tile_from_top_left(top_left), tile);
         let body = character_collision_rect(top_left);
         assert_eq!((body.x, body.y), (24.0 * 32.0 + 6.0, 4.0 * 32.0 + 7.0));
-        assert_eq!(
-            npc_top_left(&npc_at("pixel_offset: [-16, 2]")),
-            top_left + Vec2::new(-16.0, 2.0)
-        );
     }
 }

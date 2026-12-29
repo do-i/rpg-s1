@@ -346,8 +346,8 @@ Tiled. Its 20×18 collision box is centered on that tile, and its 64×64 sprite 
 it, the same as the player. Choose a tile without collision, except for a keeper behind a
 counter. A wandering NPC starts there and stays within its `range`.
 
-Optional `pixel_offset: [right, down]` shifts an NPC in pixels. Use it only to center one
-on scenery two tiles wide, such as the paired torches in `zone_10_hearth_descent_01`.
+To let the player reach an NPC only from the south, put a wall or pillar behind it and a
+small prop with Collision on each side, such as the candles in `zone_10_hearth_descent_01`.
 
 **Portrait.** `portrait: media/images/npc_portraits/<area>_<name>.webp` is the painted face
 shown beside the NPC's dialogue: 256×256, head and shoulders, looking at the player. Every

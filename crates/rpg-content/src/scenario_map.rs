@@ -241,9 +241,6 @@ pub struct NpcMetadata {
     #[serde(default, deserialize_with = "deserialize_optional_string")]
     pub dialogue: Option<String>,
     pub position: Position,
-    /// Fine placement in map pixels, `[right, down]`, added to `position`. For NPCs that stand still.
-    #[serde(default = "no_pixel_offset")]
-    pub pixel_offset: Position,
     #[serde(default, deserialize_with = "deserialize_present_option")]
     pub sprite: Option<ScenarioRelativePath>,
     /// Square painting shown beside this NPC's dialogue.
@@ -383,10 +380,6 @@ pub struct EnemySpawnMetadata {
     pub init: NonZeroU32,
     pub max: NonZeroU32,
     pub interval: PositiveFinite,
-}
-
-const fn no_pixel_offset() -> Position {
-    Position::new(0, 0)
 }
 
 fn default_facing() -> CardinalDirection {
