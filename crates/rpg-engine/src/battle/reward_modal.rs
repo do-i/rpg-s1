@@ -294,7 +294,7 @@ pub(super) fn sync_reward_modal(
         && !muted
         && let Some(source) = audio.celebration.as_ref().filter(|source| ready(source))
     {
-        commands.spawn((RewardCelebrationAudio, reward_player(source, 2.5)));
+        commands.spawn((RewardCelebrationAudio, reward_player(source, 1.0)));
     }
     match screen {
         BattleRewardScreen::Loot => {

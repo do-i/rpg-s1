@@ -40,8 +40,8 @@ battle:
   status_sleep:   sfx/buffs_heals/44_Sleep_01.mp3
   status_poison:  sfx/atk_magic/46_Poison_01.mp3
   speed_buff:     sfx/buffs_heals/48_Speed_up_02.mp3
-  # A short rising flourish that finishes before level-up rewards are revealed.
-  level_up:       sfx/buffs_heals/level_up.mp3
+  # A four-bar fanfare that finishes before level-up rewards are revealed.
+  level_up:       sfx/buffs_heals/level_up_ascent.mp3
   # Warm flute-and-strings flourish, resolved before the reward screen.
   victory:        sfx/battle/victory.mp3
   # An enemy's basic attack, chosen by its authored type.

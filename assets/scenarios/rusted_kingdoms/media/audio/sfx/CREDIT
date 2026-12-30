@@ -1,16 +1,17 @@
 # Credit
 
 Every sound effect in this tree was synthesized in-house at the author's
-direction and encoded as MP3. They are MIT, the same terms as the repository
-LICENSE.
+direction and encoded as MP3, except the level-up fanfare below. They are MIT,
+the same terms as the repository LICENSE.
 
 Field chest loot (`dungeon/01_chest_open_1.mp3`, ALI-0257). C (Warm)
 was edited and layered by Codex from the in-house level-up and menu
 confirmation sounds with NumPy and ffmpeg. Approved 2026-12-23. MIT.
 
-Level-up and rank-up (`buffs_heals/level_up.mp3`, ALI-1997). Codex
-edited the in-house Across the Sundered Peaks recording into Brass Finish
-with NumPy and ffmpeg. Approved 2026-12-23. MIT.
+Level-up and rank-up (`buffs_heals/level_up_ascent.mp3`, ALI-2499). The
+Victorious Ascent, generated with Google Lyria 3 (Gemini) at the author's
+direction and trimmed to its opening four bars with ffmpeg by Claude.
+Approved 2026-12-30. MIT.
 
 Party sword strike (`battle/22_Slash_04.mp3`, ALI-0244). Codex layered
 in-house miss, claw and impact samples with NumPy and ffmpeg under the

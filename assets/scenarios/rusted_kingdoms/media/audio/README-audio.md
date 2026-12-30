@@ -1,7 +1,7 @@
 # Sound effects
 
 Every sound effect in this tree is in-house synthesis, made at the author's
-direction. They are MIT, the same terms as the repository `LICENSE`.
+direction, except the Lyria 3 level-up fanfare. They are MIT, the same terms as the repository `LICENSE`.
 `sfx/CREDIT` is the notice.
 
 ## Field chest loot — 2026-12-23
@@ -10,11 +10,11 @@ Field chests play the approved C (Warm) clip on the loot reveal through
 `world.chest_open`. It plays at 200% volume; other field interaction sounds
 stay at 60%.
 
-## Level-up and rank-up — 2026-12-23
+## Level-up and rank-up — 2026-12-30
 
-Both reward screens use the approved Brass Finish through `battle.level_up`.
-The 10-second cue is mastered for the existing 250% playback volume. Continue
-stays hidden until it ends; Back (Esc) stops it and moves on.
+Both reward screens use The Victorious Ascent through `battle.level_up`, an
+8-second, four-bar crop of a Google Lyria 3 (Gemini) track. It plays at 100%
+volume. Continue stays hidden until it ends; Back (Esc) stops it and moves on.
 
 ## Party sword strikes — 2026-12-22
 
