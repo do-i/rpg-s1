@@ -45,6 +45,8 @@ pub struct RuntimeMember {
     tactics: BattleTactics,
     equipment: RuntimeEquipment,
     status_effects: BTreeSet<crate::scenario_item::ItemStatus>,
+    /// Ordered battle ability IDs, independent of ability rank.
+    pub(crate) favorites: Vec<String>,
     /// Battle casts per class ability id; decides each ability's rank. Field casts don't count.
     ability_uses: BTreeMap<String, u32>,
 }
@@ -124,6 +126,7 @@ impl RuntimeMember {
             tactics: BattleTactics::default(),
             equipment: RuntimeEquipment::from(&data.equipped),
             status_effects: BTreeSet::new(),
+            favorites: Vec::new(),
             ability_uses: BTreeMap::new(),
         })
     }
@@ -202,6 +205,7 @@ impl RuntimeMember {
                 accessory: parts.equipment[4].clone(),
             },
             status_effects,
+            favorites: parts.favorites,
             ability_uses: parts.ability_uses,
         })
     }
@@ -667,6 +671,7 @@ pub(crate) struct RuntimeMemberParts {
     pub tactics: BattleTactics,
     pub equipment: [Option<String>; 5],
     pub status_effects: Vec<crate::scenario_item::ItemStatus>,
+    pub favorites: Vec<String>,
     pub ability_uses: BTreeMap<String, u32>,
 }
 

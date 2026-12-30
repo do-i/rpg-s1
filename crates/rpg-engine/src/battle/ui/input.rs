@@ -281,8 +281,12 @@ fn confirm_command(
             state.ability_index = 0;
             state.pending_ability = None;
             state.phase = BattlePhase::Ability;
-            deck.open(state);
-            state.message = spell_groups_hint(options);
+            let favorites = state
+                .active()
+                .and_then(|actor| game.party().member(&actor.id))
+                .map_or(&[][..], |member| member.favorites.as_slice());
+            deck.open(state, favorites);
+            state.message = spell_list_hint(options);
         }
         BattleCommand::Item => {
             state.item_index = 0;
@@ -301,24 +305,12 @@ fn ability_phase(
     menu_sfx: &mut MenuSfx,
 ) {
     let (actions, options) = (input.actions, input.options);
-    if cancel_pressed(actions) {
-        if deck.list_focused {
-            deck.list_focused = false;
-            state.message = spell_groups_hint(options);
-        } else {
-            state.phase = BattlePhase::Command;
-            state.message = "Action cancelled.".to_owned();
-        }
-    } else if !deck.list_focused {
-        if let Some(delta) = actions.menu_navigation() {
-            deck.move_group(state, delta);
-            menu_sfx.hover();
-        }
-        if confirm_pressed(actions) {
-            deck.list_focused = true;
-            state.message = spell_list_hint(options);
-            menu_sfx.confirm();
-        }
+    if actions.just_pressed(AppAction::Back) {
+        state.phase = BattlePhase::Command;
+        state.message = "Action cancelled.".into();
+    } else if let Some(delta) = actions.menu_navigation_horizontal() {
+        deck.move_page(state, delta);
+        menu_sfx.hover();
     } else {
         if let Some(delta) = actions.menu_navigation() {
             deck.move_spell(state, delta);
@@ -327,6 +319,7 @@ fn ability_phase(
         if (actions.just_pressed(AppAction::Confirm) || input.pointer_confirm)
             && let Some(&ability_index) = state.battle_ability_indices().get(state.ability_index)
         {
+            deck.remember(state);
             begin_ability_targeting(state, ability_index, game.rng_mut(), options);
         }
     }
@@ -531,27 +524,19 @@ fn cancel_prompt(options: Option<&PlayerOptions>, prompt: &str) -> String {
     format!("{prompt} {key} cancels.")
 }
 
-/// The spell menu's group column. Groups move on Up and Down, Right (or Confirm) enters the
-/// list and Back leaves, all through the action table.
-fn spell_groups_hint(options: Option<&PlayerOptions>) -> String {
-    battle_hint(
-        options,
-        &[
-            (&[BATTLE_UP_DOWN], "group"),
-            (&[HintKey::Action(AppAction::Right)], "spells"),
-            (&[HintKey::Action(AppAction::Back)], "commands"),
-        ],
-    )
-}
-
-/// The spell menu's list column. Left (or Back) returns to the groups.
 fn spell_list_hint(options: Option<&PlayerOptions>) -> String {
     battle_hint(
         options,
         &[
             (&[BATTLE_UP_DOWN], "spell"),
             (&[HintKey::Action(AppAction::Confirm)], "cast"),
-            (&[HintKey::Action(AppAction::Left)], "groups"),
+            (
+                &[
+                    HintKey::Action(AppAction::Left),
+                    HintKey::Action(AppAction::Right),
+                ],
+                "page",
+            ),
         ],
     )
 }

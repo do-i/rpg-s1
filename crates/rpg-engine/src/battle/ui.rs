@@ -91,7 +91,7 @@ const PARTY_CARD_GAP: f32 = 10.0;
 /// Read from [`RuntimeParty::MAX_MEMBERS`] rather than restated, so a party that grew past what
 /// this panel can seat is impossible by construction instead of merely unlikely.
 const PARTY_SLOT_COUNT: usize = RuntimeParty::MAX_MEMBERS;
-const ABILITY_ICON_SIZE: f32 = 36.0;
+const ABILITY_ICON_SIZE: f32 = 28.0;
 const COMMANDS: [BattleCommand; 4] = [
     BattleCommand::Attack,
     BattleCommand::Spell,
@@ -128,7 +128,6 @@ impl Plugin for BattlePlugin {
                     (
                         pulse_command_frame,
                         deck::sync_picker,
-                        deck::sync_groups,
                         deck::pulse_focused_frames,
                         deck::sync_progress,
                         deck::sync_log_overlay,
@@ -363,7 +362,6 @@ fn enter_battle(
     debug: Option<Res<DebugLaunchConfig>>,
     balances: Res<Assets<BalanceData>>,
     active: Res<ActiveNewGameInputs>,
-    mut images: ResMut<Assets<Image>>,
 ) {
     let Some(entry) = entry else {
         return;
@@ -437,7 +435,6 @@ fn enter_battle(
                 &asset_server,
                 &root,
                 &font,
-                &mut images,
             );
         });
     commands.insert_resource(BattleAssetState {
@@ -2218,15 +2215,14 @@ mod tests {
     fn the_bottom_row_seats_every_panel_at_its_reserved_width() {
         // Panel row padding is 8 per side, with an 8px gap between each column.
         let available = crate::gameplay_canvas::LOGICAL_CANVAS_WIDTH as f32 - 8.0 * 2.0;
-        let list = available - party_panel_width() - 8.0 - deck::GROUP_FRAME_WIDTH - 8.0;
+        let list = available - party_panel_width() - 8.0 - deck::DETAIL_WIDTH - 8.0;
         assert_eq!(list, deck::SPELL_FRAME_WIDTH);
     }
 
     #[test]
     fn the_spell_list_fits_the_longest_current_name_and_larger_mp_text() {
         // Lodestone Call is ~117px at the locked design's 18px name size.
-        let usable =
-            deck::SPELL_FRAME_WIDTH - 2.0 - 16.0 - 10.0 - 10.0 - ABILITY_ICON_SIZE - 12.0 - 50.0;
+        let usable = deck::SPELL_FRAME_WIDTH - 2.0 - 10.0 - 10.0 - ABILITY_ICON_SIZE - 16.0 - 54.0;
         assert!(usable >= 117.0 + 12.0);
     }
 
@@ -2818,7 +2814,6 @@ mod tests {
                     sync_battle_commands,
                     deck::handle_pointer,
                     deck::sync_picker,
-                    deck::sync_groups,
                     deck::sync_progress,
                     deck::sync_log_overlay,
                     sync_battle_message,

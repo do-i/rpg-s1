@@ -453,7 +453,7 @@ fn sequential_level_ups_require_a_fresh_confirm_per_member_and_never_rebank_rewa
 }
 
 #[test]
-fn grouped_spell_input_skips_empty_schools_and_preserves_target_cancellation() {
+fn direct_spell_input_wraps_and_preserves_target_cancellation() {
     let mut app = fixture(BattlePhase::Command);
     let catalog = app.world().resource::<FieldMenuCatalog>();
     let fire = catalog
@@ -492,32 +492,18 @@ fn grouped_spell_input_skips_empty_schools_and_preserves_target_cancellation() {
         app.world().resource::<BattleState>().phase,
         BattlePhase::Ability
     );
-    assert_eq!(
-        app.world().resource::<deck::BattleDeck>().group,
-        deck::SpellGroup::Fire
-    );
-    assert!(!app.world().resource::<deck::BattleDeck>().list_focused);
-    press(&mut app, NormalizedAction::MenuDown);
-    assert_eq!(
-        app.world().resource::<deck::BattleDeck>().group,
-        deck::SpellGroup::Water
-    );
-    press(&mut app, NormalizedAction::MenuDown);
-    assert_eq!(
-        app.world().resource::<deck::BattleDeck>().group,
-        deck::SpellGroup::Heal
-    );
-    press(&mut app, NormalizedAction::MenuDown);
-    assert_eq!(
-        app.world().resource::<deck::BattleDeck>().group,
-        deck::SpellGroup::Fire
-    );
-    press(&mut app, NormalizedAction::MenuRight);
-    assert!(app.world().resource::<deck::BattleDeck>().list_focused);
+    press(&mut app, NormalizedAction::MenuLeft);
     assert_eq!(
         app.world().resource::<BattleState>().phase,
         BattlePhase::Ability
     );
+    for expected in [1, 2, 0] {
+        press(&mut app, NormalizedAction::MenuDown);
+        assert_eq!(
+            app.world().resource::<BattleState>().ability_index,
+            expected
+        );
+    }
     press(&mut app, NormalizedAction::Confirm);
     assert_eq!(
         app.world().resource::<BattleState>().phase,
@@ -529,9 +515,6 @@ fn grouped_spell_input_skips_empty_schools_and_preserves_target_cancellation() {
         app.world().resource::<BattleState>().phase,
         BattlePhase::Ability
     );
-    assert!(app.world().resource::<deck::BattleDeck>().list_focused);
-    press(&mut app, NormalizedAction::MenuLeft);
-    assert!(!app.world().resource::<deck::BattleDeck>().list_focused);
     press(&mut app, NormalizedAction::Back);
     assert_eq!(
         app.world().resource::<BattleState>().phase,
@@ -593,9 +576,9 @@ fn battle_prompts_follow_rebound_back_confirm_and_direction_keys() {
         state.combatants[1].health = 100;
     }
     press(&mut app, NormalizedAction::Confirm);
-    assert_eq!(message(&app), "UP/DOWN group · D spells · B commands");
+    assert_eq!(message(&app), "UP/DOWN spell · G cast · A / D page");
     press(&mut app, NormalizedAction::MenuRight);
-    assert_eq!(message(&app), "UP/DOWN spell · G cast · A groups");
+    assert_eq!(message(&app), "UP/DOWN spell · G cast · A / D page");
     press(&mut app, NormalizedAction::Confirm);
     assert_eq!(message(&app), "Choose a target. B cancels.");
     press(&mut app, NormalizedAction::Back);

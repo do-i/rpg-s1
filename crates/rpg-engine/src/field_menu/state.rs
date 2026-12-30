@@ -71,6 +71,12 @@ pub(super) enum StatusPage {
     Sprite,
 }
 
+#[derive(Debug, Default, Clone, Copy)]
+pub(super) struct FavoriteEditor {
+    pub slot: usize,
+    pub moving: Option<usize>,
+    pub replacing: bool,
+}
 #[derive(Debug, Default, Resource)]
 pub(crate) struct FieldMenuState {
     pub(super) open: bool,
@@ -90,6 +96,7 @@ pub(crate) struct FieldMenuState {
     /// leaving the modal puts the cursor back where it was.
     pub(super) list_cursor: usize,
     pub(super) quantity: u32,
+    pub(super) favorite_editor: Option<FavoriteEditor>,
     pub(super) pending_id: Option<String>,
     /// Draft text for the new-custom-tag prompt.
     pub(super) text_input: String,
@@ -162,6 +169,12 @@ impl FieldMenuState {
     }
 
     pub(super) fn back(&mut self) {
+        if let Some(editor) = &mut self.favorite_editor {
+            if editor.moving.take().is_none() {
+                self.favorite_editor = None;
+            }
+            return;
+        }
         if self.screen == FieldMenuScreen::Status {
             match self.status_page {
                 StatusPage::Roster => {}

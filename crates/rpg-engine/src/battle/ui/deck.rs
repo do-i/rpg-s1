@@ -1,22 +1,17 @@
-//! Fixed battle deck: party and commands, seven groups, and the shared scrolling list.
-
-use bevy::{
-    asset::RenderAssetUsages,
-    input::mouse::{MouseScrollUnit, MouseWheel},
-};
-use wgpu_types::{Extent3d, TextureDimension, TextureFormat};
-
+//! Party, commands, paged spells and scrolling items.
 use super::*;
+use crate::battle::SPELL_PAGE_SIZE;
 use crate::{
     menu_chrome::{ScrollIndicator, ScrollMemory, scroll_list_node, spawn_scroll_list},
     scenario_class::{Ability, AbilityElement, AbilityKind, BuffEffect, UtilityAbility},
 };
+use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
 
-pub(super) const GROUP_FRAME_WIDTH: f32 = 190.0;
-pub(super) const SPELL_FRAME_WIDTH: f32 = 280.0;
+pub(super) const DETAIL_WIDTH: f32 = 216.0;
+pub(super) const SPELL_FRAME_WIDTH: f32 = 254.0;
 /// Change only these alpha values to calibrate the two translucent surfaces.
 pub(super) const LOG_OVERLAY_OPACITY: f32 = 0.60;
-const DIAMOND_OPACITY: f32 = 0.50;
+
 const LOG_WIDTH: f32 = 282.0;
 const VISIBLE_ROWS: usize = 4;
 const ROW_HEIGHT: f32 = 61.0;
@@ -34,16 +29,6 @@ pub(super) enum SpellGroup {
 }
 
 impl SpellGroup {
-    pub(super) const ALL: [Self; 7] = [
-        Self::Fire,
-        Self::Water,
-        Self::Wind,
-        Self::Earth,
-        Self::Holy,
-        Self::Heal,
-        Self::Utility,
-    ];
-
     fn label(self) -> &'static str {
         match self {
             Self::Fire => "Fire",
@@ -81,8 +66,10 @@ impl SpellGroup {
 
 #[derive(Default, Resource)]
 pub(super) struct BattleDeck {
-    pub(super) group: SpellGroup,
-    pub(super) list_focused: bool,
+    page: usize,
+    pages: Vec<Vec<usize>>,
+    has_favorites: bool,
+    last: std::collections::HashMap<String, (usize, usize)>,
     /// 0 = left, 1 = right, 2 = hidden. History continues recording in every position.
     pub(super) log_position: u8,
     pointer_confirm: bool,
@@ -90,78 +77,68 @@ pub(super) struct BattleDeck {
 }
 
 impl BattleDeck {
-    pub(super) fn choices(&self, state: &BattleState) -> Vec<usize> {
-        state
-            .battle_ability_indices()
-            .into_iter()
-            .filter(|&index| {
-                state
-                    .active()
-                    .is_some_and(|actor| SpellGroup::of(&actor.abilities[index]) == self.group)
-            })
-            .collect()
+    fn choices(&self) -> &[usize] {
+        self.pages.get(self.page).map_or(&[], Vec::as_slice)
     }
-
-    pub(super) fn enabled(state: &BattleState, group: SpellGroup) -> bool {
-        state.battle_ability_indices().into_iter().any(|index| {
-            state
-                .active()
-                .is_some_and(|actor| SpellGroup::of(&actor.abilities[index]) == group)
-        })
+    pub(super) fn open(&mut self, state: &mut BattleState, favorites: &[String]) {
+        let all = state.battle_ability_indices();
+        self.pages.clear();
+        self.page = 0;
+        self.has_favorites = false;
+        let Some(actor) = state.active() else { return };
+        let mut pinned = Vec::new();
+        for id in favorites.iter().take(SPELL_PAGE_SIZE) {
+            if let Some(&index) = all.iter().find(|&&i| actor.abilities[i].id == *id)
+                && !pinned.contains(&index)
+            {
+                pinned.push(index);
+            }
+        }
+        if !pinned.is_empty() && all.len() > SPELL_PAGE_SIZE {
+            self.pages.push(pinned);
+            self.has_favorites = true;
+        }
+        self.pages
+            .extend(all.chunks(SPELL_PAGE_SIZE).map(<[usize]>::to_vec));
+        let (page, row) = self.last.get(&actor.id).copied().unwrap_or_default();
+        if page < self.pages.len() {
+            self.page = page;
+        }
+        self.select(state, row);
     }
-
-    pub(super) fn open(&mut self, state: &mut BattleState) {
-        self.list_focused = false;
-        self.scroll = ScrollMemory::default();
-        self.group = SpellGroup::ALL
-            .into_iter()
-            .find(|&group| Self::enabled(state, group))
-            .unwrap_or_default();
-        self.select_first(state);
-    }
-
-    fn select_first(&self, state: &mut BattleState) {
-        if let Some(first) = self.choices(state).first() {
+    fn select(&self, state: &mut BattleState, row: usize) {
+        let choices = self.choices();
+        if let Some(next) = choices.get(row).or(choices.first()) {
             state.ability_index = state
                 .battle_ability_indices()
                 .iter()
-                .position(|index| index == first)
-                .unwrap_or(0);
+                .position(|i| i == next)
+                .unwrap_or_default();
         }
     }
-
-    pub(super) fn move_group(&mut self, state: &mut BattleState, delta: isize) {
-        let enabled: Vec<_> = SpellGroup::ALL
-            .into_iter()
-            .filter(|&group| Self::enabled(state, group))
-            .collect();
-        if enabled.is_empty() {
-            return;
+    pub(super) fn remember(&mut self, state: &BattleState) {
+        if let Some(actor) = state.active() {
+            self.last.insert(
+                actor.id.clone(),
+                (self.page, self.selected(state, self.choices())),
+            );
         }
-        let current = enabled
-            .iter()
-            .position(|group| *group == self.group)
-            .unwrap_or(0);
-        self.group = enabled[wrap_index(current, delta, enabled.len())];
-        self.scroll = ScrollMemory::default();
-        self.select_first(state);
     }
-
+    pub(super) fn move_page(&mut self, state: &mut BattleState, delta: isize) {
+        if self.pages.len() > 1 {
+            self.page = wrap_index(self.page, delta, self.pages.len());
+            self.select(state, 0);
+        }
+    }
     pub(super) fn move_spell(&self, state: &mut BattleState, delta: isize) {
-        let choices = self.choices(state);
-        if choices.is_empty() {
-            return;
-        }
-        let current = self.selected(state, &choices);
-        if let Some(next) = choices.get(wrap_index(current, delta, choices.len())) {
-            state.ability_index = state
-                .battle_ability_indices()
-                .iter()
-                .position(|index| index == next)
-                .unwrap_or(0);
+        let choices = self.choices();
+        if !choices.is_empty() {
+            self.select(
+                state,
+                wrap_index(self.selected(state, choices), delta, choices.len()),
+            );
         }
     }
-
     fn selected(&self, state: &BattleState, choices: &[usize]) -> usize {
         let all = state.battle_ability_indices();
         all.get(state.ability_index)
@@ -175,16 +152,7 @@ impl BattleDeck {
 }
 
 #[derive(Component)]
-pub(super) struct GroupButton {
-    group: SpellGroup,
-    normal: Handle<Image>,
-    selected: Handle<Image>,
-    disabled: Handle<Image>,
-}
-#[derive(Component)]
-pub(super) struct GroupLabel(SpellGroup);
-#[derive(Component)]
-pub(super) struct GroupFrame;
+pub(super) struct PageButton(isize);
 #[derive(Component)]
 pub(super) struct Picker;
 #[derive(Component)]
@@ -198,76 +166,6 @@ pub(super) struct ExperienceFill(usize);
 #[derive(Component)]
 pub(super) struct ExperienceText(usize);
 
-/// A small procedural UI texture, so rounded diamonds remain code-native geometry.
-fn diamond_image(selected: bool, enabled: bool) -> Image {
-    const SCALE: u32 = 4;
-    let width = 130 * SCALE;
-    let height = 44 * SCALE;
-    let mut data = Vec::with_capacity((width * height * 4) as usize);
-    let vertices = [
-        Vec2::new(0.0, -17.0),
-        Vec2::new(59.0, 0.0),
-        Vec2::new(0.0, 17.0),
-        Vec2::new(-59.0, 0.0),
-    ];
-    for y in 0..height {
-        for x in 0..width {
-            let p = Vec2::new(
-                (x as f32 + 0.5) / SCALE as f32 - 65.0,
-                (y as f32 + 0.5) / SCALE as f32 - 22.0,
-            );
-            let mut distance = f32::MAX;
-            for edge in 0..4 {
-                let a = vertices[edge];
-                let ab = vertices[(edge + 1) % 4] - a;
-                let closest = a + ab * ((p - a).dot(ab) / ab.length_squared()).clamp(0.0, 1.0);
-                distance = distance.min(p.distance(closest));
-            }
-            if p.x.abs() / 59.0 + p.y.abs() / 17.0 <= 1.0 {
-                distance = -distance;
-            }
-            distance -= 3.0; // Round the four corners without changing the text's shape.
-            let coverage = (0.5 - distance * SCALE as f32).clamp(0.0, 1.0);
-            let border = distance > -1.0;
-            let rgb = if border {
-                if selected {
-                    [235, 190, 89]
-                } else {
-                    [177, 138, 80]
-                }
-            } else {
-                [30, 30, 38]
-            };
-            let opacity = if border {
-                if enabled { 1.0 } else { 0.28 }
-            } else {
-                DIAMOND_OPACITY
-            };
-            data.extend_from_slice(&[
-                rgb[0],
-                rgb[1],
-                rgb[2],
-                (255.0 * coverage * opacity).round() as u8,
-            ]);
-        }
-    }
-    Image::new(
-        Extent3d {
-            width,
-            height,
-            depth_or_array_layers: 1,
-        },
-        TextureDimension::D2,
-        data,
-        TextureFormat::Rgba8UnormSrgb,
-        RenderAssetUsages::default(),
-    )
-}
-
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the deck shares the battle's existing content and asset sources"
-)]
 pub(super) fn spawn_panels(
     parent: &mut ChildSpawnerCommands<'_>,
     entry: &BattleEntry,
@@ -276,22 +174,12 @@ pub(super) fn spawn_panels(
     asset_server: &AssetServer,
     root: &ScenarioRoot,
     font: &Handle<Font>,
-    images: &mut Assets<Image>,
 ) {
     let party: Vec<_> = entry
         .participants
         .iter()
         .filter(|actor| actor.side == BattleSide::Party)
         .collect();
-    let normal = images.add(diamond_image(false, true));
-    let selected = images.add(diamond_image(true, true));
-    let disabled = images.add(diamond_image(false, false));
-    let background = asset_server.load(
-        root.resolve(
-            &ScenarioRelativePath::try_from("media/images/ui/battle_spell_groups.png")
-                .expect("literal path is scenario-relative"),
-        ),
-    );
     parent
         .spawn(Node {
             width: percent(100),
@@ -330,75 +218,18 @@ pub(super) fn spawn_panels(
                     });
                     spawn_command_rows(left, font);
                 });
-            bottom
-                .spawn((
-                    Node {
-                        width: px(GROUP_FRAME_WIDTH),
-                        height: percent(100),
-                        flex_shrink: 0.0,
-                        position_type: PositionType::Relative,
-                        border: UiRect::all(px(1)),
-                        border_radius: BorderRadius::all(px(6)),
-                        overflow: Overflow::clip(),
-                        ..default()
-                    },
-                    ImageNode::new(background).with_mode(NodeImageMode::Stretch),
-                    BorderColor::all(battle_border()),
-                    GroupFrame,
-                ))
-                .with_children(|groups| {
-                    for (index, group) in SpellGroup::ALL.into_iter().enumerate() {
-                        groups
-                            .spawn((
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: px(if index % 2 == 0 { 14.0 } else { 46.0 }),
-                                    top: px(8.0 + index as f32 * 37.0),
-                                    width: px(130),
-                                    height: px(44),
-                                    align_items: AlignItems::Center,
-                                    justify_content: JustifyContent::Center,
-                                    ..default()
-                                },
-                                ImageNode::new(normal.clone()),
-                                GroupButton {
-                                    group,
-                                    normal: normal.clone(),
-                                    selected: selected.clone(),
-                                    disabled: disabled.clone(),
-                                },
-                            ))
-                            .with_children(|diamond| {
-                                spawn_battle_text(
-                                    diamond,
-                                    group.label(),
-                                    font,
-                                    16.0,
-                                    battle_ink(),
-                                    Justify::Center,
-                                )
-                                .insert(GroupLabel(group));
-                            });
-                    }
-                });
             bottom.spawn((
                 Node {
-                    width: px(SPELL_FRAME_WIDTH),
+                    width: px(SPELL_FRAME_WIDTH + DETAIL_WIDTH + 8.),
                     height: percent(100),
-                    flex_shrink: 0.0,
-                    padding: UiRect::all(px(8)),
-                    border: UiRect::all(px(1)),
-                    border_radius: BorderRadius::all(px(6)),
-                    flex_direction: FlexDirection::Column,
+                    column_gap: px(8.),
+                    flex_shrink: 0.,
                     ..default()
                 },
-                BackgroundColor(battle_panel().with_alpha(1.0)),
-                BorderColor::all(battle_border()),
                 Picker,
             ));
         });
 }
-
 pub(super) fn spawn_log_overlay(parent: &mut ChildSpawnerCommands<'_>, font: &Handle<Font>) {
     parent
         .spawn((
@@ -478,82 +309,28 @@ pub(super) fn sync_log_overlay(
     }
 }
 
-pub(super) fn sync_groups(
-    state: Option<Res<BattleState>>,
-    deck: Option<Res<BattleDeck>>,
-    mut groups: Query<(&GroupButton, &mut ImageNode)>,
-    mut labels: Query<(&GroupLabel, &mut TextColor)>,
-    mut frames: Query<&mut BorderColor, With<GroupFrame>>,
-) {
-    let (Some(state), Some(deck)) = (state, deck) else {
-        return;
-    };
-    if !state.is_changed() && !deck.is_changed() {
-        return;
-    }
-    let choosing = state.phase == BattlePhase::Ability
-        || (state.phase == BattlePhase::Target && state.pending_ability.is_some());
-    for (marker, mut image) in &mut groups {
-        image.image = if !BattleDeck::enabled(&state, marker.group) {
-            marker.disabled.clone()
-        } else if choosing && deck.group == marker.group {
-            marker.selected.clone()
-        } else {
-            marker.normal.clone()
-        };
-    }
-    for (marker, mut color) in &mut labels {
-        color.0 = battle_ink().with_alpha(if BattleDeck::enabled(&state, marker.0) {
-            1.0
-        } else {
-            0.28
-        });
-    }
-    for mut border in &mut frames {
-        border.set_all(
-            if state.phase == BattlePhase::Ability && !deck.list_focused {
-                battle_border_active()
-            } else {
-                battle_border()
-            },
-        );
-    }
-}
-
-/// Pulses whichever of the spell-type and list frames currently has the player's input, using the
-/// same curve as the command row. The `sync_*` systems set the resting colours; this runs after
-/// them every frame and only overrides the focused frame.
+#[derive(Component)]
+pub(super) struct ListFrame;
 pub(super) fn pulse_focused_frames(
     state: Option<Res<BattleState>>,
-    deck: Option<Res<BattleDeck>>,
     time: Res<Time>,
-    mut groups: Query<&mut BorderColor, (With<GroupFrame>, Without<Picker>)>,
-    mut pickers: Query<&mut BorderColor, (With<Picker>, Without<GroupFrame>)>,
+    mut frames: Query<&mut BorderColor, With<ListFrame>>,
 ) {
-    let (Some(state), Some(deck)) = (state, deck) else {
-        return;
-    };
-    let color = crate::menu_chrome::pulsing_border(time.elapsed_secs(), battle_border());
-    if state.phase == BattlePhase::Ability && !deck.list_focused {
-        for mut border in &mut groups {
-            border.set_all(color);
-        }
-    }
-    if state.phase == BattlePhase::Ability && deck.list_focused || state.phase == BattlePhase::Item
-    {
-        for mut border in &mut pickers {
-            border.set_all(color);
+    if state.is_some_and(|s| matches!(s.phase, BattlePhase::Ability | BattlePhase::Item)) {
+        for mut border in &mut frames {
+            border.set_all(crate::menu_chrome::pulsing_border(
+                time.elapsed_secs(),
+                battle_border(),
+            ));
         }
     }
 }
-
 pub(super) fn sync_picker(
     mut commands: Commands,
     state: Option<Res<BattleState>>,
     deck: Option<Res<BattleDeck>>,
     assets: Option<Res<BattleAssetState>>,
     pickers: Query<(Entity, Option<&Children>), With<Picker>>,
-    mut borders: Query<&mut BorderColor, With<Picker>>,
 ) {
     let (Some(state), Some(deck), Some(assets)) = (state, deck, assets) else {
         return;
@@ -565,17 +342,6 @@ pub(super) fn sync_picker(
         || (state.phase == BattlePhase::Target && state.pending_ability.is_some());
     let items = state.phase == BattlePhase::Item
         || (state.phase == BattlePhase::Target && state.pending_item.is_some());
-    for mut border in &mut borders {
-        border.set_all(
-            if state.phase == BattlePhase::Ability && deck.list_focused
-                || state.phase == BattlePhase::Item
-            {
-                battle_border_active()
-            } else {
-                battle_border()
-            },
-        );
-    }
     for (picker, children) in &pickers {
         if let Some(children) = children {
             for child in children.iter() {
@@ -583,67 +349,252 @@ pub(super) fn sync_picker(
             }
         }
         commands.entity(picker).with_children(|panel| {
-            if !abilities && !items {
-                let message = match state.phase {
-                    BattlePhase::Command => "Choose an action.",
-                    BattlePhase::Victory | BattlePhase::Rewards => "Victory",
-                    BattlePhase::Target => "Choose a target.",
-                    _ => "",
-                };
-                spawn_battle_text(
-                    panel,
-                    message,
-                    &assets.font,
-                    16.0,
-                    battle_ink(),
-                    Justify::Left,
-                );
+            if abilities {
+                spawn_spells(panel, &state, &deck, &assets.font);
                 return;
             }
-            let choices = deck.choices(&state);
-            let (selected, len) = if abilities {
-                (deck.selected(&state, &choices), choices.len())
-            } else {
-                (state.item_index, state.item_choices.len())
-            };
-            let window = deck.scroll.window(
-                if abilities {
-                    "battle-spells"
-                } else {
-                    "battle-items"
-                },
-                selected,
-                len,
-                VISIBLE_ROWS,
-            );
-            spawn_scroll_list(panel, window, scroll_list_node(6.0), |list| {
-                for index in window.indices() {
-                    if abilities {
-                        if let Some((ability, rank)) = choices.get(index).and_then(|&i| {
-                            let actor = state.active()?;
-                            Some((actor.abilities.get(i)?, actor.ability_rank(i)))
-                        }) {
-                            spawn_ability_row(
-                                list,
-                                ability,
-                                rank,
-                                index,
-                                selected == index && deck.list_focused,
-                                state
-                                    .active()
-                                    .is_some_and(|actor| actor.mana >= ability.mp_cost),
-                                &assets.font,
-                            );
-                        }
-                    } else if let Some(item) = state.item_choices.get(index) {
-                        spawn_item_row(list, item, index, selected == index, &assets.font);
+            panel
+                .spawn(frame(SPELL_FRAME_WIDTH + DETAIL_WIDTH + 8., 8.))
+                .insert(ListFrame)
+                .with_children(|list| {
+                    if items {
+                        let window = deck.scroll.window(
+                            "battle-items",
+                            state.item_index,
+                            state.item_choices.len(),
+                            VISIBLE_ROWS,
+                        );
+                        spawn_scroll_list(list, window, scroll_list_node(6.), |list| {
+                            for index in window.indices() {
+                                if let Some(item) = state.item_choices.get(index) {
+                                    spawn_item_row(
+                                        list,
+                                        item,
+                                        index,
+                                        state.item_index == index,
+                                        &assets.font,
+                                    );
+                                }
+                            }
+                        });
+                    } else {
+                        let text = match state.phase {
+                            BattlePhase::Command => "Choose an action.",
+                            BattlePhase::Victory | BattlePhase::Rewards => "Victory",
+                            BattlePhase::Target => "Choose a target.",
+                            _ => "",
+                        };
+                        spawn_battle_text(
+                            list,
+                            text,
+                            &assets.font,
+                            16.,
+                            battle_ink(),
+                            Justify::Left,
+                        );
                     }
-                }
-            });
+                });
         });
     }
 }
-
+fn frame(width: f32, padding: f32) -> impl Bundle {
+    (
+        Node {
+            width: px(width),
+            height: percent(100),
+            flex_shrink: 0.,
+            padding: UiRect::horizontal(px(padding)),
+            border: UiRect::all(px(1)),
+            border_radius: BorderRadius::all(px(6)),
+            flex_direction: FlexDirection::Column,
+            overflow: Overflow::clip(),
+            ..default()
+        },
+        BackgroundColor(battle_panel().with_alpha(1.)),
+        BorderColor::all(battle_border()),
+    )
+}
+fn spawn_spells(
+    parent: &mut ChildSpawnerCommands<'_>,
+    state: &BattleState,
+    deck: &BattleDeck,
+    font: &Handle<Font>,
+) {
+    let Some(actor) = state.active() else { return };
+    let choices = deck.choices();
+    let selected = deck.selected(state, choices);
+    let gold = battle_border_active();
+    let violet = Color::srgb_u8(196, 181, 223);
+    parent
+        .spawn((frame(SPELL_FRAME_WIDTH, 5.), ListFrame))
+        .with_children(|list| {
+            list.spawn(Node {
+                height: px(36),
+                flex_shrink: 0.,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::SpaceEvenly,
+                ..default()
+            })
+            .with_children(|header| {
+                let offset = usize::from(deck.has_favorites);
+                for (delta, label) in [(-1, "‹"), (1, "›")] {
+                    if delta == 1 {
+                        let title = if deck.page < offset {
+                            crate::spell_images::favorite_star(header);
+                            "FAVORITES".to_string()
+                        } else {
+                            format!(
+                                "ALL SPELLS   {} / {}",
+                                deck.page + 1 - offset,
+                                deck.pages.len() - offset
+                            )
+                        };
+                        spawn_battle_text(header, title, font, 16., gold, Justify::Center);
+                    }
+                    if deck.pages.len() > 1 {
+                        spawn_battle_text(header, label, font, 26., gold, Justify::Center).insert(
+                            (
+                                PageButton(delta),
+                                Node {
+                                    width: px(38),
+                                    ..default()
+                                },
+                            ),
+                        );
+                    }
+                }
+            });
+            for (row, &i) in choices.iter().enumerate() {
+                let a = &actor.abilities[i];
+                let affordable = actor.mana >= a.mp_cost;
+                spawn_picker_row(list, row, row == selected)
+                    .insert(Node {
+                        height: px(34),
+                        padding: UiRect::horizontal(px(4)),
+                        column_gap: px(8),
+                        ..row_node()
+                    })
+                    .with_children(|line| {
+                        crate::spell_images::spawn_spell_image(line, &a.id, ABILITY_ICON_SIZE);
+                        spawn_battle_text(
+                            line,
+                            &a.name,
+                            font,
+                            18.,
+                            battle_ink().with_alpha(if affordable { 1. } else { 0.5 }),
+                            Justify::Left,
+                        )
+                        .insert((
+                            Node {
+                                flex_grow: 1.,
+                                min_width: px(0),
+                                overflow: Overflow::clip(),
+                                ..default()
+                            },
+                            TextLayout::new(Justify::Left, LineBreak::NoWrap),
+                        ));
+                        spawn_battle_text(
+                            line,
+                            format!("{} MP", a.mp_cost),
+                            font,
+                            16.,
+                            if affordable {
+                                violet
+                            } else {
+                                Color::srgb_u8(219, 132, 117)
+                            },
+                            Justify::Right,
+                        )
+                        .insert(Node {
+                            flex_shrink: 0.,
+                            ..default()
+                        });
+                    });
+            }
+        });
+    let Some(&i) = choices.get(selected) else {
+        return;
+    };
+    let a = &actor.abilities[i];
+    parent
+        .spawn(frame(DETAIL_WIDTH, 12.))
+        .with_children(|detail| {
+            detail
+                .spawn(Node {
+                    width: percent(100),
+                    height: px(94),
+                    flex_shrink: 0.,
+                    align_items: AlignItems::End,
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                })
+                .with_children(|art| {
+                    crate::spell_images::spawn_ranked_spell_icon(
+                        art,
+                        &a.id,
+                        actor.ability_rank(i),
+                        84.,
+                        font,
+                    );
+                });
+            spawn_battle_text(detail, &a.name, font, 22., battle_ink(), Justify::Center);
+            spawn_battle_text(
+                detail,
+                SpellGroup::of(a).label().to_uppercase(),
+                font,
+                14.,
+                gold,
+                Justify::Center,
+            );
+            let size = if a.description.chars().count() > 80 {
+                14.
+            } else {
+                16.
+            };
+            spawn_battle_text(
+                detail,
+                &a.description,
+                font,
+                size,
+                battle_ink(),
+                Justify::Center,
+            )
+            .insert(Node {
+                flex_grow: 1.,
+                min_height: px(0),
+                overflow: Overflow::clip(),
+                margin: UiRect::top(px(5)),
+                ..default()
+            });
+            detail
+                .spawn((
+                    Node {
+                        height: px(35),
+                        flex_shrink: 0.,
+                        border: UiRect::top(px(1)),
+                        align_items: AlignItems::Center,
+                        justify_content: JustifyContent::SpaceBetween,
+                        ..default()
+                    },
+                    BorderColor::all(battle_border()),
+                ))
+                .with_children(|footer| {
+                    spawn_battle_text(
+                        footer,
+                        target_label(a),
+                        font,
+                        15.,
+                        battle_ink(),
+                        Justify::Left,
+                    );
+                    let mp = actor.mana.checked_sub(a.mp_cost).map_or_else(
+                        || "Low MP".into(),
+                        |left| format!("MP {} > {left}", actor.mana),
+                    );
+                    spawn_battle_text(footer, mp, font, 14., violet, Justify::Right);
+                });
+        });
+}
 fn row_node() -> Node {
     Node {
         width: percent(100),
@@ -713,86 +664,6 @@ fn picker_icon_node(size: f32) -> Node {
     }
 }
 
-fn spawn_ability_row(
-    parent: &mut ChildSpawnerCommands<'_>,
-    ability: &Ability,
-    rank: u8,
-    index: usize,
-    selected: bool,
-    affordable: bool,
-    font: &Handle<Font>,
-) {
-    spawn_picker_row(parent, index, selected).with_children(|row| {
-        crate::spell_images::spawn_ranked_spell_icon(
-            row,
-            &ability.id,
-            rank,
-            ABILITY_ICON_SIZE,
-            font,
-        );
-        row.spawn(Node {
-            flex_grow: 1.0,
-            flex_basis: px(0),
-            min_width: px(0),
-            flex_direction: FlexDirection::Column,
-            ..default()
-        })
-        .with_children(|label| {
-            spawn_battle_text(
-                label,
-                &ability.name,
-                font,
-                18.0,
-                if affordable {
-                    battle_ink()
-                } else {
-                    battle_ink().with_alpha(0.55)
-                },
-                Justify::Left,
-            )
-            .insert(TextLayout::new(Justify::Left, LineBreak::NoWrap));
-            spawn_battle_text(
-                label,
-                target_label(ability),
-                font,
-                12.0,
-                Color::srgb_u8(170, 160, 142),
-                Justify::Left,
-            );
-        });
-        row.spawn(Node {
-            width: px(50),
-            flex_shrink: 0.0,
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::FlexEnd,
-            column_gap: px(3),
-            ..default()
-        })
-        .with_children(|mp| {
-            spawn_battle_text(
-                mp,
-                "MP",
-                font,
-                16.0,
-                Color::srgb_u8(170, 160, 142),
-                Justify::Right,
-            );
-            spawn_battle_text(
-                mp,
-                ability.mp_cost.to_string(),
-                font,
-                20.0,
-                if affordable {
-                    battle_teal()
-                } else {
-                    battle_ember()
-                },
-                Justify::Right,
-            );
-        });
-    });
-}
-
 fn spawn_item_row(
     parent: &mut ChildSpawnerCommands<'_>,
     item: &BattleItemChoice,
@@ -825,11 +696,11 @@ pub(super) struct DeckPointer<'w, 's> {
     pointer: Option<Res<'w, crate::gameplay_canvas::pointer::CanvasPointer>>,
     keys: Option<Res<'w, ButtonInput<KeyCode>>>,
     wheel: MessageReader<'w, 's, MouseWheel>,
-    groups: Query<
+    pages: Query<
         'w,
         's,
         (
-            &'static GroupButton,
+            &'static PageButton,
             &'static ComputedNode,
             &'static UiGlobalTransform,
         ),
@@ -903,7 +774,6 @@ pub(super) fn handle_pointer(
     {
         let delta = if wheel < 0.0 { 1 } else { -1 };
         if state.phase == BattlePhase::Ability {
-            deck.list_focused = true;
             deck.move_spell(&mut state, delta);
         } else if state.phase == BattlePhase::Item {
             state.item_index = wrap_index(state.item_index, delta, state.item_choices.len());
@@ -923,7 +793,6 @@ pub(super) fn handle_pointer(
                 ScrollIndicator::Thumb => continue,
             };
             if state.phase == BattlePhase::Ability {
-                deck.list_focused = true;
                 deck.move_spell(&mut state, delta);
             } else if !state.item_choices.is_empty() {
                 state.item_index = wrap_index(state.item_index, delta, state.item_choices.len());
@@ -945,12 +814,9 @@ pub(super) fn handle_pointer(
         }
     }
     if state.phase == BattlePhase::Ability {
-        for (button, node, transform) in &input.groups {
-            if pointer.is_over(node, transform) && BattleDeck::enabled(&state, button.group) {
-                deck.group = button.group;
-                deck.list_focused = false;
-                deck.scroll = ScrollMemory::default();
-                deck.select_first(&mut state);
+        for (button, node, transform) in &input.pages {
+            if pointer.is_over(node, transform) {
+                deck.move_page(&mut state, button.0);
                 return;
             }
         }
@@ -961,13 +827,13 @@ pub(super) fn handle_pointer(
                 continue;
             }
             if state.phase == BattlePhase::Ability {
-                if let Some(choice) = deck.choices(&state).get(row.0) {
+                if let Some(choice) = deck.choices().get(row.0) {
                     state.ability_index = state
                         .battle_ability_indices()
                         .iter()
                         .position(|index| index == choice)
                         .unwrap_or(0);
-                    deck.list_focused = true;
+
                     deck.pointer_confirm = true;
                 }
             } else {
@@ -1130,53 +996,29 @@ mod tests {
     }
 
     #[test]
-    fn opening_spells_resets_to_first_enabled_group_and_keeps_original_ability_indices() {
-        let mut state = state(&["teleport", "heal", "earth_spike", "fire_bolt", "fireball"]);
-        let mut deck = BattleDeck {
-            group: SpellGroup::Heal,
-            list_focused: true,
-            ..default()
-        };
-        deck.open(&mut state);
-        assert_eq!(deck.group, SpellGroup::Fire);
-        assert!(!deck.list_focused);
-        assert_eq!(deck.choices(&state), vec![3, 4]);
-        assert_eq!(state.battle_ability_indices()[state.ability_index], 3);
-        deck.move_spell(&mut state, 1);
-        assert_eq!(state.battle_ability_indices()[state.ability_index], 4);
-        deck.move_group(&mut state, 1);
-        deck.open(&mut state);
-        assert_eq!(state.battle_ability_indices()[state.ability_index], 3);
-    }
 
-    #[test]
-    fn group_navigation_skips_empty_groups_and_wraps_in_both_directions() {
-        let mut state = state(&["heal", "earth_spike", "fire_bolt"]);
+    fn favorites_page_preserves_real_indices_and_wraps() {
+        let mut state = state(&[
+            "fireball",
+            "fire_bolt",
+            "flame_burst",
+            "flame_wall",
+            "meteor",
+            "aqua_shot",
+            "ice_storm",
+            "blizzard",
+        ]);
         let mut deck = BattleDeck::default();
-        deck.open(&mut state);
-        deck.move_group(&mut state, 1);
-        assert_eq!(deck.group, SpellGroup::Earth);
-        deck.move_group(&mut state, 1);
-        assert_eq!(deck.group, SpellGroup::Heal);
-        deck.move_group(&mut state, 1);
-        assert_eq!(deck.group, SpellGroup::Fire);
-        deck.move_group(&mut state, -1);
-        assert_eq!(deck.group, SpellGroup::Heal);
-        assert!(!BattleDeck::enabled(&state, SpellGroup::Utility));
-    }
-
-    #[test]
-    fn an_empty_caster_has_no_selectable_groups_and_navigation_is_safe() {
-        let mut state = state(&["teleport"]);
-        let mut deck = BattleDeck::default();
-        deck.open(&mut state);
-        deck.move_group(&mut state, 1);
+        deck.open(&mut state, &["blizzard".into(), "fireball".into()]);
+        assert_eq!(deck.choices(), [7, 0]);
+        assert_eq!(state.ability_index, 7);
         deck.move_spell(&mut state, -1);
-        assert!(deck.choices(&state).is_empty());
-        assert!(
-            SpellGroup::ALL
-                .into_iter()
-                .all(|group| !BattleDeck::enabled(&state, group))
-        );
+        assert_eq!(state.ability_index, 0);
+        deck.move_page(&mut state, 1);
+        assert_eq!(deck.choices(), [0, 1, 2, 3, 4, 5, 6]);
+        deck.move_page(&mut state, 1);
+        assert_eq!(deck.choices(), [7]);
+        deck.move_page(&mut state, 1);
+        assert_eq!(deck.choices(), [7, 0]);
     }
 }

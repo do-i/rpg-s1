@@ -3264,7 +3264,7 @@ fn field_menu_footers_match_the_shipped_text_under_default_bindings() {
     );
     assert_eq!(
         spells_page_hint(FieldMenuMode::SpellList, &bindings),
-        "ARROWS   SELECT SPELL      ENTER   CAST WHEN READY      LEFT EDGE / ESC   CASTER"
+        "ARROWS   SELECT SPELL      ENTER   CAST WHEN READY      F   FAVORITE      R   MANAGE FAVORITES      LEFT EDGE / ESC   CASTER"
     );
     assert_eq!(
         battle_page_hint(false, FieldMenuMode::BattleLog, false, &bindings),
@@ -3689,4 +3689,76 @@ fn status_panels_pulse_only_where_the_input_is() {
     state.mode = FieldMenuMode::Browse;
     state.screen = FieldMenuScreen::Main;
     assert_eq!(status_panel_focused(&state), None, "other screen");
+}
+
+#[test]
+fn spellbook_favorites_replace_move_cancel_and_remove_without_casting() {
+    let mut game = fixture_game_with_recruit();
+    let catalog = FieldMenuCatalog::production_class_fixture();
+    let member = game.party_mut().member_mut("elise").unwrap();
+    let _ = member.rebuild_to_level(
+        45,
+        catalog.class("cleric").unwrap(),
+        &fixture_balance().progression,
+    );
+    let member = game.party().member("elise").unwrap();
+    let mana = member.mana();
+    let abilities = learned_abilities(member, &game, &catalog);
+    let indices: Vec<_> = abilities
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| crate::battle::battle_ability(a))
+        .map(|(i, _)| i)
+        .take(8)
+        .collect();
+    assert_eq!(indices.len(), 8);
+    let mut app = menu_input_app(
+        game,
+        FieldMenuState {
+            open: true,
+            screen: FieldMenuScreen::Spells,
+            mode: FieldMenuMode::SpellList,
+            member_index: 1,
+            ..default()
+        },
+    );
+    app.insert_resource(catalog);
+    for &index in &indices {
+        app.world_mut().resource_mut::<FieldMenuState>().selected = index;
+        tap(&mut app, KeyCode::KeyF);
+    }
+    assert!(
+        app.world()
+            .resource::<FieldMenuState>()
+            .favorite_editor
+            .unwrap()
+            .replacing
+    );
+    let favorites = |app: &App| {
+        app.world()
+            .resource::<GameState>()
+            .party()
+            .member("elise")
+            .unwrap()
+            .favorites
+            .clone()
+    };
+    let original = favorites(&app);
+    assert_eq!(original.len(), 7);
+    tap(&mut app, KeyCode::Escape);
+    assert_eq!(favorites(&app), original);
+    tap(&mut app, KeyCode::KeyF);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(favorites(&app)[0], abilities[indices[7]].id);
+    tap(&mut app, KeyCode::KeyR);
+    tap(&mut app, KeyCode::Enter);
+    tap(&mut app, KeyCode::ArrowDown);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(favorites(&app)[1], abilities[indices[7]].id);
+    tap(&mut app, KeyCode::KeyF);
+    assert_eq!(favorites(&app), original[1..]);
+    assert_eq!(tap(&mut app, KeyCode::Escape).1, FieldMenuMode::SpellList);
+    let party = app.world().resource::<GameState>().party();
+    assert!(party.member("aric").unwrap().favorites.is_empty());
+    assert_eq!(party.member("elise").unwrap().mana(), mana);
 }

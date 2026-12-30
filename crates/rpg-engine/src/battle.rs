@@ -1,6 +1,8 @@
 //! Deterministic battle domain, resolution, rules, and Bevy presentation.
 
 mod ability;
+pub(crate) use ability::battle_ability;
+pub(crate) const SPELL_PAGE_SIZE: usize = 7;
 mod action;
 mod badge;
 mod enemy_ai;

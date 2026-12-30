@@ -214,6 +214,44 @@ pub(crate) fn resolve_spell_icons(
     }
 }
 
+// Philosopher has no star glyph. Draw a small gold star in logical pixels.
+pub(crate) fn favorite_star(parent: &mut ChildSpawnerCommands<'_>) {
+    parent
+        .spawn(Node {
+            width: px(15),
+            height: px(14),
+            flex_shrink: 0.,
+            ..default()
+        })
+        .with_children(|star| {
+            for (y, row) in [
+                0x80u16, 0x80, 0x1c0, 0x1c0, 0x7fff, 0x3ffe, 0x1ffc, 0xff8, 0x7f0, 0x7f0, 0xe38,
+                0xc18, 0x180c, 0x1004,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let mut bits = row;
+                while bits != 0 {
+                    let x = bits.trailing_zeros();
+                    let width = (bits >> x).trailing_ones();
+                    star.spawn((
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: px(x as f32),
+                            top: px(y as f32),
+                            width: px(width as f32),
+                            height: px(1),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgb_u8(255, 205, 98)),
+                    ));
+                    bits &= !(((1 << width) - 1) << x);
+                }
+            }
+        });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

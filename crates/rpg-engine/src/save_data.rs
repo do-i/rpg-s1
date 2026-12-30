@@ -95,6 +95,8 @@ pub(crate) struct SaveMember {
     /// before ranks existed (every ability loads at rank I) and left out while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ability_uses: BTreeMap<String, u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub favorites: Vec<String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -579,6 +581,7 @@ impl From<&RuntimeMember> for SaveMember {
                     .map(str::to_owned),
             },
             status_effects: member.status_effects().collect(),
+            favorites: member.favorites.clone(),
             ability_uses: member.ability_uses().clone(),
         }
     }
@@ -614,6 +617,7 @@ impl SaveMember {
                 self.equipment.accessory,
             ],
             status_effects: self.status_effects,
+            favorites: self.favorites,
             ability_uses: self.ability_uses,
         }
     }
@@ -866,6 +870,7 @@ pub(crate) mod tests {
 
         let mut game = fixture_game();
         let aric = game.party_mut().member_mut("aric").unwrap();
+        aric.favorites.push("power_strike".into());
         aric.add_ability_uses("power_strike", 24);
         aric.add_ability_uses("power_strike", 1);
         let encoded = NativeSaveEnvelope::from_game_state(
@@ -886,6 +891,7 @@ pub(crate) mod tests {
                 .unwrap();
         let aric = restored.party().member("aric").unwrap();
         assert_eq!(aric.ability_use_count("power_strike"), 25);
+        assert_eq!(aric.favorites, ["power_strike"]);
         assert_eq!(aric.ability_use_count("fire_bolt"), 0);
 
         // The level-curve migration rebuilds stats but keeps the casts.

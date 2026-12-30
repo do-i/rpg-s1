@@ -109,6 +109,17 @@ pub(in crate::field_menu) fn spawn_spells_page(
                 } else if let Some(member) = member_at(game, state.member_index) {
                     let abilities = learned_abilities(member, game, catalog);
                     let selected = selected_spell_index(state, &abilities);
+                    if let Some(editor) = state.favorite_editor {
+                        spawn_favorites(
+                            columns,
+                            font,
+                            member,
+                            &abilities,
+                            abilities.get(selected),
+                            editor,
+                        );
+                        return;
+                    }
                     spawn_spell_detail(
                         columns,
                         font,
@@ -121,7 +132,24 @@ pub(in crate::field_menu) fn spawn_spells_page(
             });
             spawn_status_text(
                 page,
-                spells_page_hint(state.mode, bindings),
+                if let Some(editor) = state.favorite_editor {
+                    let action = if editor.replacing {
+                        "REPLACE"
+                    } else if editor.moving.is_some() {
+                        "PLACE"
+                    } else {
+                        "MOVE"
+                    };
+                    let mut hints: Vec<HintSegment<'_>> =
+                        vec![(&[UP_DOWN], "CHOOSE SLOT"), (&[CONFIRM], action)];
+                    if action == "MOVE" {
+                        hints.push((&[HintKey::Fixed("F")], "REMOVE"));
+                    }
+                    hints.push((&[BACK], "BACK"));
+                    menu_hint(bindings, &FIELD_MENU_HINTS, &hints)
+                } else {
+                    spells_page_hint(state.mode, bindings)
+                },
                 font,
                 15.0,
                 status_muted(),
@@ -137,6 +165,9 @@ pub(in crate::field_menu) fn spawn_spells_page(
 pub(in crate::field_menu) fn spells_panel_focused(state: &FieldMenuState) -> Option<SpellsPanel> {
     if !state.open || state.screen != FieldMenuScreen::Spells {
         return None;
+    }
+    if state.favorite_editor.is_some() {
+        return Some(SpellsPanel::Target);
     }
     match state.mode {
         FieldMenuMode::Browse => Some(SpellsPanel::Caster),
@@ -185,6 +216,8 @@ pub(in crate::field_menu) fn spells_page_hint(
         FieldMenuMode::SpellList => &[
             (&[Fixed("ARROWS")], "SELECT SPELL"),
             (&[CONFIRM], "CAST WHEN READY"),
+            (&[Fixed("F")], "FAVORITE"),
+            (&[Fixed("R")], "MANAGE FAVORITES"),
             (&[Fixed("LEFT EDGE"), BACK], "CASTER"),
         ],
         _ => &[
@@ -281,6 +314,25 @@ pub(in crate::field_menu) fn spawn_spellbook_column(
         focused,
         |panel| {
             panel.spawn(SpellsPanelTag(SpellsPanel::Spellbook));
+            panel
+                .spawn(Node {
+                    position_type: PositionType::Absolute,
+                    right: px(16),
+                    top: px(15),
+                    column_gap: px(6),
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|counter| {
+                    crate::spell_images::favorite_star(counter);
+                    spawn_status_text(
+                        counter,
+                        format!("Favorites   {} / 7", member.favorites.len()),
+                        font,
+                        15.,
+                        status_gold(),
+                    );
+                });
             let ranked = abilities
                 .into_iter()
                 .map(|ability| {
@@ -408,6 +460,27 @@ fn spawn_spell_card(
         ));
     }
     card.with_children(|card| {
+        if let Some(index) = member.favorites.iter().position(|id| id == &ability.id) {
+            card.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(5),
+                    top: px(5),
+                    padding: UiRect::axes(px(4), px(2)),
+                    border: UiRect::all(px(1)),
+                    border_radius: BorderRadius::all(px(4)),
+                    column_gap: px(4),
+                    align_items: AlignItems::Center,
+                    ..default()
+                },
+                BackgroundColor(Color::srgb_u8(33, 27, 22)),
+                BorderColor::all(status_border()),
+            ))
+            .with_children(|badge| {
+                crate::spell_images::favorite_star(badge);
+                spawn_status_text(badge, (index + 1).to_string(), font, 15., status_gold());
+            });
+        }
         card.spawn((
             Text::new(&ability.name),
             TextFont {
@@ -663,6 +736,15 @@ pub(in crate::field_menu) fn spawn_spell_detail(
                 13.0,
                 status_muted(),
             );
+            if let Some(index) = member.favorites.iter().position(|id| id == &ability.id) {
+                spawn_status_text(
+                    detail,
+                    format!("Battle favorite   {} / 7", index + 1),
+                    font,
+                    15.,
+                    status_gold(),
+                );
+            }
             spawn_section_rule(detail);
             spawn_status_text(
                 detail,
@@ -845,4 +927,91 @@ pub(in crate::field_menu) fn ability_target_label(
         AbilityTarget::SelfTarget => "TARGET  SELF",
         AbilityTarget::AllAllies => "TARGET  ALL ALLIES",
     }
+}
+
+fn spawn_favorites(
+    parent: &mut ChildSpawnerCommands<'_>,
+    font: &Handle<Font>,
+    member: &crate::runtime_member::RuntimeMember,
+    abilities: &[Ability],
+    selected: Option<&Ability>,
+    editor: super::super::state::FavoriteEditor,
+) {
+    let title = if editor.replacing {
+        "REPLACE A FAVORITE"
+    } else {
+        "BATTLE FAVORITES"
+    };
+    spawn_focus_panel(
+        parent,
+        Node {
+            width: px(ITEMS_DETAIL_WIDTH),
+            height: percent(100),
+            flex_direction: FlexDirection::Column,
+            padding: UiRect::all(px(16)),
+            row_gap: px(6),
+            border: UiRect::all(px(1)),
+            border_radius: BorderRadius::all(px(6)),
+            ..default()
+        },
+        title,
+        font,
+        true,
+        |panel| {
+            panel.spawn(SpellsPanelTag(SpellsPanel::Target));
+            let find = |i: usize| {
+                member
+                    .favorites
+                    .get(i)
+                    .and_then(|id| abilities.iter().find(|a| &a.id == id))
+            };
+            let prompt = if editor.replacing {
+                format!("Make room for {}", selected.map_or("", |a| a.name.as_str()))
+            } else if let Some(a) = editor.moving.and_then(find) {
+                format!("Move {} to slot {}", a.name, editor.slot + 1)
+            } else {
+                "Choose a spell to move".to_string()
+            };
+            spawn_status_text(panel, prompt, font, 18., status_ink());
+            for (index, a) in (0..member.favorites.len()).filter_map(find).enumerate() {
+                panel
+                    .spawn((
+                        Node {
+                            height: px(60),
+                            align_items: AlignItems::Center,
+                            column_gap: px(12),
+                            padding: UiRect::horizontal(px(12)),
+                            border: UiRect::all(px(1)),
+                            border_radius: BorderRadius::all(px(4)),
+                            ..default()
+                        },
+                        selectable_card_colors(index == editor.slot),
+                    ))
+                    .with_children(|row| {
+                        spawn_status_text(row, (index + 1).to_string(), font, 18., status_gold());
+                        spawn_spell_image(row, &a.id, 46.);
+                        row.spawn(Node {
+                            flex_grow: 1.,
+                            ..default()
+                        })
+                        .with_children(|label| {
+                            spawn_status_text(label, &a.name, font, 18., status_ink())
+                        });
+                        spawn_status_text(
+                            row,
+                            format!("{} MP", a.mp_cost),
+                            font,
+                            16.,
+                            status_teal(),
+                        );
+                    });
+            }
+            let note = if editor.replacing {
+                "The replaced spell stays in All Spells."
+            } else {
+                "This is the order shown in battle."
+            };
+            spawn_status_text(panel, note, font, 16., status_muted());
+        },
+    );
 }

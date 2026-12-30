@@ -65,7 +65,7 @@ pub(super) enum AbilityTargetPlan {
     SelfTarget,
 }
 
-pub(super) fn battle_ability(ability: &Ability) -> bool {
+pub(crate) fn battle_ability(ability: &Ability) -> bool {
     !matches!(
         &ability.kind,
         AbilityKind::Utility(UtilityAbility::Steal { .. } | UtilityAbility::Warp { .. })

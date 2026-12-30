@@ -38,6 +38,34 @@ pub(super) fn handle_input(
         FieldMenuMode::SpellList => {
             let abilities = member_at(game, state.member_index)
                 .map_or_else(Vec::new, |member| learned_abilities(member, game, catalog));
+            if state.favorite_editor.is_some()
+                || input.keys.just_pressed(KeyCode::KeyF)
+                || input.keys.just_pressed(KeyCode::KeyR)
+            {
+                if input.vertical.is_none()
+                    && !input.confirm
+                    && !input.keys.just_pressed(KeyCode::KeyF)
+                    && !input.keys.just_pressed(KeyCode::KeyR)
+                {
+                    return;
+                }
+                let Some(id) = member_id_at(game, state.member_index).map(str::to_owned) else {
+                    return;
+                };
+                let Some(member) = game.party_mut().member_mut(&id) else {
+                    return;
+                };
+                let favorites = &mut member.favorites;
+                favorites.retain(|id| {
+                    abilities
+                        .iter()
+                        .any(|a| &a.id == id && crate::battle::battle_ability(a))
+                });
+                favorites.truncate(crate::battle::SPELL_PAGE_SIZE);
+                let selected = abilities.get(state.selected);
+                edit_favorites(state, input, favorites, selected);
+                return;
+            }
             if let Some(delta) = input.vertical {
                 state.selected = spell_grid_vertical(state.selected, abilities.len(), delta);
             } else if let Some(delta) = input.horizontal {
@@ -158,4 +186,70 @@ pub(super) fn ability_by_id(
     learned_abilities(member, game, catalog)
         .into_iter()
         .find(|ability| ability.id == ability_id)
+}
+
+fn edit_favorites(
+    state: &mut FieldMenuState,
+    input: &MenuInput<'_>,
+    favorites: &mut Vec<String>,
+    selected: Option<&Ability>,
+) {
+    use super::state::FavoriteEditor;
+    let toggle = input.keys.just_pressed(KeyCode::KeyF);
+    if let Some(mut editor) = state.favorite_editor {
+        if favorites.is_empty() {
+            state.favorite_editor = None;
+            return;
+        }
+        editor.slot = editor.slot.min(favorites.len() - 1);
+        if let Some(delta) = input.vertical {
+            editor.slot = wrapped_or_zero(editor.slot, favorites.len(), delta);
+        } else if input.confirm {
+            if editor.replacing {
+                if let Some(a) = selected {
+                    favorites[editor.slot] = a.id.clone();
+                }
+                state.favorite_editor = None;
+                return;
+            }
+            if let Some(from) = editor.moving.take() {
+                let id = favorites.remove(from);
+                favorites.insert(editor.slot, id);
+            } else {
+                editor.moving = Some(editor.slot);
+            }
+        } else if toggle && !editor.replacing && editor.moving.is_none() {
+            favorites.remove(editor.slot);
+            if favorites.is_empty() {
+                state.favorite_editor = None;
+                return;
+            }
+            editor.slot = editor.slot.min(favorites.len() - 1);
+        }
+        state.favorite_editor = Some(editor);
+        return;
+    }
+    if !toggle {
+        if favorites.is_empty() {
+            state.message = "Select a battle spell and press F to add a favorite.".into();
+        } else {
+            state.favorite_editor = Some(FavoriteEditor::default());
+        }
+        return;
+    }
+    let Some(a) = selected else { return };
+    if !crate::battle::battle_ability(a) {
+        state.message = "Only battle spells can be favorites.".into();
+        return;
+    }
+    if let Some(i) = favorites.iter().position(|id| id == &a.id) {
+        favorites.remove(i);
+    } else if favorites.len() < crate::battle::SPELL_PAGE_SIZE {
+        favorites.push(a.id.clone());
+    } else {
+        state.favorite_editor = Some(FavoriteEditor {
+            replacing: true,
+            ..default()
+        });
+    }
 }
